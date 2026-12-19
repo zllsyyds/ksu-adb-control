@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>ADB 智能控制</title>
+<script>
+try {
+  var t = localStorage.getItem('adb_control_theme') || 'system';
+  if (t === 'light' || t === 'dark') {
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.style.colorScheme = t;
+  }
+} catch (e) {}
+</script>
+<style>
+:root {
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --fill: #f1f3f7;
+  --tx: #0b0d12;
+  --tx2: #5f677a;
+  --line: #e6e9f0;
+  --primary: #2f6fed;
+  --primary-dark: #245fd4;
+  --ok: #188a4a;
+  --ok-bg: #e6f6ec;
+  --off: #667085;
+  --off-bg: #eef0f4;
+  --warn: #a86400;
+  --warn-bg: #fff2dc;
+  --danger: #c4372a;
+  --danger-bg: #fdecea;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+}
+:root[data-theme="dark"] {
+  --bg: #17181c;
+  --card: #23252b;
+  --fill: #1c1e23;
+  --tx: rgba(255, 255, 255, .93);
+  --tx2: rgba(255, 255, 255, .6);
+  --line: #343740;
+  --primary: #4d8dff;
+  --primary-dark: #3b7ef5;
+  --ok: #57d389;
+  --ok-bg: rgba(76, 208, 126, .16);
+  --off: #a3a9b8;
+  --off-bg: rgba(255, 255, 255, .08);
+  --warn: #ffbe5c;
+  --warn-bg: rgba(255, 181, 71, .16);
+  --danger: #ff7568;
+  --danger-bg: rgba(233, 70, 52, .18);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17181c;
+    --card: #23252b;
+    --fill: #1c1e23;
+    --tx: rgba(255, 255, 255, .93);
+    --tx2: rgba(255, 255, 255, .6);
+    --line: #343740;
+    --primary: #4d8dff;
+    --primary-dark: #3b7ef5;
+    --ok: #57d389;
+    --ok-bg: rgba(76, 208, 126, .16);
+    --off: #a3a9b8;
+    --off-bg: rgba(255, 255, 255, .08);
+    --warn: #ffbe5c;
+    --warn-bg: rgba(255, 181, 71, .16);
+    --danger: #ff7568;
+    --danger-bg: rgba(233, 70, 52, .18);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  color: var(--tx);
+  background:
+    radial-gradient(100% 45% at 50% -8%, rgba(47, 111, 237, .11), transparent 60%),
+    radial-gradient(70% 35% at 100% 0%, rgba(122, 92, 255, .07), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+  font: 15px/1.5 "MiSans", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 2px 18px;
+}
+h1 {
+  margin: 0 0 4px;
+  font-size: clamp(22px, 6vw, 27px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -.4px;
+}
+h1 .grad {
+  background: linear-gradient(93deg, #1a2233 0%, #3a66c7 55%, #2f6fed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="dark"] h1 .grad {
+  background-image: linear-gradient(93deg, #ffffff 0%, #d8e4ff 45%, #84adff 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) h1 .grad {
+    background-image: linear-gradient(93deg, #ffffff 0%, #d8e4ff 45%, #84adff 100%);
+  }
+}
+.sub {
+  margin: 0;
+  color: var(--tx2);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.theme-btn {
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--tx2);
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 4px 16px;
+  margin-bottom: 12px;
+}
+.status-card { padding: 14px 16px 10px; }
+.status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+.stat {
+  background: var(--fill);
+  border-radius: 13px;
+  padding: 10px 12px;
+  min-height: 66px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.stat-label { color: var(--tx2); font-size: 12px; }
+.stat-line { display: flex; align-items: center; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .9;
+}
+.pill.on { color: var(--ok); background: var(--ok-bg); }
+.pill.off { color: var(--off); background: var(--off-bg); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); }
+.pill.bad { color: var(--danger); background: var(--danger-bg); }
+.extra-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 9px 3px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--tx2);
+}
+h2 {
+  margin: 14px 2px 6px;
+  font-size: 13.5px;
+  color: var(--tx2);
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: 0; }
+.row-title { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+.row-desc { margin-top: 3px; color: var(--tx2); font-size: 12px; line-height: 1.55; }
+.switch {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 27px;
+  cursor: pointer;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--off-bg);
+  border: 1px solid var(--line);
+  transition: background .2s, border-color .2s;
+}
+.switch span::after {
+  content: "";
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  transition: transform .2s;
+}
+.switch input:checked + span {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.switch input:checked + span::after { transform: translateX(19px); }
+.switch input:disabled + span { opacity: .45; }
+.switch input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 8px 0 14px;
+}
+.btn {
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--tx);
+  border-radius: 12px;
+  padding: 11px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .08s, opacity .2s;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.primary {
+  background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+  border-color: transparent;
+  color: #fff;
+}
+.btn.danger { color: var(--danger); background: var(--danger-bg); border-color: transparent; }
+.foot {
+  margin: 2px 6px 0;
+  color: var(--tx2);
+  font-size: 11.5px;
+  line-height: 1.7;
+  text-align: center;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  max-width: calc(100vw - 40px);
+  background: rgba(20, 23, 31, .94);
+  color: #fff;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 10;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 360px) {
+  body { padding-left: 12px; padding-right: 12px; }
+  .switch { width: 42px; height: 25px; }
+  .switch span::after { width: 19px; height: 19px; }
+  .switch input:checked + span::after { transform: translateX(17px); }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1><span class="grad">ADB 智能控制</span></h1>
+      <p class="sub">插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte</p>
+    </div>
+    <button id="themeBtn" class="theme-btn" type="button" aria-label="切换主题">跟随系统</button>
+  </header>
+
+  <main>
+    <section class="card status-card" aria-label="当前状态">
+      <div class="status-grid">
+        <div class="stat">
+          <span class="stat-label">数据线</span>
+          <span id="stUsb" class="pill off">检测中…</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">USB 调试</span>
+          <span id="stAdb" class="pill off">检测中…</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">开发者选项</span>
+          <span id="stDev" class="pill off">检测中…</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">监听服务</span>
+          <span id="stWatch" class="pill off">检测中…</span>
+        </div>
+      </div>
+      <div class="extra-row">
+        <span>inte 内核模块</span>
+        <span id="stInte" class="pill off">检测中…</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="自动开关">
+      <h2>自动开关</h2>
+      <div class="row">
+        <div>
+          <div class="row-title">插线自动开启 USB 调试</div>
+          <div class="row-desc">插入数据线后自动打开 ADB 调试与开发者选项</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="PLUG_ADB_ON">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">拔线自动关闭 USB 调试</div>
+          <div class="row-desc">拔掉数据线后自动关闭 ADB 调试</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="UNPLUG_ADB_OFF">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">无数据线时关闭开发者选项</div>
+          <div class="row-desc">开机或拔线后自动关闭开发者选项开关</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="NOUSB_DEV_OFF">
+          <span></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" aria-label="开机行为">
+      <h2>开机行为</h2>
+      <div class="row">
+        <div>
+          <div class="row-title">开机卸载 inte 内核模块</div>
+          <div class="row-desc">启动时执行 rmmod inte，失败自动忽略</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="BOOT_UNLOAD_INTE">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">开机关闭 ADB 调试</div>
+          <div class="row-desc">系统启动完成后关闭 ADB（启动时执行一次）</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="BOOT_CLOSE_ADB">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">开机关闭开发者选项</div>
+          <div class="row-desc">系统启动完成后关闭开发者选项（启动时执行一次）</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="BOOT_CLOSE_DEV">
+          <span></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" aria-label="快捷操作">
+      <h2>快捷操作</h2>
+      <div class="actions">
+        <button class="btn primary" type="button" data-action="adb-on">立即开启 ADB</button>
+        <button class="btn danger" type="button" data-action="adb-off">立即关闭 ADB</button>
+        <button class="btn" type="button" data-action="restart-watcher">重启监听</button>
+        <button class="btn" type="button" id="btnRefresh">刷新状态</button>
+      </div>
+    </section>
+
+    <p class="foot">
+      监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
+      首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
+      v0.2.0 · KernelSU 模块
+    </p>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var MODID = 'disable_adb_inte';
+  var BASE = '/data/adb/modules/' + MODID;
+  var CFGPATH = BASE + '/config.prop';
+  var CTL = BASE + '/bin/ctl.sh';
+
+  var KEYS = [
+    'PLUG_ADB_ON',
+    'UNPLUG_ADB_OFF',
+    'NOUSB_DEV_OFF',
+    'BOOT_UNLOAD_INTE',
+    'BOOT_CLOSE_ADB',
+    'BOOT_CLOSE_DEV'
+  ];
+
+  var LABELS = {
+    PLUG_ADB_ON: '插线自动开启 USB 调试',
+    UNPLUG_ADB_OFF: '拔线自动关闭 USB 调试',
+    NOUSB_DEV_OFF: '无数据线时关闭开发者选项',
+    BOOT_UNLOAD_INTE: '开机卸载 inte 内核模块',
+    BOOT_CLOSE_ADB: '开机关闭 ADB 调试',
+    BOOT_CLOSE_DEV: '开机关闭开发者选项'
+  };
+
+  var DEFAULTS = {
+    PLUG_ADB_ON: '开启',
+    UNPLUG_ADB_OFF: '开启',
+    NOUSB_DEV_OFF: '开启',
+    BOOT_UNLOAD_INTE: '开启',
+    BOOT_CLOSE_ADB: '开启',
+    BOOT_CLOSE_DEV: '开启'
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function hasBridge() {
+    return typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function';
+  }
+
+  function exec(cmd) {
+    return new Promise(function (resolve) {
+      if (!hasBridge()) {
+        resolve({ errno: -1, out: '', err: '无 root 桥接' });
+        return;
+      }
+      var cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+      window[cb] = function (errno, stdout, stderr) {
+        try { delete window[cb]; } catch (e) {}
+        var n = parseInt(errno, 10);
+        resolve({
+          errno: isNaN(n) ? -1 : n,
+          out: stdout || '',
+          err: stderr || ''
+        });
+      };
+      try {
+        ksu.exec(cmd, '{}', cb);
+      } catch (e) {
+        try { delete window[cb]; } catch (e2) {}
+        resolve({ errno: -1, out: '', err: String(e) });
+      }
+    });
+  }
+
+  function toast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- 配置 ---------- */
+
+  var _cfg = {};
+
+  function parseConfig(text) {
+    var obj = {};
+    String(text || '').replace(/\r/g, '').split('\n').forEach(function (line) {
+      var s = line.trim();
+      if (!s || s.charAt(0) === '#') return;
+      var i = s.indexOf('=');
+      if (i <= 0) return;
+      var k = s.slice(0, i).trim();
+      var v = s.slice(i + 1).trim();
+      if (v.length >= 2 && v.charAt(0) === '"' && v.charAt(v.length - 1) === '"') {
+        v = v.slice(1, -1);
+      } else if (v.length >= 2 && v.charAt(0) === "'" && v.charAt(v.length - 1) === "'") {
+        v = v.slice(1, -1);
+      }
+      obj[k] = v;
+    });
+    return obj;
+  }
+
+  function renderConfig() {
+    KEYS.forEach(function (k) {
+      var el = document.querySelector('input[data-key="' + k + '"]');
+      if (el) el.checked = _cfg[k] === '开启';
+    });
+  }
+
+  async function loadConfig(showError) {
+    var r = await exec("cat '" + CFGPATH + "' 2>/dev/null");
+    if (r.errno !== 0 || !r.out) {
+      _cfg = Object.assign({}, DEFAULTS);
+      renderConfig();
+      if (showError) toast('读取配置失败，已显示默认值');
+      return false;
+    }
+    _cfg = Object.assign({}, DEFAULTS, parseConfig(r.out));
+    renderConfig();
+    return true;
+  }
+
+  /* ---------- 状态 ---------- */
+
+  function parseKV(text) {
+    var kv = {};
+    String(text || '').replace(/\r/g, '').split('\n').forEach(function (line) {
+      var i = line.indexOf('=');
+      if (i <= 0) return;
+      kv[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    });
+    return kv;
+  }
+
+  function setPill(id, text, cls) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'pill ' + cls;
+  }
+
+  function renderStatus(kv) {
+    if (kv.USB === '1') setPill('stUsb', '已连接', 'on');
+    else if (kv.USB === '0') setPill('stUsb', '未连接', 'off');
+    else setPill('stUsb', '未知', 'warn');
+
+    if (kv.ADB === '1') setPill('stAdb', '已开启', 'on');
+    else if (kv.ADB === '0') setPill('stAdb', '已关闭', 'off');
+    else setPill('stAdb', '未知', 'warn');
+
+    if (kv.DEV === '1') setPill('stDev', '已开启', 'on');
+    else if (kv.DEV === '0') setPill('stDev', '已关闭', 'off');
+    else setPill('stDev', '未知', 'warn');
+
+    if (kv.WATCHER === '1') setPill('stWatch', '运行中', 'on');
+    else if (kv.WATCHER === '0') setPill('stWatch', '未运行', 'warn');
+    else setPill('stWatch', '未知', 'warn');
+
+    if (kv.INTE === '0') setPill('stInte', '已卸载', 'on');
+    else if (kv.INTE === '1') setPill('stInte', '仍在内核', 'warn');
+    else setPill('stInte', '未知', 'warn');
+  }
+
+  var _refreshing = false;
+
+  async function refreshStatus() {
+    if (_refreshing) return;
+    _refreshing = true;
+    try {
+      var r = await exec("sh '" + CTL + "' status 2>/dev/null");
+      if (r.errno === 0 && r.out) renderStatus(parseKV(r.out));
+      else renderStatus({});
+    } finally {
+      _refreshing = false;
+    }
+  }
+
+  /* ---------- 交互 ---------- */
+
+  async function toggleKey(key, input) {
+    input.disabled = true;
+    var r = await exec("sh '" + CTL + "' toggle " + key);
+    if (r.errno !== 0) {
+      toast('切换失败：' + (r.err || ('错误 ' + r.errno)));
+      input.checked = !input.checked;
+      input.disabled = false;
+      return;
+    }
+    var line = String(r.out || '').trim().split('\n').pop() || '';
+    var val = line.slice(line.indexOf('=') + 1).trim();
+    toast(LABELS[key] + '：' + (val === '开启' ? '已开启' : '已关闭'));
+    await loadConfig(false);
+    input.disabled = false;
+    setTimeout(refreshStatus, 2300);
+  }
+
+  async function runAction(action, okMsg) {
+    var r = await exec("sh '" + CTL + "' " + action);
+    if (r.errno !== 0) {
+      toast('操作失败：' + (r.err || ('错误 ' + r.errno)));
+      return;
+    }
+    toast(okMsg);
+    setTimeout(refreshStatus, action === 'restart-watcher' ? 1200 : 350);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('input[data-key]').forEach(function (el) {
+      el.addEventListener('change', function () {
+        var key = el.getAttribute('data-key');
+        if (KEYS.indexOf(key) < 0) return;
+        toggleKey(key, el);
+      });
+    });
+
+    document.querySelectorAll('button[data-action]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var action = el.getAttribute('data-action');
+        if (action === 'adb-on') runAction('adb-on', 'ADB 调试已开启');
+        else if (action === 'adb-off') runAction('adb-off', 'ADB 调试已关闭');
+        else if (action === 'restart-watcher') runAction('restart-watcher', '监听服务已重启');
+      });
+    });
+
+    var refreshBtn = $('btnRefresh');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', function () {
+        refreshStatus();
+        toast('状态已刷新');
+      });
+    }
+  }
+
+  /* ---------- 主题 ---------- */
+
+  var THEMES = ['system', 'light', 'dark'];
+  var THEME_LABEL = { system: '跟随系统', light: '日间', dark: '夜间' };
+
+  function applyTheme(t) {
+    var root = document.documentElement;
+    if (t === 'light' || t === 'dark') {
+      root.setAttribute('data-theme', t);
+      root.style.colorScheme = t;
+    } else {
+      root.removeAttribute('data-theme');
+      root.style.colorScheme = 'light dark';
+    }
+    var btn = $('themeBtn');
+    if (btn) btn.textContent = THEME_LABEL[t] || THEME_LABEL.system;
+  }
+
+  function getTheme() {
+    try {
+      var t = localStorage.getItem('adb_control_theme');
+      return THEMES.indexOf(t) >= 0 ? t : 'system';
+    } catch (e) {
+      return 'system';
+    }
+  }
+
+  function cycleTheme() {
+    var cur = getTheme();
+    var next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+    try { localStorage.setItem('adb_control_theme', next); } catch (e) {}
+    applyTheme(next);
+  }
+
+  /* ---------- 定时刷新 ---------- */
+
+  var _timer = null;
+
+  function startTimer() {
+    if (_timer) return;
+    _timer = setInterval(refreshStatus, 2000);
+  }
+
+  function stopTimer() {
+    if (_timer) {
+      clearInterval(_timer);
+      _timer = null;
+    }
+  }
+
+  function init() {
+    applyTheme(getTheme());
+    var themeBtn = $('themeBtn');
+    if (themeBtn) themeBtn.addEventListener('click', cycleTheme);
+
+    bindEvents();
+
+    if (!hasBridge()) {
+      toast('无 root 桥接，请在 KernelSU 管理器 WebUI 中打开');
+      document.querySelectorAll('input[data-key], button').forEach(function (el) {
+        el.disabled = true;
+      });
+      renderStatus({});
+      return;
+    }
+
+    loadConfig(true).then(refreshStatus);
+    startTimer();
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        stopTimer();
+      } else {
+        loadConfig(false).then(refreshStatus);
+        startTimer();
+      }
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
