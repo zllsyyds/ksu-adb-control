@@ -1,6 +1,6 @@
 id=disable_adb_inte
 name=ADB智能控制
-version=v0.2.3
-versionCode=5
+version=v0.2.4
+versionCode=6
 author=zllsyyds
-description=插线自动开启ADB，拔线关闭；所选应用前台运行时关闭ADB；开机卸载inte并关闭ADB/开发者选项
+description=插线自动开启ADB，拔线关闭；所选应用前台运行时关闭ADB；开机卸载inte；支持KernelSU热安装，安装即生效无需重启

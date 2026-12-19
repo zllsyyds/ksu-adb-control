@@ -1,0 +1,105 @@
+# 更新与操作记录
+
+本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
+
+> **注意：`v0.1.0`–`v0.2.4` 目前均为预发布版本（Pre-release），尚未发布正式版。**
+
+## 版本记录
+
+### v0.2.4（versionCode 6）— 2026-12-19
+
+**修复**
+- 修复“安装后仍需重启才能使用”的问题：`customize.sh` 不再只在安装阶段直接调用 `apply.sh`，而是按 KernelSU 官方「热安装」机制请求立即应用。
+  - 当 `KSU_HAS_HOT_INSTALL=true` 时导出 `MODULE_HOT_INSTALL_REQUEST=true` 与 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`。
+  - KernelSU 在安装成功后会立即替换模块目录并执行 `hotinstall.sh`，不再留下 update 标记，管理器不会提示重启。
+- 新增 `hotinstall.sh`：安全模式检测 → 卸载 `inte` → 按当前数据线与前台应用状态应用规则 → 启动监听。
+- 将用户配置和应用列表迁移到持久化目录 `/data/adb/disable_adb_inte/`，热安装或升级替换模块目录时不会丢失配置与已选应用。
+- 监听日志与 PID 文件迁移到 `/data/adb/disable_adb_inte/state/`。
+- `stop_watcher` 增加按 `/proc` 清理旧监听实例的逻辑，避免热更新后新旧监听同时运行。
+- 老版本 KernelSU 不支持热安装时回退为安装阶段尽力应用，WebUI 仍需重启后可用。
+
+### v0.2.3（versionCode 5）— 2026-12-19
+
+**新增**
+- 新增 `bin/apply.sh`：安装完成后立即执行一次加载逻辑。
+- `customize.sh` 在设置权限、清理旧状态后自动调用 `apply.sh`，实现**安装即加载，无需重启**。
+- `apply.sh` 会：安全模式检测 → 按配置卸载 `inte` → 按当前数据线状态立即应用自动规则 → 启动后台监听。
+
+**其他**
+- 仓库中 `module.prop` 的作者更新为 `zllsyyds`。
+- README 增加历史版本表格与更完整的使用说明。
+
+### v0.2.2（versionCode 4）— 2026-12-19
+
+**按 KernelSU 官方规范改造**
+- 使用官方 [kernelsu](https://www.npmjs.com/package/kernelsu) WebUI 库（`3.3.0`，Apache-2.0）并内联打包进 `webroot/index.html`。
+- WebUI 改用官方 `exec`、`toast`、`pm`、`moduleInfo` API，不再手写 `ksu.exec` 回调。
+- 应用选择器优先使用官方 `pm.listPackages('user')` 与 `pm.getPackagesInfo()`。
+- 修正 `webroot` 权限处理：不再由 `customize.sh` 手动设置，交由 KernelSU 安装器自动设置权限与 SELinux 上下文。
+- `service.sh` 使用官方推荐的 `MODDIR=${0%/*}` 写法。
+- 修复 WebUI 初始化时 `window` 暂时性死区问题（延迟初始化）。
+- 版本号提升为 `v0.2.2` / `versionCode 4`。
+
+### v0.2.1（versionCode 3）— 2026-12-19
+
+**新增**
+- WebUI 新增「应用打开时关闭 ADB」卡片与应用选择器，支持搜索与刷新。
+- 新增配置项 `APP_GUARD=开启`；应用列表保存在 `applist.txt`，每行一个包名。
+- `ctl.sh` 新增 `set-apps` 命令，用于校验、去重并保存应用列表。
+- 监听脚本新增前台应用检测：
+  - 先用 `ps -A -o NAME`（失败时回退 `ps -A`）判断所选应用进程是否在运行；
+  - 再用 `dumpsys activity activities`（回退 `dumpsys window`、`dumpsys activity top`）解析前台包名；
+  - 所选应用在前台时优先关闭 ADB，离开后按插线规则恢复。
+- 版本号提升为 `v0.2.1` / `versionCode 3`。
+
+### v0.2.0（versionCode 2）— 2026-12-19
+
+**新增**
+- 新增配置文件 `config.prop`，提供以下开关：
+  - `PLUG_ADB_ON`：插线自动开启 USB 调试与开发者选项
+  - `UNPLUG_ADB_OFF`：拔线自动关闭 USB 调试
+  - `NOUSB_DEV_OFF`：无数据线时关闭开发者选项
+  - `BOOT_UNLOAD_INTE`：开机卸载 `inte`
+  - `BOOT_CLOSE_ADB`：开机关闭 ADB
+  - `BOOT_CLOSE_DEV`：开机关闭开发者选项
+- 新增 `bin/common.sh`、`bin/usb_watch.sh`、`bin/ctl.sh`：
+  - 后台监听每 2 秒检测一次 USB 插拔状态；
+  - USB 检测优先读取 sysfs 的 `connected` 节点，回退 `online`，最后使用 `dumpsys usb`；
+  - `ctl.sh` 提供 `status`、`toggle`、`adb-on`、`adb-off`、`apply`、`restart-watcher`。
+- 新增 KernelSU WebUI（`webroot/index.html`）：
+  - 状态卡片：数据线、USB 调试、开发者选项、监听服务、`inte` 模块状态；
+  - 自动开关、开机行为、快捷操作区块；
+  - 支持日夜主题切换与 2 秒自动刷新。
+- 新增 `customize.sh` 安装脚本，负责设置脚本权限与清理旧状态。
+- 版本号提升为 `v0.2.0` / `versionCode 2`。
+
+### v0.1.0（versionCode 1）— 2026-12-19
+
+**初始版本**
+- 仅包含 `module.prop` 与 `service.sh`。
+- 开机在 `late_start service` 阶段执行：
+  - 安全模式检测（`ro.boot.safeboot`、`persist.sys.safemode`、`ro.bootmode`）；
+  - 卸载 `inte` 内核模块，失败忽略；
+  - 等待 `sys.boot_completed=1`，最多 120 秒；
+  - 关闭 ADB 调试（`adb_enabled=0`）与开发者选项（`development_settings_enabled=0`）；
+  - 执行完毕立即退出，不常驻后台。
+
+## 仓库与发布记录
+
+均发生在 2026-12-19：
+
+1. 创建仓库并初始化 `main` 分支，提交模块源码、README、MIT LICENSE、`.gitignore` 与 `scripts/build_zip.py`。
+2. 创建公开仓库 `zllsyyds/ksu-adb-control`，添加 topics：`adb`、`android`、`kernelsu`、`module`、`root`、`webui`。
+3. 发布 `v0.2.3` Release，附带 `disable_adb_inte-v0.2.3.zip` 与 `disable_adb_inte.zip`。
+4. 清理账号下无关 fork 仓库：删除 `zllsyyds/MyClash`、`zllsyyds/Bettbox`，仅保留 `ksu-adb-control`。
+5. 整理历史版本：按 `v0.1.0 → v0.2.0 → v0.2.1 → v0.2.2 → v0.2.3` 重建 Git 提交历史与标签，并创建对应 Release：
+   - `v0.1.0`：`disable_adb_inte-v0.1.0.zip`
+   - `v0.2.0`：`disable_adb_inte-v0.2.0.zip`
+   - `v0.2.1`：`disable_adb_inte-v0.2.1.zip`
+   - `v0.2.2`：`disable_adb_inte-v0.2.2.zip`
+   - `v0.2.3`：`disable_adb_inte-v0.2.3.zip`、`disable_adb_inte.zip`
+6. README 增加“历史版本”表格，链接到各版本 Release。
+7. README 增加“贡献者”区块，加入 `deepseekv4.1Flash`。
+8. 用户反馈安装后仍需重启；按 KernelSU 官方热安装文档修复，发布 v0.2.4。
+9. 将 `v0.1.0`–`v0.2.4` 全部 Release 标记为 Pre-release，并取消 Latest 标记，明确当前均非正式版。
+10. 按用户要求，将所有版本统一改为 `0.x.y` 形式：`v0.1.0`、`v0.2.0`、`v0.2.1`、`v0.2.2`、`v0.2.3`、`v0.2.4`；同步更新标签、Release、安装包文件名与文档。

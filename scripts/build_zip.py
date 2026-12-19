@@ -21,6 +21,7 @@ FILES: dict[str, int] = {
     "config.prop": 0o644,
     "customize.sh": 0o755,
     "service.sh": 0o755,
+    "hotinstall.sh": 0o755,
     "bin/common.sh": 0o644,
     "bin/usb_watch.sh": 0o755,
     "bin/ctl.sh": 0o755,

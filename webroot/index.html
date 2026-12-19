@@ -563,7 +563,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.2.3 · KernelSU 模块（安装即加载，无需重启）
+      v0.2.4 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -584,8 +584,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var info = typeof moduleInfo === 'function' ? (moduleInfo() || {}) : {};
   var MODID = info.id || 'disable_adb_inte';
   var BASE = '/data/adb/modules/' + MODID;
-  var CFGPATH = BASE + '/config.prop';
-  var APP_LIST_FILE = BASE + '/applist.txt';
+  var DATA_DIR = '/data/adb/disable_adb_inte';
+  var CFGPATH = DATA_DIR + '/config.prop';
+  var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
 
   var KEYS = [
