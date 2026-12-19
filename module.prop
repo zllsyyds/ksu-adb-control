@@ -1,0 +1,6 @@
+id=disable_adb_inte
+name=关闭ADB与卸载inte
+version=v0.1.0
+versionCode=1
+author=yourname
+description=开机卸载 inte 内核模块，并关闭 ADB 调试与开发者选项
