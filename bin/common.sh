@@ -6,6 +6,7 @@
 # =========================================================
 
 CONFIG="$MODDIR/config.prop"
+APP_LIST_FILE="$MODDIR/applist.txt"
 STATE_DIR="$MODDIR/state"
 WATCHER="$MODDIR/bin/usb_watch.sh"
 WATCHER_PID_FILE="$STATE_DIR/watcher.pid"
@@ -17,6 +18,7 @@ load_config() {
     PLUG_ADB_ON=开启
     UNPLUG_ADB_OFF=开启
     NOUSB_DEV_OFF=开启
+    APP_GUARD=开启
     BOOT_UNLOAD_INTE=开启
     BOOT_CLOSE_ADB=开启
     BOOT_CLOSE_DEV=开启
@@ -29,6 +31,7 @@ load_config() {
     case "$PLUG_ADB_ON" in 开启|关闭) ;; *) PLUG_ADB_ON=开启 ;; esac
     case "$UNPLUG_ADB_OFF" in 开启|关闭) ;; *) UNPLUG_ADB_OFF=开启 ;; esac
     case "$NOUSB_DEV_OFF" in 开启|关闭) ;; *) NOUSB_DEV_OFF=开启 ;; esac
+    case "$APP_GUARD" in 开启|关闭) ;; *) APP_GUARD=开启 ;; esac
     case "$BOOT_UNLOAD_INTE" in 开启|关闭) ;; *) BOOT_UNLOAD_INTE=开启 ;; esac
     case "$BOOT_CLOSE_ADB" in 开启|关闭) ;; *) BOOT_CLOSE_ADB=开启 ;; esac
     case "$BOOT_CLOSE_DEV" in 开启|关闭) ;; *) BOOT_CLOSE_DEV=开启 ;; esac
@@ -53,7 +56,17 @@ set_dev() {
 # 根据数据线状态应用自动规则
 apply_state() {
     state="$1"
+    guarded="${2:-0}"
     load_config
+
+    # 所选应用在前台运行时，优先关闭 USB 调试
+    if [ "$guarded" = "1" ] && [ "$APP_GUARD" = "开启" ]; then
+        [ "$(adb_get)" = "0" ] || set_adb 0
+        if [ "$state" != "1" ] && [ "$NOUSB_DEV_OFF" = "开启" ]; then
+            [ "$(dev_get)" = "0" ] || set_dev 0
+        fi
+        return 0
+    fi
 
     if [ "$state" = "1" ]; then
         if [ "$PLUG_ADB_ON" = "开启" ]; then
@@ -69,6 +82,77 @@ apply_state() {
             [ "$(dev_get)" = "0" ] || set_dev 0
         fi
     fi
+}
+
+# 包名是否在应用列表中
+is_pkg_selected() {
+    [ -n "$1" ] || return 1
+    [ -r "$APP_LIST_FILE" ] || return 1
+    while IFS= read -r p; do
+        [ "$p" = "$1" ] && return 0
+    done < "$APP_LIST_FILE"
+    return 1
+}
+
+# 是否有选中的应用进程正在运行（只看进程，开销低）
+any_selected_running() {
+    [ -s "$APP_LIST_FILE" ] || return 1
+
+    # 先尝试 -o NAME；部分 BusyBox 构建不支持时退回默认输出最后一列
+    if ps -A -o NAME 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/:.*//' | grep -Fxqf "$APP_LIST_FILE" >/dev/null 2>&1; then
+        return 0
+    fi
+    ps -A 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | awk '{print $NF}' | sed 's/:.*//' | grep -Fxqf "$APP_LIST_FILE" >/dev/null 2>&1
+}
+
+# 当前前台应用包名（取不到时输出空）
+foreground_pkg() {
+    pkg=""
+    line=""
+
+    # 1. Activity 栈中的 resumed activity
+    line=$(dumpsys activity activities 2>/dev/null | grep -E 'topResumedActivity=|mResumedActivity:' | head -n1)
+    if [ -n "$line" ]; then
+        pkg=$(printf '%s\n' "$line" | sed -n 's/.* u[0-9][0-9]* \([A-Za-z0-9_.]*\)\/.*/\1/p')
+    fi
+
+    # 2. 窗口焦点
+    if [ -z "$pkg" ]; then
+        line=$(dumpsys window 2>/dev/null | grep -E 'mCurrentFocus=|mFocusedApp=' | head -n1)
+        if [ -n "$line" ]; then
+            pkg=$(printf '%s\n' "$line" | sed -n 's/.* u[0-9][0-9]* \([A-Za-z0-9_.]*\)\/.*/\1/p')
+        fi
+    fi
+
+    # 3. 顶部 Activity 输出
+    if [ -z "$pkg" ]; then
+        line=$(dumpsys activity top 2>/dev/null | grep -m1 '^[[:space:]]*ACTIVITY ' | head -n1)
+        if [ -n "$line" ]; then
+            pkg="${line#*ACTIVITY }"
+            pkg="${pkg%%/*}"
+            pkg="${pkg%% *}"
+        fi
+    fi
+
+    # 只接受合法包名字符，避免解析到脏数据
+    case "$pkg" in
+        ''|*[!A-Za-z0-9_.]*) pkg="" ;;
+    esac
+    echo "$pkg"
+}
+
+# 一次性判断当前是否处于“所选应用前台”状态
+app_guard_active() {
+    [ "$APP_GUARD" = "开启" ] || return 1
+    [ -s "$APP_LIST_FILE" ] || return 1
+    any_selected_running || return 1
+
+    pkg=$(foreground_pkg)
+    if [ -z "$pkg" ]; then
+        # 取不到前台包名时，按“选中应用仍在运行”保守处理
+        return 0
+    fi
+    is_pkg_selected "$pkg"
 }
 
 # 输出 1=数据线已连接，0=未连接

@@ -32,6 +32,7 @@ try {
   --warn-bg: #fff2dc;
   --danger: #c4372a;
   --danger-bg: #fdecea;
+  --selected-bg: rgba(47, 111, 237, .07);
   --radius: 18px;
   --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
 }
@@ -52,6 +53,7 @@ try {
   --warn-bg: rgba(255, 181, 71, .16);
   --danger: #ff7568;
   --danger-bg: rgba(233, 70, 52, .18);
+  --selected-bg: rgba(77, 141, 255, .14);
   --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
 }
 @media (prefers-color-scheme: dark) {
@@ -72,6 +74,7 @@ try {
     --warn-bg: rgba(255, 181, 71, .16);
     --danger: #ff7568;
     --danger-bg: rgba(233, 70, 52, .18);
+    --selected-bg: rgba(77, 141, 255, .14);
     --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
   }
 }
@@ -281,6 +284,112 @@ h2 {
   color: #fff;
 }
 .btn.danger { color: var(--danger); background: var(--danger-bg); border-color: transparent; }
+.app-picker { padding: 10px 0 12px; }
+.app-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 2px 8px;
+}
+.appcount { color: var(--tx2); font-size: 12px; }
+.mini-btn {
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--tx);
+  border-radius: 9px;
+  padding: 5px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mini-btn:disabled { opacity: .5; }
+.app-search {
+  width: 100%;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--tx);
+  border-radius: 11px;
+  padding: 9px 11px;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+.app-search:focus { border-color: var(--primary); }
+.applist {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--fill);
+}
+.approw {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.approw:last-child { border-bottom: 0; }
+.approw.on { background: var(--selected-bg); }
+.approw input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--primary);
+}
+.appicon {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4c8dff, #2f6fed);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.appicon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.appinfo {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.appname {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.apppkg {
+  font-size: 11px;
+  color: var(--tx2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.appempty {
+  padding: 18px 12px;
+  text-align: center;
+  color: var(--tx2);
+  font-size: 12.5px;
+}
 .foot {
   margin: 2px 6px 0;
   color: var(--tx2);
@@ -383,6 +492,30 @@ h2 {
       </div>
     </section>
 
+    <section class="card" aria-label="应用打开时关闭ADB">
+      <h2>应用打开时关闭 ADB</h2>
+      <div class="row">
+        <div>
+          <div class="row-title">启用应用保护</div>
+          <div class="row-desc">所选应用在前台运行时自动关闭 USB 调试；离开后按插线规则恢复</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="APP_GUARD">
+          <span></span>
+        </label>
+      </div>
+      <div class="app-picker">
+        <div class="app-tools">
+          <span class="appcount" id="appCount">已选 0 个应用</span>
+          <button class="mini-btn" type="button" id="btnReloadApps">刷新应用列表</button>
+        </div>
+        <input class="app-search" id="appSearch" type="search" placeholder="搜索应用名称或包名…" autocomplete="off">
+        <div class="applist" id="appList">
+          <div class="appempty">正在加载应用列表…</div>
+        </div>
+      </div>
+    </section>
+
     <section class="card" aria-label="开机行为">
       <h2>开机行为</h2>
       <div class="row">
@@ -430,25 +563,36 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.2.0 · KernelSU 模块
+      v0.2.1 · KernelSU 模块
     </p>
   </main>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* KernelSU 官方 WebUI 库 kernelsu@3.3.0（Apache-2.0），已内联打包 */
+const __ksuLib = (function(){
+var w=0;function d(t){return`${t}_callback_${Date.now()}_${w++}`}function h(t,e){return typeof e=="undefined"&&(e={}),new Promise((r,n)=>{let u=d("exec");window[u]=(i,f,p)=>{r({errno:i,stdout:f,stderr:p}),o(u)};function o(i){delete window[i]}try{ksu.exec(t,JSON.stringify(e),u)}catch(i){n(i),o(u)}})}function s(){this.listeners={}}s.prototype.on=function(t,e){this.listeners[t]||(this.listeners[t]=[]),this.listeners[t].push(e)};s.prototype.emit=function(t,...e){this.listeners[t]&&this.listeners[t].forEach(r=>r(...e))};function a(){this.listeners={},this.stdin=new s,this.stdout=new s,this.stderr=new s}a.prototype.on=function(t,e){this.listeners[t]||(this.listeners[t]=[]),this.listeners[t].push(e)};a.prototype.emit=function(t,...e){this.listeners[t]&&this.listeners[t].forEach(r=>r(...e))};function g(t,e,r){typeof e=="undefined"?e=[]:e instanceof Array||(r=e,e=[]),typeof r=="undefined"&&(r={});let n=new a,u=d("spawn");window[u]=n;function o(i){delete window[i]}n.on("exit",i=>{o(u)});try{ksu.spawn(t,JSON.stringify(e),JSON.stringify(r),u)}catch(i){n.emit("error",i),o(u)}return n}function k(t){ksu.fullScreen(t)}function m(t){ksu.enableEdgeToEdge(t)}function y(t){ksu.toast(t)}function S(){return ksu.moduleInfo()}function F(t){try{return JSON.parse(ksu.listPackages(t))}catch(e){return[]}}function b(t){try{return typeof t!="string"&&(t=JSON.stringify(t)),JSON.parse(ksu.getPackagesInfo(t))}catch(e){return[]}}var l=typeof ksu!="undefined"&&typeof ksu.pm=="function",x={support:l,version:l?ksu.pm().version():0,listPackages(t){try{return JSON.parse(ksu.pm().listPackages(t))}catch(e){return[]}},getPackagesInfo(t){try{return typeof t!="string"&&(t=JSON.stringify(t)),JSON.parse(ksu.pm().getPackagesInfo(t))}catch(e){return[]}}};function N(){ksu.exit()}var c=typeof ksu!="undefined"&&typeof ksu.io=="function",P={support:c,version:c?ksu.io().version():0,File(t){let e=ksu.io().File(t);return{exists(){return e.exists()},isFile(){return e.isFile()},isDirectory(){return e.isDirectory()},canRead(){return e.canRead()},canWrite(){return e.canWrite()},canExecute(){return e.canExecute()},createNewFile(){return e.createNewFile()},delete(){return e.delete()},deleteRecursive(){return e.deleteRecursive()},mkdir(){return e.mkdir()},mkdirs(){return e.mkdirs()},renameTo(r){return e.renameTo(r)},list(){try{return JSON.parse(e.list()||"[]")}catch(r){return[]}},listFiles(){try{return JSON.parse(e.listFiles()||"[]")}catch(r){return[]}},length(){return e.length()},lastModified(){return e.lastModified()},setLastModified(r){return e.setLastModified(r)},getAbsolutePath(){return e.getAbsolutePath()},getCanonicalPath(){return e.getCanonicalPath()},getParent(){return e.getParent()},getPath(){return e.getPath()},getName(){return e.getName()},isHidden(){return e.isHidden()},isBlock(){return e.isBlock()},isCharacter(){return e.isCharacter()},isSymlink(){return e.isSymlink()},createNewSymlink(r){return e.createNewSymlink(r)},createNewLink(r){return e.createNewLink(r)},clear(){return e.clear()},setReadOnly(){return e.setReadOnly()},setReadable(r,n){return e.setReadable(r,n)},setWritable(r,n){return e.setWritable(r,n)},setExecutable(r,n){return e.setExecutable(r,n)},getFreeSpace(){return e.getFreeSpace()},getTotalSpace(){return e.getTotalSpace()},getUsableSpace(){return e.getUsableSpace()},newInputStream(){return e.newInputStream()},newOutputStream(r){return r!==void 0?e.newOutputStream(r):e.newOutputStream()},toString(){return e.toString()}}},FileInputStream(){let t=ksu.io().FileInputStream();return{open(e){return t.open(e)},read(e,r){return r!==void 0?t.read(e,r):t.read(e)},available(e){return t.available(e)},close(e){return t.close(e)}}},FileOutputStream(){let t=ksu.io().FileOutputStream();return{open(e,r){return r!==void 0?t.open(e,r):t.open(e)},write(e,r){return t.write(e,r)},writeByte(e,r){return t.writeByte(e,r)},flush(e){return t.flush(e)},close(e){return t.close(e)}}},RandomAccessFile(){let t=ksu.io().RandomAccessFile();return{open(e,r){return t.open(e,r)},read(e){return t.read(e)},readBytes(e,r){return t.readBytes(e,r)},readBoolean(e){return t.readBoolean(e)},readByte(e){return t.readByte(e)},readInt(e){return t.readInt(e)},readLong(e){return t.readLong(e)},readShort(e){return t.readShort(e)},readFloat(e){return t.readFloat(e)},readDouble(e){return t.readDouble(e)},readUTF(e){return t.readUTF(e)},readLine(e){return t.readLine(e)},write(e,r){t.write(e,r)},writeBase64(e,r){t.writeBase64(e,r)},writeBoolean(e,r){t.writeBoolean(e,r)},writeByte(e,r){t.writeByte(e,r)},writeInt(e,r){t.writeInt(e,r)},writeLong(e,r){t.writeLong(e,r)},writeShort(e,r){t.writeShort(e,r)},writeFloat(e,r){t.writeFloat(e,r)},writeDouble(e,r){t.writeDouble(e,r)},writeUTF(e,r){t.writeUTF(e,r)},seek(e,r){return t.seek(e,r)},getFilePointer(e){return t.getFilePointer(e)},length(e){return t.length(e)},setLength(e,r){return t.setLength(e,r)},close(e){return t.close(e)}}}}
+return {enableEdgeToEdge:m,exec:h,exit:N,fullScreen:k,getPackagesInfo:b,io:P,listPackages:F,moduleInfo:S,pm:x,spawn:g,toast:y};
+})();
+const { exec, toast, moduleInfo, pm } = __ksuLib;
+
 (function () {
   'use strict';
 
-  var MODID = 'disable_adb_inte';
+  // 使用 KernelSU 官方 WebUI API 获取模块信息，避免硬编码模块路径
+  var info = typeof moduleInfo === 'function' ? (moduleInfo() || {}) : {};
+  var MODID = info.id || 'disable_adb_inte';
   var BASE = '/data/adb/modules/' + MODID;
   var CFGPATH = BASE + '/config.prop';
+  var APP_LIST_FILE = BASE + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
 
   var KEYS = [
     'PLUG_ADB_ON',
     'UNPLUG_ADB_OFF',
     'NOUSB_DEV_OFF',
+    'APP_GUARD',
     'BOOT_UNLOAD_INTE',
     'BOOT_CLOSE_ADB',
     'BOOT_CLOSE_DEV'
@@ -458,6 +602,7 @@ h2 {
     PLUG_ADB_ON: '插线自动开启 USB 调试',
     UNPLUG_ADB_OFF: '拔线自动关闭 USB 调试',
     NOUSB_DEV_OFF: '无数据线时关闭开发者选项',
+    APP_GUARD: '应用打开时关闭 USB 调试',
     BOOT_UNLOAD_INTE: '开机卸载 inte 内核模块',
     BOOT_CLOSE_ADB: '开机关闭 ADB 调试',
     BOOT_CLOSE_DEV: '开机关闭开发者选项'
@@ -467,6 +612,7 @@ h2 {
     PLUG_ADB_ON: '开启',
     UNPLUG_ADB_OFF: '开启',
     NOUSB_DEV_OFF: '开启',
+    APP_GUARD: '开启',
     BOOT_UNLOAD_INTE: '开启',
     BOOT_CLOSE_ADB: '开启',
     BOOT_CLOSE_DEV: '开启'
@@ -478,32 +624,24 @@ h2 {
     return typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function';
   }
 
-  function exec(cmd) {
-    return new Promise(function (resolve) {
-      if (!hasBridge()) {
-        resolve({ errno: -1, out: '', err: '无 root 桥接' });
-        return;
-      }
-      var cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
-      window[cb] = function (errno, stdout, stderr) {
-        try { delete window[cb]; } catch (e) {}
-        var n = parseInt(errno, 10);
-        resolve({
-          errno: isNaN(n) ? -1 : n,
-          out: stdout || '',
-          err: stderr || ''
-        });
+  // 官方 exec 的 Promise 包装：返回 { errno, out, err }
+  async function execSafe(cmd) {
+    try {
+      var r = await exec(cmd, {});
+      return {
+        errno: typeof r.errno === 'number' ? r.errno : -1,
+        out: r.stdout || '',
+        err: r.stderr || ''
       };
-      try {
-        ksu.exec(cmd, '{}', cb);
-      } catch (e) {
-        try { delete window[cb]; } catch (e2) {}
-        resolve({ errno: -1, out: '', err: String(e) });
-      }
-    });
+    } catch (e) {
+      return { errno: -1, out: '', err: String(e) };
+    }
   }
 
-  function toast(msg) {
+  function toastMsg(msg) {
+    if (hasBridge()) {
+      try { toast(msg); return; } catch (e) { /* 回落到页面内 toast */ }
+    }
     var t = $('toast');
     if (!t) return;
     t.textContent = msg;
@@ -543,11 +681,11 @@ h2 {
   }
 
   async function loadConfig(showError) {
-    var r = await exec("cat '" + CFGPATH + "' 2>/dev/null");
+    var r = await execSafe("cat '" + CFGPATH + "' 2>/dev/null");
     if (r.errno !== 0 || !r.out) {
       _cfg = Object.assign({}, DEFAULTS);
       renderConfig();
-      if (showError) toast('读取配置失败，已显示默认值');
+      if (showError) toastMsg('读取配置失败，已显示默认值');
       return false;
     }
     _cfg = Object.assign({}, DEFAULTS, parseConfig(r.out));
@@ -602,7 +740,7 @@ h2 {
     if (_refreshing) return;
     _refreshing = true;
     try {
-      var r = await exec("sh '" + CTL + "' status 2>/dev/null");
+      var r = await execSafe("sh '" + CTL + "' status 2>/dev/null");
       if (r.errno === 0 && r.out) renderStatus(parseKV(r.out));
       else renderStatus({});
     } finally {
@@ -610,32 +748,227 @@ h2 {
     }
   }
 
+  /* ---------- 应用选择器 ---------- */
+
+  var _apps = [];
+  var _selected = new Set();
+  var _appsLoading = false;
+  var _appsLoaded = false;
+  var _saveChain = Promise.resolve();
+
+  function serializeSave(fn) {
+    var run = _saveChain.then(fn, fn);
+    _saveChain = run.then(function () {}, function () {});
+    return run;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function parseAppText(text) {
+    var set = new Set();
+    String(text || '').replace(/\r/g, '').split('\n').forEach(function (line) {
+      var p = line.trim();
+      if (p) set.add(p);
+    });
+    return set;
+  }
+
+  async function readAppList() {
+    var r = await execSafe("cat '" + APP_LIST_FILE + "' 2>/dev/null");
+    if (r.errno !== 0 || !r.out) return new Set();
+    return parseAppText(r.out);
+  }
+
+  function updateAppCount() {
+    var el = $('appCount');
+    if (el) el.textContent = '已选 ' + _selected.size + ' 个应用';
+  }
+
+  function renderApps() {
+    var box = $('appList');
+    if (!box) return;
+
+    if (_appsLoading && !_apps.length) {
+      box.innerHTML = '<div class="appempty">正在加载应用列表…</div>';
+      return;
+    }
+    if (!_apps.length) {
+      box.innerHTML = '<div class="appempty">未检测到可选择的用户应用</div>';
+      return;
+    }
+
+    var search = $('appSearch');
+    var q = search ? String(search.value || '').trim().toLowerCase() : '';
+    var list = _apps.filter(function (a) {
+      if (!q) return true;
+      var label = (a.label || '').toLowerCase();
+      return a.pkg.toLowerCase().indexOf(q) >= 0 || label.indexOf(q) >= 0;
+    });
+
+    if (!list.length) {
+      box.innerHTML = '<div class="appempty">没有匹配的应用</div>';
+      return;
+    }
+
+    list.sort(function (a, b) {
+      var sa = _selected.has(a.pkg) ? 0 : 1;
+      var sb = _selected.has(b.pkg) ? 0 : 1;
+      if (sa !== sb) return sa - sb;
+      return (a.label || a.pkg).localeCompare(b.label || b.pkg, 'zh-CN');
+    });
+
+    box.innerHTML = list.map(function (a) {
+      var on = _selected.has(a.pkg);
+      var label = a.label || a.pkg;
+      var initial = label.charAt(0).toUpperCase();
+      return '<label class="approw' + (on ? ' on' : '') + '">' +
+        '<input type="checkbox"' + (on ? ' checked' : '') + ' data-pkg="' + esc(a.pkg) + '">' +
+        '<span class="appicon">' + esc(initial) +
+        '<img src="ksu://icon/' + esc(a.pkg) + '" alt="" loading="lazy" onerror="this.remove()"></span>' +
+        '<span class="appinfo">' +
+        '<span class="appname">' + esc(label) + '</span>' +
+        (a.label ? '<span class="apppkg">' + esc(a.pkg) + '</span>' : '') +
+        '</span></label>';
+    }).join('');
+  }
+
+  async function loadAppList() {
+    _selected = await readAppList();
+    renderApps();
+    updateAppCount();
+  }
+
+  // 优先使用官方 pm API（多用户感知），失败时回落到 pm 命令
+  function getAppLabels(pkgs) {
+    var map = new Map();
+    if (!pkgs || !pkgs.length) return map;
+    try {
+      if (pm.support) {
+        var infos = pm.getPackagesInfo(pkgs);
+        if (infos && infos.length) {
+          infos.forEach(function (info) {
+            if (info && info.packageName && info.appLabel) {
+              map.set(info.packageName, info.appLabel);
+            }
+          });
+          return map;
+        }
+      }
+    } catch (e) {}
+    try {
+      if (typeof ksu !== 'undefined' && typeof ksu.pm === 'function') {
+        var b = ksu.pm();
+        if (b && typeof b.getPackagesInfo === 'function') {
+          var res = b.getPackagesInfo(JSON.stringify(pkgs));
+          if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e2) { res = null; } }
+          if (Array.isArray(res)) {
+            res.forEach(function (info) {
+              if (info && info.packageName && info.appLabel) map.set(info.packageName, info.appLabel);
+            });
+          }
+        }
+      }
+    } catch (e) {}
+    return map;
+  }
+
+  async function loadUserApps(showToast) {
+    if (_appsLoading) return;
+    _appsLoading = true;
+    _appsLoaded = false;
+    renderApps();
+
+    var pkgs = [];
+    try {
+      if (pm.support) {
+        pkgs = pm.listPackages('user') || [];
+      }
+    } catch (e) {
+      pkgs = [];
+    }
+
+    if (!pkgs || !pkgs.length) {
+      var r = await execSafe("pm list packages -3 2>/dev/null | sed 's/^package://' | sort -u");
+      if (r.errno === 0 && r.out) {
+        pkgs = String(r.out).replace(/\r/g, '').split('\n').map(function (s) {
+          return s.trim();
+        }).filter(Boolean);
+      }
+    }
+
+    var labels = getAppLabels(pkgs);
+    _apps = pkgs.map(function (p) {
+      return { pkg: p, label: labels.get(p) || '' };
+    });
+    _appsLoading = false;
+    _appsLoaded = true;
+    renderApps();
+    updateAppCount();
+
+    if (showToast) toastMsg('应用列表已刷新');
+    else if (r && r.errno !== 0) toastMsg('读取应用列表失败');
+  }
+
+  function saveAppList() {
+    var snapshot = Array.from(_selected).sort();
+    return serializeSave(async function () {
+      var eof = 'EOF_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+      var body = snapshot.join('\n') + (snapshot.length ? '\n' : '');
+      var cmd = "sh '" + CTL + "' set-apps <<'" + eof + "'\n" + body + eof + "\n";
+      var r = await execSafe(cmd);
+      if (r.errno !== 0) {
+        toastMsg('保存应用列表失败：' + (r.err || ('错误 ' + r.errno)));
+        return false;
+      }
+      return true;
+    });
+  }
+
+  async function toggleApp(pkg) {
+    if (!pkg) return;
+    if (_selected.has(pkg)) _selected.delete(pkg);
+    else _selected.add(pkg);
+    renderApps();
+    updateAppCount();
+
+    var ok = await saveAppList();
+    if (!ok) {
+      _selected = await readAppList();
+    }
+    renderApps();
+    updateAppCount();
+  }
+
   /* ---------- 交互 ---------- */
 
   async function toggleKey(key, input) {
     input.disabled = true;
-    var r = await exec("sh '" + CTL + "' toggle " + key);
+    var r = await execSafe("sh '" + CTL + "' toggle " + key);
     if (r.errno !== 0) {
-      toast('切换失败：' + (r.err || ('错误 ' + r.errno)));
+      toastMsg('切换失败：' + (r.err || ('错误 ' + r.errno)));
       input.checked = !input.checked;
       input.disabled = false;
       return;
     }
     var line = String(r.out || '').trim().split('\n').pop() || '';
     var val = line.slice(line.indexOf('=') + 1).trim();
-    toast(LABELS[key] + '：' + (val === '开启' ? '已开启' : '已关闭'));
+    toastMsg(LABELS[key] + '：' + (val === '开启' ? '已开启' : '已关闭'));
     await loadConfig(false);
     input.disabled = false;
     setTimeout(refreshStatus, 2300);
   }
 
   async function runAction(action, okMsg) {
-    var r = await exec("sh '" + CTL + "' " + action);
+    var r = await execSafe("sh '" + CTL + "' " + action);
     if (r.errno !== 0) {
-      toast('操作失败：' + (r.err || ('错误 ' + r.errno)));
+      toastMsg('操作失败：' + (r.err || ('错误 ' + r.errno)));
       return;
     }
-    toast(okMsg);
+    toastMsg(okMsg);
     setTimeout(refreshStatus, action === 'restart-watcher' ? 1200 : 350);
   }
 
@@ -661,7 +994,35 @@ h2 {
     if (refreshBtn) {
       refreshBtn.addEventListener('click', function () {
         refreshStatus();
-        toast('状态已刷新');
+        toastMsg('状态已刷新');
+      });
+    }
+
+    var appListEl = $('appList');
+    if (appListEl) {
+      appListEl.addEventListener('change', function (e) {
+        var t = e.target;
+        if (!t || !t.matches || !t.matches('input[type="checkbox"][data-pkg]')) return;
+        toggleApp(t.getAttribute('data-pkg'));
+      });
+    }
+
+    var appSearchEl = $('appSearch');
+    if (appSearchEl) {
+      var searchTimer = null;
+      appSearchEl.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(renderApps, 120);
+      });
+    }
+
+    var reloadAppsBtn = $('btnReloadApps');
+    if (reloadAppsBtn) {
+      reloadAppsBtn.addEventListener('click', async function () {
+        reloadAppsBtn.disabled = true;
+        await loadAppList();
+        await loadUserApps(true);
+        reloadAppsBtn.disabled = false;
       });
     }
   }
@@ -724,15 +1085,20 @@ h2 {
     bindEvents();
 
     if (!hasBridge()) {
-      toast('无 root 桥接，请在 KernelSU 管理器 WebUI 中打开');
-      document.querySelectorAll('input[data-key], button').forEach(function (el) {
+      toastMsg('无 root 桥接，请在 KernelSU 管理器 WebUI 中打开');
+      document.querySelectorAll('input[data-key], input[type="checkbox"][data-pkg], button[data-action], #btnRefresh, #btnReloadApps, #appSearch').forEach(function (el) {
         el.disabled = true;
       });
+      var appBox = $('appList');
+      if (appBox) appBox.innerHTML = '<div class="appempty">无 root 桥接，无法读取应用列表</div>';
       renderStatus({});
       return;
     }
 
-    loadConfig(true).then(refreshStatus);
+    loadConfig(true).then(function () {
+      refreshStatus();
+      loadAppList().then(function () { loadUserApps(); });
+    });
     startTimer();
 
     document.addEventListener('visibilitychange', function () {
@@ -745,8 +1111,11 @@ h2 {
     });
   }
 
-  init();
+  // 延迟到脚本解析完成后再初始化，兼容部分 WebView 对 window 的初始化顺序
+  setTimeout(init, 0);
 })();
+
 </script>
+
 </body>
 </html>

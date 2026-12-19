@@ -1,6 +1,6 @@
 id=disable_adb_inte
 name=ADB智能控制
-version=v0.2.0
-versionCode=2
+version=v0.2.1
+versionCode=3
 author=yourname
-description=插上数据线自动开启USB调试，拔线关闭；开机卸载inte，无数据线时关闭ADB与开发者选项
+description=插线自动开启ADB，拔线关闭；所选应用前台运行时关闭ADB；开机卸载inte并关闭ADB/开发者选项
