@@ -5,16 +5,28 @@
 # 调用方必须先设置 MODDIR
 # =========================================================
 
-CONFIG="$MODDIR/config.prop"
-APP_LIST_FILE="$MODDIR/applist.txt"
-STATE_DIR="$MODDIR/state"
+DATA_DIR="${DISABLE_ADB_DATA_DIR:-/data/adb/disable_adb_inte}"
+CONFIG="$DATA_DIR/config.prop"
+APP_LIST_FILE="$DATA_DIR/applist.txt"
+STATE_DIR="$DATA_DIR/state"
 WATCHER="$MODDIR/bin/usb_watch.sh"
 WATCHER_PID_FILE="$STATE_DIR/watcher.pid"
 WATCHER_LOG="$STATE_DIR/watcher.log"
 USB_SYSFS_ROOT="${USB_SYSFS_ROOT:-/sys/class/power_supply}"
 
+# 确保持久化数据目录存在：配置与应用列表放在模块目录之外，
+# 这样模块升级或热安装替换模块目录时不会丢失用户设置。
+ensure_data_dir() {
+    mkdir -p "$DATA_DIR" "$STATE_DIR" 2>/dev/null
+    if [ ! -f "$CONFIG" ] && [ -f "$MODDIR/config.prop" ]; then
+        cp "$MODDIR/config.prop" "$CONFIG" 2>/dev/null || true
+        chmod 644 "$CONFIG" 2>/dev/null || true
+    fi
+}
+
 # 读取配置：先赋默认值，再用 config.prop 覆盖
 load_config() {
+    ensure_data_dir
     PLUG_ADB_ON=开启
     UNPLUG_ADB_OFF=开启
     NOUSB_DEV_OFF=开启
@@ -228,6 +240,22 @@ stop_watcher() {
             sleep 1
         fi
     fi
+
+    # 模块热安装/升级时模块目录会被替换，旧监听脚本的 PID 文件可能已经不在。
+    # 扫描 /proc 清理名称匹配的旧监听进程，避免新旧实例同时运行。
+    for d in /proc/[0-9]*; do
+        [ -d "$d" ] || continue
+        opid="${d#/proc/}"
+        [ "$opid" = "$$" ] && continue
+        [ -r "$d/cmdline" ] || continue
+        ocmd=$(tr '\0' ' ' < "$d/cmdline" 2>/dev/null)
+        case "$ocmd" in
+            *disable_adb_inte*usb_watch.sh*|*usb_watch.sh*disable_adb_inte*)
+                kill "$opid" 2>/dev/null || true
+                ;;
+        esac
+    done
+    sleep 1
     rm -f "$WATCHER_PID_FILE" 2>/dev/null
     return 0
 }

@@ -1,0 +1,13 @@
+# 运行时状态
+state/
+applist.txt
+
+# 本地打包产物
+*.zip
+dist/
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
