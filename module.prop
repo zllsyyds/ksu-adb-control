@@ -1,6 +1,6 @@
 id=disable_adb_inte
 name=ADB智能控制
-version=v0.2.1
-versionCode=3
+version=v0.2.2
+versionCode=4
 author=yourname
 description=插线自动开启ADB，拔线关闭；所选应用前台运行时关闭ADB；开机卸载inte并关闭ADB/开发者选项
