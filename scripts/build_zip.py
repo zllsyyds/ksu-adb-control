@@ -28,6 +28,7 @@ FILES: dict[str, int] = {
     "bin/ctl.sh": 0o755,
     "bin/apply.sh": 0o755,
     "webroot/index.html": 0o644,
+    "webroot/locales.js": 0o644,
 }
 
 DIRS = ("bin/", "webroot/")

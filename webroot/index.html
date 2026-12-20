@@ -56,8 +56,28 @@ try {
   --selected-bg: rgba(77, 141, 255, .14);
   --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
 }
+:root[data-theme="amoled"] {
+  --bg: #000000;
+  --card: #0c0c0d;
+  --fill: #141416;
+  --tx: rgba(255, 255, 255, .93);
+  --tx2: rgba(255, 255, 255, .58);
+  --line: #27272a;
+  --primary: #4d8dff;
+  --primary-dark: #3b7ef5;
+  --ok: #57d389;
+  --ok-bg: rgba(76, 208, 126, .16);
+  --off: #a3a9b8;
+  --off-bg: rgba(255, 255, 255, .08);
+  --warn: #ffbe5c;
+  --warn-bg: rgba(255, 181, 71, .16);
+  --danger: #ff7568;
+  --danger-bg: rgba(233, 70, 52, .18);
+  --selected-bg: rgba(77, 141, 255, .14);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 12px 32px rgba(0, 0, 0, .6);
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not([data-theme="amoled"]) {
     --bg: #17181c;
     --card: #23252b;
     --fill: #1c1e23;
@@ -114,11 +134,12 @@ h1 .grad {
   background-clip: text;
   color: transparent;
 }
-:root[data-theme="dark"] h1 .grad {
+:root[data-theme="dark"] h1 .grad,
+:root[data-theme="amoled"] h1 .grad {
   background-image: linear-gradient(93deg, #ffffff 0%, #d8e4ff 45%, #84adff 100%);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) h1 .grad {
+  :root:not([data-theme="light"]):not([data-theme="amoled"]) h1 .grad {
     background-image: linear-gradient(93deg, #ffffff 0%, #d8e4ff 45%, #84adff 100%);
   }
 }
@@ -517,6 +538,22 @@ h2 {
   outline: none;
 }
 .select-input:focus { border-color: var(--primary); }
+.row > .select-input { max-width: 55%; }
+.appearance-color-body.collapsed { display: none; }
+.scale-control {
+  padding: 0 0 14px;
+}
+.scale-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+}
+.scale-value {
+  min-width: 42px;
+  text-align: right;
+  color: var(--tx2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .settings-tabs {
   display: flex;
   gap: 6px;
@@ -661,9 +698,6 @@ h2 {
       <h1><span class="grad" id="appTitle">ADB 智能控制</span></h1>
       <p class="sub" id="appSub">插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte（反作弊）</p>
     </div>
-    <div class="top-actions">
-      <button id="themeBtn" class="theme-btn" type="button" aria-label="切换主题">跟随系统</button>
-    </div>
   </header>
 
   <main id="pageHome" class="page active">
@@ -707,7 +741,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.6.0 · KernelSU 模块（热安装即生效，无需重启）
+      v0.7.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -822,6 +856,16 @@ h2 {
       <button class="settings-tab" type="button" role="tab" data-settings-tab="appearance" aria-selected="false">外观</button>
     </div>
     <div id="settingsGeneral" class="settings-pane active" role="tabpanel">
+    <h2>通用</h2>
+    <section class="card" aria-label="通用">
+      <div class="row">
+        <div>
+          <div class="row-title">语言</div>
+          <div class="row-desc">选择界面显示语言</div>
+        </div>
+        <select id="languageSelect" class="select-input" aria-label="语言"></select>
+      </div>
+    </section>
     <h2>更新</h2>
     <section class="card" aria-label="更新">
       <div class="row">
@@ -873,14 +917,85 @@ h2 {
       <section class="card" aria-label="外观">
         <div class="row">
           <div>
-            <div class="row-title">界面主题</div>
-            <div class="row-desc">选择跟随系统、日间或夜间主题</div>
+            <div class="row-title">模式</div>
+            <div class="row-desc">选择跟随系统、浅色、深色或纯黑模式</div>
           </div>
-          <select id="themeSelect" class="select-input" aria-label="界面主题">
-            <option value="system">跟随系统</option>
-            <option value="light">日间</option>
-            <option value="dark">夜间</option>
+          <select id="appearanceMode" class="select-input" aria-label="模式">
+            <option value="auto">跟随系统</option>
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+            <option value="amoled">纯黑</option>
           </select>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">启用 Monet 颜色</div>
+            <div class="row-desc">使用系统壁纸生成动态配色</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="monetToggle">
+            <span></span>
+          </label>
+        </div>
+        <div id="appearanceColorBody" class="appearance-color-body">
+          <div class="row">
+            <div>
+              <div class="row-title">强调色</div>
+              <div class="row-desc">选择主题强调色</div>
+            </div>
+            <select id="accentSelect" class="select-input" aria-label="强调色">
+              <option value="default">默认</option>
+              <option value="red">红色</option>
+              <option value="pink">粉色</option>
+              <option value="purple">紫色</option>
+              <option value="deepPurple">深紫</option>
+              <option value="indigo">靛青</option>
+              <option value="blue">蓝色</option>
+              <option value="cyan">青色</option>
+              <option value="teal">青绿</option>
+              <option value="green">绿色</option>
+              <option value="yellow">黄色</option>
+              <option value="amber">琥珀</option>
+              <option value="orange">橙色</option>
+              <option value="brown">棕色</option>
+              <option value="blueGrey">灰蓝</option>
+              <option value="sakura">樱花</option>
+            </select>
+          </div>
+          <div class="row">
+            <div>
+              <div class="row-title">色彩风格</div>
+              <div class="row-desc">选择动态配色风格</div>
+            </div>
+            <select id="paletteStyleSelect" class="select-input" aria-label="色彩风格">
+              <option value="TonalSpot">TonalSpot</option>
+              <option value="Neutral">Neutral</option>
+              <option value="Vibrant">Vibrant</option>
+              <option value="Expressive">Expressive</option>
+              <option value="Rainbow">Rainbow</option>
+              <option value="FruitSalad">FruitSalad</option>
+            </select>
+          </div>
+          <div class="row">
+            <div>
+              <div class="row-title">色彩标准</div>
+              <div class="row-desc">选择动态配色标准</div>
+            </div>
+            <select id="colorSpecSelect" class="select-input" aria-label="色彩标准">
+              <option value="SPEC_2025">SPEC_2025</option>
+              <option value="SPEC_2021">SPEC_2021</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">界面缩放</div>
+            <div class="row-desc">调整全局显示比例</div>
+          </div>
+          <span id="interfaceScaleValue" class="scale-value">100%</span>
+        </div>
+        <div class="scale-control">
+          <input id="interfaceScale" type="range" min="80" max="110" step="5" value="100" aria-label="界面缩放">
         </div>
       </section>
     </div>
@@ -907,7 +1022,7 @@ h2 {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.6.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.7.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -928,6 +1043,7 @@ h2 {
 
   <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="locales.js"></script>
 <script>
 /* KernelSU 官方 WebUI 库 kernelsu@3.3.0（Apache-2.0），已内联打包 */
 const __ksuLib = (function(){
@@ -947,7 +1063,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.6.0';
+  var CURRENT_VERSION = 'v0.7.0';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -1001,7 +1117,181 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
   }
 
+  /* ---------- 国际化 ---------- */
+
+  var LOCALES = (window.__ADB_LOCALES && window.__ADB_LOCALES.languages) ? window.__ADB_LOCALES : null;
+  var LANG_LIST = LOCALES ? LOCALES.languages : [
+    { code: 'system', name: '跟随系统' },
+    { code: 'zh-CN', name: '简体中文' }
+  ];
+  var _languagePref = 'system';
+  var _resolvedLang = 'zh-CN';
+  var _i18nDicts = {};
+  var _i18nKeys = {};
+  var _i18nTextSources = typeof WeakMap === 'function' ? new WeakMap() : null;
+  var _i18nAttrSources = typeof WeakMap === 'function' ? new WeakMap() : null;
+  var _i18nObserver = null;
+
+  function i18nDict(lang) {
+    if (_i18nDicts[lang]) return _i18nDicts[lang];
+    var out = {};
+    if (LOCALES && LOCALES.translations) {
+      if (LOCALES.translations.en) Object.assign(out, LOCALES.translations.en);
+      if (lang && lang !== 'en' && LOCALES.translations[lang]) Object.assign(out, LOCALES.translations[lang]);
+    }
+    _i18nDicts[lang] = out;
+    _i18nKeys[lang] = Object.keys(out).sort(function (a, b) { return b.length - a.length; });
+    return out;
+  }
+
+  function resolveLanguage(pref) {
+    if (pref && pref !== 'system') {
+      var known = LANG_LIST.some(function (l) { return l.code === pref; });
+      if (known) return pref;
+    }
+    var nav = '';
+    try {
+      nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    } catch (e) {}
+    nav = String(nav || '').replace('_', '-');
+    if (/^zh/i.test(nav)) return /hant|tw|hk|mo/i.test(nav) ? 'zh-TW' : 'zh-CN';
+    if (nav) {
+      var low = nav.toLowerCase();
+      for (var i = 0; i < LANG_LIST.length; i++) {
+        var code = LANG_LIST[i].code;
+        if (code === 'system') continue;
+        if (code.toLowerCase() === low || code.toLowerCase().split('-')[0] === low.split('-')[0]) {
+          return code;
+        }
+      }
+    }
+    return 'en';
+  }
+
+  function translateString(str) {
+    str = str == null ? '' : String(str);
+    if (!str || _resolvedLang === 'zh-CN') return str;
+    var dict = i18nDict(_resolvedLang);
+    var keys = _i18nKeys[_resolvedLang] || [];
+    var m = str.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    var lead = m ? m[1] : '';
+    var core = m ? m[2] : str;
+    var trail = m ? m[3] : '';
+    if (core && Object.prototype.hasOwnProperty.call(dict, core)) return lead + dict[core] + trail;
+    var out = str;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (out.indexOf(k) >= 0) out = out.split(k).join(dict[k]);
+    }
+    return out;
+  }
+
+  function translateTextNode(node) {
+    if (!node || node.nodeType !== 3) return;
+    var parent = node.parentNode;
+    if (parent && parent.nodeName && /^(SCRIPT|STYLE|NOSCRIPT)$/i.test(parent.nodeName)) return;
+    var src;
+    if (_i18nTextSources && _i18nTextSources.has(node)) {
+      src = _i18nTextSources.get(node);
+    } else {
+      src = node.nodeValue;
+      if (_i18nTextSources) _i18nTextSources.set(node, src);
+    }
+    var out = translateString(src);
+    if (node.nodeValue !== out) node.nodeValue = out;
+  }
+
+  function translateElementAttrs(el) {
+    if (!el || el.nodeType !== 1 || !el.getAttribute) return;
+    var attrs = ['placeholder', 'aria-label', 'title'];
+    var srcMap = _i18nAttrSources ? _i18nAttrSources.get(el) : null;
+    if (!srcMap) {
+      srcMap = {};
+      if (_i18nAttrSources) _i18nAttrSources.set(el, srcMap);
+    }
+    for (var i = 0; i < attrs.length; i++) {
+      var attr = attrs[i];
+      if (!el.hasAttribute(attr)) continue;
+      if (!Object.prototype.hasOwnProperty.call(srcMap, attr)) srcMap[attr] = el.getAttribute(attr);
+      var out = translateString(srcMap[attr]);
+      if (el.getAttribute(attr) !== out) el.setAttribute(attr, out);
+    }
+  }
+
+  function translateTree(root) {
+    if (!root) return;
+    if (root.nodeType === 3) {
+      translateTextNode(root);
+      return;
+    }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    if (root.nodeType === 1) {
+      if (/^(SCRIPT|STYLE|NOSCRIPT)$/i.test(root.nodeName)) return;
+      translateElementAttrs(root);
+    }
+    if (typeof document.createTreeWalker !== 'function') return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode: function (node) {
+        if (node.nodeType === 1 && /^(SCRIPT|STYLE|NOSCRIPT)$/i.test(node.nodeName)) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    }, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeType === 1) translateElementAttrs(node);
+      else if (node.nodeType === 3) translateTextNode(node);
+    }
+  }
+
+  function observeI18n() {
+    if (typeof MutationObserver !== 'function' || _i18nObserver) return;
+    _i18nObserver = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        var m = mutations[i];
+        if (m.type === 'characterData') {
+          translateTextNode(m.target);
+        } else if (m.type === 'childList') {
+          for (var j = 0; j < m.addedNodes.length; j++) translateTree(m.addedNodes[j]);
+        }
+      }
+    });
+    _i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function setLanguage(pref) {
+    if (!pref) pref = 'system';
+    _languagePref = pref;
+    try { localStorage.setItem('adb_control_language', pref); } catch (e) {}
+    _resolvedLang = resolveLanguage(pref);
+    document.documentElement.lang = _resolvedLang;
+    var sel = $('languageSelect');
+    if (sel) sel.value = pref;
+    translateTree(document.body);
+  }
+
+  function initI18n() {
+    var sel = $('languageSelect');
+    if (sel) {
+      sel.innerHTML = '';
+      for (var i = 0; i < LANG_LIST.length; i++) {
+        var opt = document.createElement('option');
+        opt.value = LANG_LIST[i].code;
+        opt.textContent = LANG_LIST[i].name;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener('change', function () { setLanguage(sel.value); });
+    }
+    var saved = 'system';
+    try { saved = localStorage.getItem('adb_control_language') || 'system'; } catch (e) {}
+    if (!LANG_LIST.some(function (l) { return l.code === saved; })) saved = 'system';
+    setLanguage(saved);
+    observeI18n();
+  }
+
   function toastMsg(msg) {
+    msg = translateString(msg);
     if (hasBridge()) {
       try { toast(msg); return; } catch (e) { /* 回落到页面内 toast */ }
     }
@@ -1431,10 +1721,64 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         showSettingsTab(tab.getAttribute('data-settings-tab'));
       });
     });
-    var themeSelect = $('themeSelect');
-    if (themeSelect) {
-      themeSelect.addEventListener('change', function () {
-        setTheme(themeSelect.value);
+    var appearanceMode = $('appearanceMode');
+    if (appearanceMode) {
+      appearanceMode.addEventListener('change', function () {
+        _appearance.mode = APPEARANCE_MODES.indexOf(appearanceMode.value) >= 0 ? appearanceMode.value : 'auto';
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var monetToggle = $('monetToggle');
+    if (monetToggle) {
+      monetToggle.addEventListener('change', function () {
+        _appearance.monet = monetToggle.checked;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var accentSelect = $('accentSelect');
+    if (accentSelect) {
+      accentSelect.addEventListener('change', function () {
+        if (Object.prototype.hasOwnProperty.call(ACCENT_SEEDS, accentSelect.value)) {
+          _appearance.accent = accentSelect.value;
+        }
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var paletteStyleSelect = $('paletteStyleSelect');
+    if (paletteStyleSelect) {
+      paletteStyleSelect.addEventListener('change', function () {
+        if (PALETTE_STYLES.indexOf(paletteStyleSelect.value) >= 0) {
+          _appearance.paletteStyle = paletteStyleSelect.value;
+        }
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var colorSpecSelect = $('colorSpecSelect');
+    if (colorSpecSelect) {
+      colorSpecSelect.addEventListener('change', function () {
+        if (COLOR_SPECS.indexOf(colorSpecSelect.value) >= 0) {
+          _appearance.colorSpec = colorSpecSelect.value;
+        }
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var scaleInput = $('interfaceScale');
+    if (scaleInput) {
+      scaleInput.addEventListener('input', function () {
+        var val = Number(scaleInput.value) || 100;
+        var scaleVal = $('interfaceScaleValue');
+        if (scaleVal) scaleVal.textContent = val + '%';
+      });
+      scaleInput.addEventListener('change', function () {
+        var val = Number(scaleInput.value) || 100;
+        _appearance.interfaceScale = Math.max(80, Math.min(110, Math.round(val)));
+        saveAppearance();
+        applyAppearance();
       });
     }
 
@@ -1530,45 +1874,219 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
   }
 
-  /* ---------- 主题 ---------- */
+  /* ---------- 外观 ---------- */
 
-  var THEMES = ['system', 'light', 'dark'];
-  var THEME_LABEL = { system: '跟随系统', light: '日间', dark: '夜间' };
+  var APPEARANCE_MODES = ['auto', 'light', 'dark', 'amoled'];
+  var ACCENT_SEEDS = {
+    default: null,
+    red: '#f44336', pink: '#e91e63', purple: '#9c27b0', deepPurple: '#673ab7',
+    indigo: '#3f51b5', blue: '#2196f3', cyan: '#00bcd4', teal: '#009688',
+    green: '#4faf50', yellow: '#ffeb3b', amber: '#ffc107', orange: '#ff9800',
+    brown: '#795548', blueGrey: '#607d8f', sakura: '#ff9ca8'
+  };
+  var PALETTE_STYLES = ['TonalSpot', 'Neutral', 'Vibrant', 'Expressive', 'Rainbow', 'FruitSalad'];
+  var COLOR_SPECS = ['SPEC_2025', 'SPEC_2021'];
+  var _systemColors = null;
+  var _appearance = {
+    mode: 'auto',
+    monet: true,
+    accent: 'default',
+    paletteStyle: 'TonalSpot',
+    colorSpec: 'SPEC_2025',
+    interfaceScale: 100
+  };
 
-  function applyTheme(t) {
+  function hexToHsl(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6) return [0, 0, 50];
+    var r = parseInt(h.slice(0, 2), 16) / 255;
+    var g = parseInt(h.slice(2, 4), 16) / 255;
+    var b = parseInt(h.slice(4, 6), 16) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var l = (max + min) / 2;
+    var s = 0, hue = 0;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) hue = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+      else if (max === g) hue = ((b - r) / d + 2) / 6;
+      else hue = ((r - g) / d + 4) / 6;
+    }
+    return [hue * 360, s * 100, l * 100];
+  }
+
+  function hslToHex(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    s = Math.max(0, Math.min(100, s)) / 100;
+    l = Math.max(0, Math.min(100, l)) / 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    var toHex = function (v) {
+      var n = Math.round((v + m) * 255);
+      return (n < 16 ? '0' : '') + n.toString(16);
+    };
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function accentColorFor(style, spec) {
+    var seed = ACCENT_SEEDS[_appearance.accent];
+    if (!seed) return null;
+    var hsl = hexToHsl(seed);
+    var h = hsl[0], s = hsl[1], l = hsl[2];
+    switch (style) {
+      case 'Neutral': s = s * 0.25; break;
+      case 'Vibrant': s = Math.min(100, s * 1.25); break;
+      case 'Expressive': h = (h + 18) % 360; s = Math.min(100, s * 1.1); break;
+      case 'Rainbow': h = (h + 45) % 360; break;
+      case 'FruitSalad': h = (h + 75) % 360; s = Math.min(100, s * 1.15); break;
+      default: break;
+    }
+    if (spec === 'SPEC_2021') l = Math.max(20, l - 4);
+    return hslToHex(h, s, l);
+  }
+
+  function shadeColor(hex, delta) {
+    var hsl = hexToHsl(hex);
+    return hslToHex(hsl[0], hsl[1], Math.max(10, hsl[2] - delta));
+  }
+
+  function normalizeColor(value) {
+    var m = String(value || '').match(/#([0-9a-fA-F]{6,8})/);
+    if (!m) return null;
+    var hex = m[1].toLowerCase();
+    if (hex.length === 8) hex = hex.slice(2);
+    return '#' + hex;
+  }
+
+  function prefersDark() {
+    try {
+      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function refreshSystemColors() {
+    if (!hasBridge()) return;
+    var cmd = 'u=$(am get-current-user 2>/dev/null); ' +
+      'case "$u" in ""|*[!0-9]*) exit 1 ;; esac; ' +
+      'for m in light dark; do ' +
+      '  case "$m" in light) t=600 ;; dark) t=200 ;; esac; ' +
+      '  v=$(/system/bin/cmd overlay lookup --user "$u" android android:color/system_primary_"$m" 2>/dev/null) || ' +
+      '    v=$(/system/bin/cmd overlay lookup --user "$u" android android:color/system_accent1_"$t" 2>/dev/null); ' +
+      '  printf "%s=%s\\n" "$m" "$v"; ' +
+      'done';
+    execSafe(cmd).then(function (r) {
+      if (r.errno !== 0 || !r.out) return;
+      var out = String(r.out);
+      var light = normalizeColor((out.match(/^light=(.*)$/m) || [])[1] || '');
+      var dark = normalizeColor((out.match(/^dark=(.*)$/m) || [])[1] || '');
+      if (light || dark) {
+        _systemColors = { light: light || dark, dark: dark || light };
+        applyAppearance();
+      }
+    });
+  }
+
+  function loadAppearance() {
+    var a = {
+      mode: 'auto', monet: true, accent: 'default',
+      paletteStyle: 'TonalSpot', colorSpec: 'SPEC_2025', interfaceScale: 100
+    };
+    try {
+      var raw = localStorage.getItem('adb_control_appearance');
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (APPEARANCE_MODES.indexOf(p.mode) >= 0) a.mode = p.mode;
+          if (typeof p.monet === 'boolean') a.monet = p.monet;
+          if (Object.prototype.hasOwnProperty.call(ACCENT_SEEDS, p.accent)) a.accent = p.accent;
+          if (PALETTE_STYLES.indexOf(p.paletteStyle) >= 0) a.paletteStyle = p.paletteStyle;
+          if (COLOR_SPECS.indexOf(p.colorSpec) >= 0) a.colorSpec = p.colorSpec;
+          if (typeof p.interfaceScale === 'number' && isFinite(p.interfaceScale)) {
+            a.interfaceScale = Math.max(80, Math.min(110, Math.round(p.interfaceScale)));
+          }
+        }
+      } else {
+        var old = localStorage.getItem('adb_control_theme');
+        if (old === 'light' || old === 'dark') a.mode = old;
+        else if (old === 'system') a.mode = 'auto';
+      }
+    } catch (e) {}
+    return a;
+  }
+
+  function saveAppearance() {
+    try { localStorage.setItem('adb_control_appearance', JSON.stringify(_appearance)); } catch (e) {}
+  }
+
+  function applyAppearance() {
+    var a = _appearance;
     var root = document.documentElement;
-    if (t === 'light' || t === 'dark') {
-      root.setAttribute('data-theme', t);
-      root.style.colorScheme = t;
+    if (a.mode === 'light') {
+      root.setAttribute('data-theme', 'light');
+      root.style.colorScheme = 'light';
+    } else if (a.mode === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      root.style.colorScheme = 'dark';
+    } else if (a.mode === 'amoled') {
+      root.setAttribute('data-theme', 'amoled');
+      root.style.colorScheme = 'dark';
     } else {
       root.removeAttribute('data-theme');
       root.style.colorScheme = 'light dark';
     }
-    var btn = $('themeBtn');
-    if (btn) btn.textContent = THEME_LABEL[t] || THEME_LABEL.system;
-    var sel = $('themeSelect');
-    if (sel) sel.value = THEMES.indexOf(t) >= 0 ? t : 'system';
-  }
 
-  function getTheme() {
-    try {
-      var t = localStorage.getItem('adb_control_theme');
-      return THEMES.indexOf(t) >= 0 ? t : 'system';
-    } catch (e) {
-      return 'system';
+    if (a.monet) {
+      var c = null;
+      if (a.accent === 'default') {
+        if (_systemColors) {
+          var darkMode = a.mode === 'dark' || a.mode === 'amoled' ||
+            (a.mode === 'auto' && prefersDark());
+          c = darkMode ? _systemColors.dark : _systemColors.light;
+        }
+      } else {
+        c = accentColorFor(a.paletteStyle, a.colorSpec);
+      }
+      if (c) {
+        root.style.setProperty('--primary', c);
+        root.style.setProperty('--primary-dark', shadeColor(c, 14));
+      }
+      else {
+        root.style.removeProperty('--primary');
+        root.style.removeProperty('--primary-dark');
+      }
+    } else {
+      root.style.removeProperty('--primary');
+      root.style.removeProperty('--primary-dark');
     }
-  }
+    root.style.zoom = String(a.interfaceScale / 100);
 
-  function setTheme(t) {
-    if (THEMES.indexOf(t) < 0) t = 'system';
-    try { localStorage.setItem('adb_control_theme', t); } catch (e) {}
-    applyTheme(t);
-  }
-
-  function cycleTheme() {
-    var cur = getTheme();
-    var next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-    setTheme(next);
+    var modeSel = $('appearanceMode');
+    if (modeSel) modeSel.value = a.mode;
+    var monet = $('monetToggle');
+    if (monet) monet.checked = !!a.monet;
+    var colorBody = $('appearanceColorBody');
+    if (colorBody) colorBody.classList.toggle('collapsed', !a.monet);
+    var accentSel = $('accentSelect');
+    if (accentSel) accentSel.value = a.accent;
+    var styleSel = $('paletteStyleSelect');
+    if (styleSel) styleSel.value = a.paletteStyle;
+    var specSel = $('colorSpecSelect');
+    if (specSel) specSel.value = a.colorSpec;
+    var scale = $('interfaceScale');
+    if (scale) scale.value = String(a.interfaceScale);
+    var scaleVal = $('interfaceScaleValue');
+    if (scaleVal) scaleVal.textContent = a.interfaceScale + '%';
   }
 
   /* ---------- 页面切换 ---------- */
@@ -1822,10 +2340,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   function init() {
-    applyTheme(getTheme());
-    var themeBtn = $('themeBtn');
-    if (themeBtn) themeBtn.addEventListener('click', cycleTheme);
-
+    _appearance = loadAppearance();
+    applyAppearance();
+    initI18n();
+    refreshSystemColors();
+    try {
+      var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq && mq.addEventListener) mq.addEventListener('change', applyAppearance);
+    } catch (e) {}
     bindEvents();
     showPage('home');
 
