@@ -5,6 +5,7 @@
 #   ctl.sh status
 #   ctl.sh toggle KEY
 #   ctl.sh set-apps   (从标准输入读取包名，每行一个)
+#   ctl.sh set-modules "inte [其他模块名]"
 #   ctl.sh adb-on | adb-off
 #   ctl.sh dev-on | dev-off
 #   ctl.sh apply
@@ -42,11 +43,19 @@ case "$cmd" in
 
         if watcher_alive; then alive=1; else alive=0; fi
 
-        if grep -q '^inte ' /proc/modules 2>/dev/null; then
-            inte=1
-        else
-            inte=0
-        fi
+        loaded=0
+        names=$(printf '%s' "$UNLOAD_MODULES" | tr ',' ' ')
+        [ -n "$names" ] || names=inte
+        for m in $names; do
+            case "$m" in
+                ''|*[!A-Za-z0-9_-]*) continue ;;
+            esac
+            if grep -q "^${m} " /proc/modules 2>/dev/null; then
+                loaded=1
+                break
+            fi
+        done
+        inte=$loaded
 
         echo "USB=$usb"
         echo "ADB=$adb"
@@ -128,6 +137,36 @@ case "$cmd" in
         echo "APPS=$count"
         ;;
 
+    set-modules)
+        raw="${2:-}"
+        norm=$(printf '%s' "$raw" | tr ',' ' ' | tr '\t' ' ' | tr -s ' ' | sed 's/^ *//;s/ *$//')
+        valid=1
+        out=""
+        for m in $norm; do
+            case "$m" in
+                ''|*[!A-Za-z0-9_-]*) valid=0; break ;;
+            esac
+            out="${out:+$out }$m"
+        done
+        if [ "$valid" != "1" ] || [ -z "$out" ]; then
+            echo "invalid modules: $raw" >&2
+            exit 2
+        fi
+
+        if [ -r "$CONFIG" ] && grep -q '^UNLOAD_MODULES=' "$CONFIG" 2>/dev/null; then
+            sed -i "s|^UNLOAD_MODULES=.*|UNLOAD_MODULES=\"${out}\"|" "$CONFIG"
+        else
+            printf '\nUNLOAD_MODULES="%s"\n' "$out" >> "$CONFIG"
+        fi
+
+        result=$(sed -n 's/^UNLOAD_MODULES=//p' "$CONFIG" 2>/dev/null | tr -d '\r"' | head -n1)
+        if [ "$result" != "$out" ]; then
+            echo "write failed: UNLOAD_MODULES" >&2
+            exit 1
+        fi
+        echo "UNLOAD_MODULES=${result}"
+        ;;
+
     adb-on)
         # 只开启 USB 调试，不连带开启开发者选项
         set_adb 1
@@ -167,7 +206,7 @@ case "$cmd" in
         ;;
 
     *)
-        echo "usage: ctl.sh {status|toggle KEY|set-apps|adb-on|adb-off|dev-on|dev-off|apply|restart-watcher}" >&2
+        echo "usage: ctl.sh {status|toggle KEY|set-apps|set-modules|adb-on|adb-off|dev-on|dev-off|apply|restart-watcher}" >&2
         exit 2
         ;;
 esac

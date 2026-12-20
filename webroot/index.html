@@ -315,6 +315,18 @@ h2 {
 .auto-body.collapsed { display: none; }
 .row-title { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
 .row-desc { margin-top: 3px; color: var(--tx2); font-size: 12px; line-height: 1.55; }
+.module-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.module-input {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
 .switch {
   position: relative;
   flex: none;
@@ -517,6 +529,10 @@ h2 {
   .switch span::after { width: 19px; height: 19px; }
   .switch input:checked + span::after { transform: translateX(17px); }
 }
+@media (min-width: 720px) {
+  body { max-width: 720px; }
+  .status-grid { grid-template-columns: repeat(4, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -552,7 +568,7 @@ h2 {
         </div>
       </div>
       <div class="extra-row">
-        <span>inte 反作弊模块</span>
+        <span>反作弊内核模块</span>
         <span id="stInte" class="pill off">检测中…</span>
       </div>
     </section>
@@ -617,13 +633,23 @@ h2 {
       <h2>开机行为</h2>
       <div class="row">
         <div>
-          <div class="row-title">开机卸载 inte 反作弊模块</div>
-          <div class="row-desc">启动时执行 rmmod inte（系统反作弊检测内核模块），失败自动忽略；目前仅测试过一加手机</div>
+          <div class="row-title">开机卸载内核模块（反作弊）</div>
+          <div class="row-desc">启动时尝试卸载配置的内核模块（默认 inte，系统反作弊检测），失败自动忽略；目前仅实机测试过一加手机</div>
         </div>
         <label class="switch">
           <input type="checkbox" data-key="BOOT_UNLOAD_INTE">
           <span></span>
         </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">开机卸载的内核模块名</div>
+          <div class="row-desc">空格分隔；默认 inte（系统反作弊检测），其他品牌可按实际模块名填写</div>
+        </div>
+      </div>
+      <div class="module-edit">
+        <input class="app-search module-input" id="unloadModules" type="text" value="inte" placeholder="例如：inte" autocomplete="off" spellcheck="false">
+        <button class="mini-btn" id="btnSaveModules" type="button">保存</button>
       </div>
       <div class="row">
         <div>
@@ -662,7 +688,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.3.5 · KernelSU 模块（热安装即生效，无需重启）
+      v0.4.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -687,7 +713,7 @@ h2 {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 · KernelSU 模块 · MIT License<br>目前仅在 OnePlus（一加）手机上测试过</div>
+      <div class="about-foot">ADB 智能控制 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -728,7 +754,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     PLUG_ADB_ON: '插线自动开启 USB 调试',
     UNPLUG_ADB_OFF: '拔线自动关闭 USB 调试',
     APP_GUARD: '应用打开时关闭 USB 调试',
-    BOOT_UNLOAD_INTE: '开机卸载 inte 反作弊模块',
+    BOOT_UNLOAD_INTE: '开机卸载内核模块',
     BOOT_CLOSE_ADB: '开机关闭 ADB 调试',
     BOOT_CLOSE_DEV: '开机关闭开发者选项'
   };
@@ -740,7 +766,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     APP_GUARD: '开启',
     BOOT_UNLOAD_INTE: '开启',
     BOOT_CLOSE_ADB: '开启',
-    BOOT_CLOSE_DEV: '开启'
+    BOOT_CLOSE_DEV: '开启',
+    UNLOAD_MODULES: 'inte'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -810,6 +837,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       body.classList.toggle('collapsed', collapsed);
       body.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
     }
+    var modInput = $('unloadModules');
+    if (modInput && document.activeElement !== modInput) modInput.value = _cfg.UNLOAD_MODULES || 'inte';
   }
 
   async function loadConfig(showError) {
@@ -1195,6 +1224,37 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         reloadAppsBtn.disabled = false;
       });
     }
+
+    var saveModsBtn = $('btnSaveModules');
+    if (saveModsBtn) {
+      saveModsBtn.addEventListener('click', async function () {
+        var modInput = $('unloadModules');
+        var val = modInput ? String(modInput.value || '').trim() : '';
+        if (!val) {
+          toastMsg('请输入至少一个内核模块名');
+          return;
+        }
+        if (!/^[A-Za-z0-9_ ,\-]+$/.test(val)) {
+          toastMsg('模块名只能包含字母、数字、下划线、连字符');
+          return;
+        }
+        saveModsBtn.disabled = true;
+        try {
+          var r = await execSafe("sh '" + CTL + "' set-modules '" + val + "'");
+          if (r.errno !== 0) {
+            toastMsg('保存失败：' + (r.err || ('错误 ' + r.errno)));
+            return;
+          }
+          var line = String(r.out || '').trim().split('\n').pop() || '';
+          var outVal = line.slice(line.indexOf('=') + 1).trim();
+          if (outVal) _cfg.UNLOAD_MODULES = outVal;
+          if (modInput) modInput.value = _cfg.UNLOAD_MODULES || outVal;
+          toastMsg('卸载模块已保存：' + (_cfg.UNLOAD_MODULES || outVal));
+        } finally {
+          saveModsBtn.disabled = false;
+        }
+      });
+    }
   }
 
   /* ---------- 主题 ---------- */
@@ -1256,7 +1316,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
     if (!hasBridge()) {
       toastMsg('无 root 桥接，请在 KernelSU 管理器 WebUI 中打开');
-      document.querySelectorAll('input[data-key], input[type="checkbox"][data-pkg], button[data-action], #btnRefresh, #btnReloadApps, #appSearch').forEach(function (el) {
+      document.querySelectorAll('input[data-key], input[type="checkbox"][data-pkg], button[data-action], #btnRefresh, #btnReloadApps, #appSearch, #unloadModules, #btnSaveModules').forEach(function (el) {
         el.disabled = true;
       });
       var appBox = $('appList');

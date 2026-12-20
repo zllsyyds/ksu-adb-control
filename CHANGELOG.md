@@ -2,9 +2,25 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **注意：`v0.1.0`–`v0.3.5` 目前均为预发布版本（Pre-release），尚未发布正式版。**
+> **注意：`v0.1.0`–`v0.4.0` 目前均为预发布版本（Pre-release），尚未发布正式版。**
 
 ## 版本记录
+
+### v0.4.0（versionCode 13）— 2026-12-20
+
+**多品牌与平板兼容**
+- USB 检测扩展：支持 `pc_port/typec_connected`、`usb/connected_to_source`、`usb/otg_online`、`usb/typec_online` 等节点；扫描名称含 `usb`/`pc_port`/`typec`/`otg` 的 `power_supply` 子目录；兼容 `/sys/class/android_usb/android0/state` 等旧版/厂商节点；`dumpsys usb` 兜底兼容大小写与 `state=CONNECTED/CONFIGURED` 格式。
+- 前台应用解析兼容更多 `dumpsys activity activities`/`dumpsys window` 输出（`topResumedActivity`、`mResumedActivity`、`ResumedActivity`、`mFocusedActivity`、`mFocusedWindow` 等，带/不带 `u0` 均可解析）。
+- 应用进程检测增加 `ps -o NAME` 与旧版 `ps` 回退。
+- `settings` 命令增加 `/system/bin/settings` 回退；公共脚本补充 `/system/bin`、`/system/xbin`、`/vendor/bin`、`/data/adb/ksu/bin` 到 `PATH`。
+- 卸载内核模块改用通用 `unload_modules`：依次尝试 `rmmod`、`/system/bin/rmmod`、`/system/xbin/rmmod`、`busybox`、KernelSU busybox。
+- 新增 `UNLOAD_MODULES` 配置（默认 `inte`）与 WebUI「开机卸载的内核模块名」输入框，可按品牌/机型填写模块名列表；`ctl.sh set-modules` 负责校验并保存。
+- 开机等待 `sys.boot_completed` 超时由 120 秒延长到 240 秒，兼容启动较慢的平板设备。
+- WebUI 增加宽屏适配：屏幕宽度 ≥720px 时页面最大宽度 720px，状态卡片改为四列。
+
+**文档**
+- README 增加多品牌/平板兼容说明、`UNLOAD_MODULES` 配置项，并明确目前仍仅在一加手机实机测试过。
+- 版本号提升为 `v0.4.0` / `versionCode 13`。
 
 ### v0.3.5（versionCode 12）— 2026-12-20
 

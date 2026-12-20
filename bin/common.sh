@@ -14,6 +14,10 @@ WATCHER_PID_FILE="$STATE_DIR/watcher.pid"
 WATCHER_LOG="$STATE_DIR/watcher.log"
 USB_SYSFS_ROOT="${USB_SYSFS_ROOT:-/sys/class/power_supply}"
 
+# 兼容不同品牌/机型的 root 命令路径
+PATH="$PATH:/system/bin:/system/xbin:/vendor/bin:/data/adb/ksu/bin"
+export PATH
+
 # 确保持久化数据目录存在：配置与应用列表放在模块目录之外，
 # 这样模块升级或热安装替换模块目录时不会丢失用户设置。
 ensure_data_dir() {
@@ -34,6 +38,7 @@ load_config() {
     BOOT_UNLOAD_INTE=开启
     BOOT_CLOSE_ADB=开启
     BOOT_CLOSE_DEV=开启
+    UNLOAD_MODULES=inte
 
     if [ -f "$CONFIG" ]; then
         . "$CONFIG" 2>/dev/null
@@ -47,6 +52,10 @@ load_config() {
     case "$BOOT_UNLOAD_INTE" in 开启|关闭) ;; *) BOOT_UNLOAD_INTE=开启 ;; esac
     case "$BOOT_CLOSE_ADB" in 开启|关闭) ;; *) BOOT_CLOSE_ADB=开启 ;; esac
     case "$BOOT_CLOSE_DEV" in 开启|关闭) ;; *) BOOT_CLOSE_DEV=开启 ;; esac
+
+    # 开机卸载的内核模块名列表：默认 inte，支持空格/逗号分隔
+    [ -n "$UNLOAD_MODULES" ] || UNLOAD_MODULES=inte
+    UNLOAD_MODULES=$(printf '%s' "$UNLOAD_MODULES" | tr ',' ' ')
 }
 
 # 是否还需要后台监听进程：
@@ -61,20 +70,53 @@ watcher_needed() {
     return 1
 }
 
+settings_cmd() {
+    if command -v settings >/dev/null 2>&1; then
+        settings "$@"
+    elif [ -x /system/bin/settings ]; then
+        /system/bin/settings "$@"
+    else
+        return 127
+    fi
+}
+
 adb_get() {
-    settings get global adb_enabled 2>/dev/null | tr -d '\r\n '
+    settings_cmd get global adb_enabled 2>/dev/null | tr -d '\r\n '
 }
 
 dev_get() {
-    settings get global development_settings_enabled 2>/dev/null | tr -d '\r\n '
+    settings_cmd get global development_settings_enabled 2>/dev/null | tr -d '\r\n '
 }
 
 set_adb() {
-    settings put global adb_enabled "$1" 2>/dev/null || true
+    settings_cmd put global adb_enabled "$1" 2>/dev/null || true
 }
 
 set_dev() {
-    settings put global development_settings_enabled "$1" 2>/dev/null || true
+    settings_cmd put global development_settings_enabled "$1" 2>/dev/null || true
+}
+
+# 按配置卸载内核模块（默认 inte），兼容不同品牌的 rmmod 路径与 busybox。
+# 调用前请先 load_config。
+unload_modules() {
+    [ "$BOOT_UNLOAD_INTE" = "开启" ] || return 0
+    names=$(printf '%s' "$UNLOAD_MODULES" | tr ',' ' ')
+    [ -n "$names" ] || names="inte"
+
+    for name in $names; do
+        case "$name" in
+            ''|*[!A-Za-z0-9_-]*) continue ;;
+        esac
+        {
+            rmmod "$name" 2>/dev/null ||
+                /system/bin/rmmod "$name" 2>/dev/null ||
+                /system/xbin/rmmod "$name" 2>/dev/null ||
+                busybox rmmod "$name" 2>/dev/null ||
+                /data/adb/ksu/bin/busybox rmmod "$name" 2>/dev/null ||
+                true
+        } 2>/dev/null
+    done
+    return 0
 }
 
 # 根据数据线状态应用自动规则
@@ -124,7 +166,24 @@ any_selected_running() {
     if ps -A -o NAME 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/:.*//' | grep -Fxqf "$APP_LIST_FILE" >/dev/null 2>&1; then
         return 0
     fi
-    ps -A 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | awk '{print $NF}' | sed 's/:.*//' | grep -Fxqf "$APP_LIST_FILE" >/dev/null 2>&1
+    if ps -o NAME 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s/:.*//' | grep -Fxqf "$APP_LIST_FILE" >/dev/null 2>&1; then
+        return 0
+    fi
+    if ps -A 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | awk '{print $NF}' | sed 's/:.*//' | grep -Fxqf "$APP_LIST_FILE" >/dev/null 2>&1; then
+        return 0
+    fi
+    # 兼容不支持 -A/-o 的旧版 ps（平板/老系统）
+    ps 2>/dev/null | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | awk '{print $NF}' | sed 's/:.*//' | grep -Fxqf "$APP_LIST_FILE" >/dev/null 2>&1
+}
+
+# 从 dumpsys 行中解析包名（兼容带 u0 与不带 u0 的格式）
+parse_pkg_from_line() {
+    p=""
+    p=$(printf '%s\n' "$1" | sed -n 's/.* u[0-9][0-9]* \([A-Za-z0-9_.]*\)\/.*/\1/p' | head -n1)
+    if [ -z "$p" ]; then
+        p=$(printf '%s\n' "$1" | sed -n 's/.* \([A-Za-z0-9_.]*\)\/.*/\1/p' | head -n1)
+    fi
+    echo "$p"
 }
 
 # 当前前台应用包名（取不到时输出空）
@@ -132,17 +191,17 @@ foreground_pkg() {
     pkg=""
     line=""
 
-    # 1. Activity 栈中的 resumed activity
-    line=$(dumpsys activity activities 2>/dev/null | grep -E 'topResumedActivity=|mResumedActivity:' | head -n1)
+    # 1. Activity 栈中的 resumed activity（覆盖 AOSP 与各厂商输出格式）
+    line=$(dumpsys activity activities 2>/dev/null | grep -E 'topResumedActivity=|mResumedActivity[:=]|ResumedActivity[:=]|mFocusedActivity[:=]' | grep -E '[A-Za-z0-9_.]+/' | head -n1)
     if [ -n "$line" ]; then
-        pkg=$(printf '%s\n' "$line" | sed -n 's/.* u[0-9][0-9]* \([A-Za-z0-9_.]*\)\/.*/\1/p')
+        pkg=$(parse_pkg_from_line "$line")
     fi
 
     # 2. 窗口焦点
     if [ -z "$pkg" ]; then
-        line=$(dumpsys window 2>/dev/null | grep -E 'mCurrentFocus=|mFocusedApp=' | head -n1)
+        line=$(dumpsys window 2>/dev/null | grep -E 'mCurrentFocus=|mFocusedApp=|mFocusedWindow=' | grep -E '[A-Za-z0-9_.]+/' | head -n1)
         if [ -n "$line" ]; then
-            pkg=$(printf '%s\n' "$line" | sed -n 's/.* u[0-9][0-9]* \([A-Za-z0-9_.]*\)\/.*/\1/p')
+            pkg=$(parse_pkg_from_line "$line")
         fi
     fi
 
@@ -177,41 +236,103 @@ app_guard_active() {
     is_pkg_selected "$pkg"
 }
 
+# 判定 sysfs 状态值是否表示已连接/开启
+value_is_on() {
+    case "$(printf '%s' "$1" | tr 'A-Z' 'a-z')" in
+        1|true|yes|on|connected|configured|usb_connected) return 0 ;;
+    esac
+    return 1
+}
+
 # 输出 1=数据线已连接，0=未连接
 usb_state() {
+    connected_found=0
+
     # 1. 优先读取 connected（更贴近数据线真实连接状态）
     for f in \
         "$USB_SYSFS_ROOT/usb/connected" \
         "$USB_SYSFS_ROOT/pc_port/connected" \
-        "$USB_SYSFS_ROOT/usb/typec_connected"
+        "$USB_SYSFS_ROOT/usb/typec_connected" \
+        "$USB_SYSFS_ROOT/pc_port/typec_connected" \
+        "$USB_SYSFS_ROOT/usb/connected_to_source" \
+        "$USB_SYSFS_ROOT/usb/otg_online"
     do
         [ -r "$f" ] || continue
         v=""
-        read -r v < "$f" 2>/dev/null
-        case "$v" in
-            1|true|TRUE|yes) echo 1 ;;
-            *) echo 0 ;;
-        esac
-        return 0
+        read -r v < "$f" 2>/dev/null || true
+        connected_found=1
+        if value_is_on "$v"; then
+            echo 1
+            return 0
+        fi
     done
 
-    # 2. 没有 connected 节点时退回 online（部分老机型只有 online）
+    # 1b. 扫描其它 power_supply 子目录（部分品牌/平板节点命名不同）
+    for d in "$USB_SYSFS_ROOT"/*; do
+        [ -d "$d" ] || continue
+        base="${d##*/}"
+        case "$base" in
+            *usb*|*pc_port*|*typec*|*otg*) ;;
+            *) continue ;;
+        esac
+        for leaf in connected typec_connected; do
+            f="$d/$leaf"
+            [ -r "$f" ] || continue
+            v=""
+            read -r v < "$f" 2>/dev/null || true
+            connected_found=1
+            if value_is_on "$v"; then
+                echo 1
+                return 0
+            fi
+        done
+    done
+
+    # 1c. 旧版/部分厂商 android_usb 状态
+    for f in \
+        /sys/class/android_usb/android0/state \
+        /sys/class/android_usb/android0/connected \
+        /sys/devices/virtual/android_usb/android0/state
+    do
+        [ -r "$f" ] || continue
+        v=""
+        read -r v < "$f" 2>/dev/null || true
+        connected_found=1
+        if value_is_on "$v"; then
+            echo 1
+            return 0
+        fi
+    done
+
+    # 有可读的 connected 状态但都不是开启值 → 未连接
+    if [ "$connected_found" = "1" ]; then
+        echo 0
+        return 0
+    fi
+
+    # 2. 没有 connected 节点时退回 online（部分老机型/平板只有 online）
+    online_found=0
     for f in \
         "$USB_SYSFS_ROOT/usb/online" \
-        "$USB_SYSFS_ROOT/pc_port/online"
+        "$USB_SYSFS_ROOT/pc_port/online" \
+        "$USB_SYSFS_ROOT/usb/typec_online"
     do
         [ -r "$f" ] || continue
         v=""
-        read -r v < "$f" 2>/dev/null
-        case "$v" in
-            1|true|TRUE|yes) echo 1 ;;
-            *) echo 0 ;;
-        esac
-        return 0
+        read -r v < "$f" 2>/dev/null || true
+        online_found=1
+        if value_is_on "$v"; then
+            echo 1
+            return 0
+        fi
     done
+    if [ "$online_found" = "1" ]; then
+        echo 0
+        return 0
+    fi
 
-    # 3. sysfs 都不可用时用 dumpsys 兜底
-    if dumpsys usb 2>/dev/null | grep -Eq 'mUsbConnected=true|mConnected=true|connected=true'; then
+    # 3. sysfs 都不可用时用 dumpsys 兜底（兼容不同输出格式）
+    if dumpsys usb 2>/dev/null | grep -Eqi 'mUsbConnected=true|mConnected=true|usbconnected=true|connected=true|state=CONNECTED|state=CONFIGURED'; then
         echo 1
     else
         echo 0

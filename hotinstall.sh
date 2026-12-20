@@ -22,10 +22,8 @@ fi
 
 load_config
 
-# 按配置卸载 inte 内核模块（失败忽略）
-if [ "$BOOT_UNLOAD_INTE" = "开启" ]; then
-    rmmod inte 2>/dev/null || true
-fi
+# 按配置卸载内核模块（默认 inte 反作弊模块，失败忽略）
+unload_modules
 
 # 按当前状态立即应用一次（插线状态 + 所选应用前台）
 usb=$(usb_state 2>/dev/null)
