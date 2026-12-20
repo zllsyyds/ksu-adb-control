@@ -9,14 +9,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.5.2` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.6.0` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v0.5.2`（versionCode 17，预发布） |
+| 当前版本 | `v0.6.0`（versionCode 18，预发布） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -35,7 +35,8 @@
 - **开机清理 `inte`（系统反作弊检测）**：系统启动后尝试 `rmmod inte`；`inte` 是系统反作弊检测相关内核模块，模块不存在或被占用时静默忽略，不影响后续逻辑。可通过 `UNLOAD_MODULES`（WebUI 输入框或配置）配置要卸载的内核模块名列表，默认 `inte`。**目前仅在 OnePlus（一加）手机上实机测试过，其他机型兼容性未验证。**
 - **多品牌 / 平板兼容**：扩大 USB 状态节点与 `android_usb`/`dumpsys usb` 回退；前台应用解析兼容更多 `dumpsys` 输出格式；`ps` 增加旧版回退；`settings`/`rmmod` 兼容系统路径、busybox 与 KernelSU busybox；开机等待启动完成超时延长到 240 秒；WebUI 在宽屏/平板上自动加宽并改为四列状态卡片。
 - **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；开机卸载开关关闭后折叠模块名输入区；切换开关时先立即更新界面，再在后台同步配置，减少卡顿。
-- **底部导航与设置**：WebUI 底部导航包含「主页」「功能」「设置」；所有功能开关集中在「功能」页，主页保留状态与快捷功能；「关于」与「检测更新」位于设置页，设置页新增「导出日志」，日志保存到 Download 下载目录。
+- **底部导航与设置**：WebUI 底部导航包含「主页」「功能」「设置」；所有功能开关集中在「功能」页，主页保留状态与快捷功能；设置页提供「通用」「外观」分类，其中通用包含更新检测、导出日志与关于，外观提供界面主题选择，日志保存到 Download 下载目录。
+- **更新检测与内置下载**：检测到新版本后提供「内置下载」和「前往仓库下载」两个选项；内置下载通过仓库 `packages/` 中的当前版本安装包（raw/jsDelivr 回退）获取并保存到系统 Download 下载目录，然后提示保存路径。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
 - **安全模式跳过**：检测 `ro.boot.safeboot`、`persist.sys.safemode`、`ro.bootmode`，任一命中即退出，避免安全模式下误操作。
 - **一次退出、独立监听**：`service.sh` 执行完即退出；插拔与应用状态由独立的 `bin/usb_watch.sh` 后台进程每 2 秒检测一次，不在 `service.sh` 中死循环。自动开关关闭或没有任何自动项目时监听进程自动退出，重新开启任一功能时自动恢复。
@@ -59,6 +60,8 @@ ksu-adb-control/
 │   └── index.html              # KernelSU WebUI 页面（内联官方 kernelsu JS 库）
 ├── scripts/
 │   └── build_zip.py            # 本地/CI 打包脚本
+├── packages/
+│   └── disable_adb_inte-vX.Y.Z.zip  # 内置下载源（当前版本安装包副本）
 ├── .gitignore
 ├── CHANGELOG.md
 ├── LICENSE
@@ -168,6 +171,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.6.0 | 设置页新增通用/外观分类与外观主题选择；更新检测新增内置下载并保存到 Download，同时保留仓库下载入口 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.6.0) |
 | v0.5.2 | 导出日志改为直接保存到 Download 下载目录 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.5.2) |
 | v0.5.1 | 底部导航新增「功能」页并迁移全部功能开关；主页保留快捷功能；设置页新增导出日志 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.5.1) |
 | v0.5.0 | 新增底部导航（主页/设置）；关于移入设置；设置新增检测更新，支持正式版与预发布版检测 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.5.0) |

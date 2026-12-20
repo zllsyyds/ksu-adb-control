@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "dist"
+PACKAGES_DIR = ROOT / "packages"
 
 # 需要打入模块 ZIP 的文件及权限（不需要把 README、.github 等仓库文件打进去）
 FILES: dict[str, int] = {
@@ -66,6 +67,15 @@ def build() -> Path:
     alias.write_bytes(out.read_bytes())
     print(f"built {out} ({out.stat().st_size} bytes)")
     print(f"built {alias} ({alias.stat().st_size} bytes)")
+
+    # 仓库内置下载源：保留当前版本包，供 WebUI 通过 raw/jsDelivr 下载
+    PACKAGES_DIR.mkdir(parents=True, exist_ok=True)
+    pkg = PACKAGES_DIR / out.name
+    pkg.write_bytes(out.read_bytes())
+    for old in PACKAGES_DIR.glob("disable_adb_inte-v*.zip"):
+        if old.name != pkg.name:
+            old.unlink()
+    print(f"built {pkg} ({pkg.stat().st_size} bytes)")
     return out
 
 

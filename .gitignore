@@ -5,6 +5,8 @@ applist.txt
 # 本地打包产物
 *.zip
 dist/
+!packages/
+!packages/*.zip
 
 # 编辑器 / 系统
 .DS_Store

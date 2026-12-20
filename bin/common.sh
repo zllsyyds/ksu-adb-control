@@ -119,19 +119,23 @@ unload_modules() {
     return 0
 }
 
+# 选择用户可访问的下载目录（可用于日志导出与内置更新下载）
+export_dir() {
+    if [ -n "${DISABLE_ADB_EXPORT_DIR:-}" ]; then
+        echo "$DISABLE_ADB_EXPORT_DIR"
+    elif [ -d /storage/emulated/0/Download ]; then
+        echo /storage/emulated/0/Download
+    elif [ -d /sdcard/Download ]; then
+        echo /sdcard/Download
+    else
+        echo /data/local/tmp
+    fi
+}
+
 # 导出诊断日志到用户可访问目录，供 WebUI「导出日志」调用
 export_logs() {
     ts=$(date '+%Y%m%d-%H%M%S')
-    exp_dir="${DISABLE_ADB_EXPORT_DIR:-}"
-    if [ -z "$exp_dir" ]; then
-        if [ -d /storage/emulated/0/Download ]; then
-            exp_dir=/storage/emulated/0/Download
-        elif [ -d /sdcard/Download ]; then
-            exp_dir=/sdcard/Download
-        else
-            exp_dir=/data/local/tmp
-        fi
-    fi
+    exp_dir=$(export_dir)
     mkdir -p "$exp_dir" 2>/dev/null || true
     out="$exp_dir/disable_adb_inte-log-$ts.txt"
     if ! (: > "$out") 2>/dev/null; then

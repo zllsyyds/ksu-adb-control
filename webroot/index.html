@@ -413,6 +413,11 @@ h2 {
   cursor: pointer;
 }
 .mini-btn:disabled { opacity: .5; }
+.mini-btn.primary {
+  background: var(--primary);
+  border-color: transparent;
+  color: #fff;
+}
 .app-search {
   width: 100%;
   margin-bottom: 8px;
@@ -512,6 +517,51 @@ h2 {
   outline: none;
 }
 .select-input:focus { border-color: var(--primary); }
+.settings-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 12px;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.settings-tab {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--tx2);
+  border-radius: 999px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.settings-tab.active {
+  background: var(--card);
+  color: var(--tx);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
+}
+.settings-pane { display: none; }
+.settings-pane.active { display: block; }
+.update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.update-actions a.mini-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.update-download-status {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--tx2);
+}
 .chevron {
   color: var(--tx2);
   font-size: 20px;
@@ -657,7 +707,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.5.2 · KernelSU 模块（热安装即生效，无需重启）
+      v0.6.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -767,6 +817,11 @@ h2 {
   </section>
 
   <section id="pageSettings" class="page" aria-label="设置">
+    <div class="settings-tabs" role="tablist" aria-label="设置分类">
+      <button class="settings-tab active" type="button" role="tab" data-settings-tab="general" aria-selected="true">通用</button>
+      <button class="settings-tab" type="button" role="tab" data-settings-tab="appearance" aria-selected="false">外观</button>
+    </div>
+    <div id="settingsGeneral" class="settings-pane active" role="tabpanel">
     <h2>更新</h2>
     <section class="card" aria-label="更新">
       <div class="row">
@@ -811,6 +866,24 @@ h2 {
       </div>
       <div id="exportResult" class="update-result" hidden></div>
     </section>
+    </div>
+
+    <div id="settingsAppearance" class="settings-pane" role="tabpanel">
+      <h2>外观</h2>
+      <section class="card" aria-label="外观">
+        <div class="row">
+          <div>
+            <div class="row-title">界面主题</div>
+            <div class="row-desc">选择跟随系统、日间或夜间主题</div>
+          </div>
+          <select id="themeSelect" class="select-input" aria-label="界面主题">
+            <option value="system">跟随系统</option>
+            <option value="light">日间</option>
+            <option value="dark">夜间</option>
+          </select>
+        </div>
+      </section>
+    </div>
   </section>
 
   <div id="aboutModal" class="modal" hidden>
@@ -834,7 +907,7 @@ h2 {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.5.2 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.6.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -874,7 +947,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.5.2';
+  var CURRENT_VERSION = 'v0.6.0';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -1353,6 +1426,17 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         showPage(btn.getAttribute('data-page'));
       });
     });
+    document.querySelectorAll('.settings-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        showSettingsTab(tab.getAttribute('data-settings-tab'));
+      });
+    });
+    var themeSelect = $('themeSelect');
+    if (themeSelect) {
+      themeSelect.addEventListener('change', function () {
+        setTheme(themeSelect.value);
+      });
+    }
 
     var checkUpdateBtn = $('btnCheckUpdate');
     if (checkUpdateBtn) checkUpdateBtn.addEventListener('click', checkUpdate);
@@ -1462,6 +1546,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
     var btn = $('themeBtn');
     if (btn) btn.textContent = THEME_LABEL[t] || THEME_LABEL.system;
+    var sel = $('themeSelect');
+    if (sel) sel.value = THEMES.indexOf(t) >= 0 ? t : 'system';
   }
 
   function getTheme() {
@@ -1473,11 +1559,16 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
   }
 
+  function setTheme(t) {
+    if (THEMES.indexOf(t) < 0) t = 'system';
+    try { localStorage.setItem('adb_control_theme', t); } catch (e) {}
+    applyTheme(t);
+  }
+
   function cycleTheme() {
     var cur = getTheme();
     var next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-    try { localStorage.setItem('adb_control_theme', next); } catch (e) {}
-    applyTheme(next);
+    setTheme(next);
   }
 
   /* ---------- 页面切换 ---------- */
@@ -1489,6 +1580,23 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     functions: '自动开关与开机行为设置',
     settings: '模块设置与更新检查'
   };
+  var _settingsTab = 'general';
+
+  function showSettingsTab(name) {
+    if (name !== 'general' && name !== 'appearance') name = 'general';
+    _settingsTab = name;
+
+    var general = $('settingsGeneral');
+    var appearance = $('settingsAppearance');
+    if (general) general.classList.toggle('active', name === 'general');
+    if (appearance) appearance.classList.toggle('active', name === 'appearance');
+
+    document.querySelectorAll('.settings-tab').forEach(function (tab) {
+      var active = tab.getAttribute('data-settings-tab') === name;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
 
   function showPage(name) {
     if (name !== 'home' && name !== 'functions' && name !== 'settings') name = 'home';
@@ -1500,6 +1608,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (home) home.classList.toggle('active', name === 'home');
     if (functions) functions.classList.toggle('active', name === 'functions');
     if (settings) settings.classList.toggle('active', name === 'settings');
+    if (name === 'settings') showSettingsTab(_settingsTab);
 
     document.querySelectorAll('.nav-btn').forEach(function (btn) {
       var active = btn.getAttribute('data-page') === name;
@@ -1547,6 +1656,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     });
   }
 
+  var _latestUpdate = null;
+
   async function checkUpdate() {
     var btn = $('btnCheckUpdate');
     var sel = $('updateChannel');
@@ -1593,22 +1704,102 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       if (statusEl) statusEl.textContent = '上次检测：' + now + ' · ' + channelLabel + '最新 ' + latestVer;
 
       var html = '';
+      _latestUpdate = null;
       if (cmp > 0) {
+        var filename = /^[A-Za-z0-9._-]+$/.test(latestVer)
+          ? 'disable_adb_inte-' + latestVer + '.zip'
+          : 'disable_adb_inte.zip';
+        _latestUpdate = { version: latestVer, filename: filename };
         html = '<strong>发现新版本 ' + esc(latestVer) + '</strong><br>' +
           esc(latest.name || '') + '<br>' +
-          '<a href="' + esc(latest.html_url || '') + '" target="_blank" rel="noopener noreferrer">前往 GitHub Release 下载</a>';
+          '<div class="update-actions">' +
+          '<button class="mini-btn primary" type="button" id="btnBuiltinDownload">内置下载</button>' +
+          '<a class="mini-btn" href="' + esc(latest.html_url || '') + '" target="_blank" rel="noopener noreferrer">前往仓库下载</a>' +
+          '</div><div id="downloadStatus" class="update-download-status"></div>';
       } else if (cmp === 0) {
         html = '<strong>当前已是最新' + channelLabel + '</strong><br>当前版本 ' + esc(CURRENT_VERSION);
       } else {
         html = '当前版本 ' + esc(CURRENT_VERSION) + ' 高于远端最新' + channelLabel + ' ' + esc(latestVer);
       }
       if (resultEl) resultEl.innerHTML = html;
+      if (cmp > 0) {
+        var dlBtn = $('btnBuiltinDownload');
+        if (dlBtn) dlBtn.addEventListener('click', downloadLatestUpdate);
+      }
     } catch (e) {
       if (statusEl) statusEl.textContent = '上次检测：失败';
       if (resultEl) {
         resultEl.innerHTML = '检测失败：' + esc(e && e.message ? e.message : String(e)) +
           '<br>请检查网络连接后重试。';
       }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function downloadLatestUpdate() {
+    var info = _latestUpdate;
+    var btn = $('btnBuiltinDownload');
+    var statusEl = $('downloadStatus');
+    if (!info) return;
+    if (btn) btn.disabled = true;
+    var setStatus = function (text) {
+      if (statusEl) statusEl.textContent = text;
+    };
+
+    try {
+      if (typeof fetch !== 'function') throw new Error('当前环境不支持网络请求');
+      var name = info.filename;
+      if (!/^[A-Za-z0-9._-]+\.zip$/i.test(name)) throw new Error('安装包文件名异常');
+      var urls = [
+        'https://raw.githubusercontent.com/zllsyyds/ksu-adb-control/main/packages/' + encodeURIComponent(name),
+        'https://cdn.jsdelivr.net/gh/zllsyyds/ksu-adb-control@main/packages/' + encodeURIComponent(name)
+      ];
+
+      var buf = null;
+      var lastErr = '';
+      for (var i = 0; i < urls.length && !buf; i++) {
+        try {
+          setStatus('正在下载安装包…');
+          var res = await fetch(urls[i], { cache: 'no-store' });
+          if (res.ok) buf = await res.arrayBuffer();
+          else lastErr = 'HTTP ' + res.status;
+        } catch (e) {
+          lastErr = e && e.message ? e.message : String(e);
+        }
+      }
+      if (!buf) throw new Error(lastErr || '下载源不可用');
+      var bytes = new Uint8Array(buf);
+      if (!bytes.length) throw new Error('下载文件为空');
+
+      setStatus('正在保存到下载目录…');
+      var bin = '';
+      var BIN_CHUNK = 0x8000;
+      for (var off = 0; off < bytes.length; off += BIN_CHUNK) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(off, off + BIN_CHUNK));
+      }
+      var b64 = btoa(bin);
+      var B64_CHUNK = 16384;
+      for (var pos = 0; pos < b64.length; pos += B64_CHUNK) {
+        var chunk = b64.slice(pos, pos + B64_CHUNK);
+        var eof = 'EOF_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+        var cmd = "sh '" + CTL + "' save-base64 '" + name + "'" +
+          (pos === 0 ? ' reset' : '') +
+          " <<'" + eof + "'\n" + chunk + "\n" + eof + "\n";
+        var r = await execSafe(cmd);
+        if (r.errno !== 0) throw new Error(r.err || ('写入失败 ' + r.errno));
+      }
+
+      var fin = await execSafe("sh '" + CTL + "' finish-download '" + name + "' " + bytes.length);
+      if (fin.errno !== 0) throw new Error(fin.err || ('保存失败 ' + fin.errno));
+      var line = String(fin.out || '').trim().split('\n').pop() || '';
+      var path = line.indexOf('=') >= 0 ? line.slice(line.indexOf('=') + 1).trim() : line;
+      setStatus(path ? ('下载完成：' + path) : '下载完成');
+      toastMsg('安装包已保存到下载目录');
+      if (btn) btn.textContent = '已下载';
+    } catch (e) {
+      setStatus('内置下载失败：' + (e && e.message ? e.message : String(e)) + '；可点击「前往仓库下载」');
+      toastMsg('内置下载失败');
     } finally {
       if (btn) btn.disabled = false;
     }

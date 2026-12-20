@@ -6,6 +6,8 @@
 #   ctl.sh toggle KEY
 #   ctl.sh set-apps   (从标准输入读取包名，每行一个)
 #   ctl.sh set-modules "inte [其他模块名]"
+#   ctl.sh save-base64 NAME reset|append   (从标准输入读取 base64 分块)
+#   ctl.sh finish-download NAME [EXPECTED_SIZE]
 #   ctl.sh adb-on | adb-off
 #   ctl.sh dev-on | dev-off
 #   ctl.sh export-logs
@@ -168,6 +170,90 @@ case "$cmd" in
         echo "UNLOAD_MODULES=${result}"
         ;;
 
+    save-base64)
+        name="${2:-}"
+        mode="${3:-}"
+        case "$name" in
+            ''|*[!A-Za-z0-9._-]*|.*) echo "invalid filename" >&2; exit 2 ;;
+        esac
+        case "$name" in
+            *.zip) ;;
+            *) echo "invalid filename: only .zip" >&2; exit 2 ;;
+        esac
+        mkdir -p "$STATE_DIR" 2>/dev/null
+        part="$STATE_DIR/download-$name.part"
+        tmp="$STATE_DIR/download-$name.tmp"
+        b64="$STATE_DIR/download-$name.b64"
+        cat > "$tmp" || { echo "write failed" >&2; exit 1; }
+        tr -d '\r\n' < "$tmp" > "$b64"
+        if [ ! -s "$b64" ] || ! grep -Eq '^[A-Za-z0-9+/=]+$' "$b64"; then
+            rm -f "$tmp" "$b64"
+            echo "invalid base64" >&2
+            exit 2
+        fi
+        if [ "$mode" = "reset" ]; then
+            if ! base64 -d < "$b64" > "$part" 2>/dev/null; then
+                rm -f "$tmp" "$b64" "$part"
+                echo "decode failed" >&2
+                exit 1
+            fi
+        else
+            if ! base64 -d < "$b64" >> "$part" 2>/dev/null; then
+                rm -f "$tmp" "$b64"
+                echo "decode failed" >&2
+                exit 1
+            fi
+        fi
+        rm -f "$tmp" "$b64"
+        size=$(wc -c < "$part" 2>/dev/null | tr -d ' ')
+        [ -n "$size" ] || size=0
+        echo "PART=$size"
+        ;;
+
+    finish-download)
+        name="${2:-}"
+        expected="${3:-}"
+        case "$name" in
+            ''|*[!A-Za-z0-9._-]*|.*) echo "invalid filename" >&2; exit 2 ;;
+        esac
+        case "$name" in
+            *.zip) ;;
+            *) echo "invalid filename: only .zip" >&2; exit 2 ;;
+        esac
+        part="$STATE_DIR/download-$name.part"
+        if [ ! -f "$part" ]; then
+            echo "missing download data" >&2
+            exit 1
+        fi
+        dir=$(export_dir)
+        mkdir -p "$dir" 2>/dev/null || true
+        final="$dir/$name"
+        if ! cp "$part" "$final" 2>/dev/null; then
+            if ! cat "$part" > "$final" 2>/dev/null; then
+                dir=/data/local/tmp
+                final="$dir/$name"
+                if ! cat "$part" > "$final" 2>/dev/null; then
+                    echo "write failed" >&2
+                    exit 1
+                fi
+            fi
+        fi
+        if [ -n "$expected" ]; then
+            case "$expected" in
+                *[!0-9]*) echo "invalid expected size" >&2; rm -f "$final"; exit 2 ;;
+            esac
+            size=$(wc -c < "$final" 2>/dev/null | tr -d ' ')
+            if [ "$size" != "$expected" ]; then
+                rm -f "$final"
+                echo "size mismatch: $size != $expected" >&2
+                exit 1
+            fi
+        fi
+        chmod 644 "$final" 2>/dev/null || true
+        rm -f "$part" 2>/dev/null
+        echo "DOWNLOAD=$final"
+        ;;
+
     adb-on)
         # 只开启 USB 调试，不连带开启开发者选项
         set_adb 1
@@ -211,7 +297,7 @@ case "$cmd" in
         ;;
 
     *)
-        echo "usage: ctl.sh {status|toggle KEY|set-apps|set-modules|adb-on|adb-off|dev-on|dev-off|export-logs|apply|restart-watcher}" >&2
+        echo "usage: ctl.sh {status|toggle KEY|set-apps|set-modules|save-base64|finish-download|adb-on|adb-off|dev-on|dev-off|export-logs|apply|restart-watcher}" >&2
         exit 2
         ;;
 esac

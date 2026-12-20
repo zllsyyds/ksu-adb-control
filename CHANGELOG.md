@@ -2,9 +2,25 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **注意：`v0.1.0`–`v0.5.2` 目前均为预发布版本（Pre-release），尚未发布正式版。**
+> **注意：`v0.1.0`–`v0.6.0` 目前均为预发布版本（Pre-release），尚未发布正式版。**
 
 ## 版本记录
+
+### v0.6.0（versionCode 18）— 2026-12-20
+
+**设置与更新**
+- 设置页增加「通用」「外观」分类切换：
+  - 通用：更新检测、导出日志、关于。
+  - 外观：界面主题选择（跟随系统 / 日间 / 夜间），与右上角主题按钮保持同步。
+- 检测到新版本后提供两个下载入口：
+  - 「内置下载」：从仓库 `packages/` 中的当前版本安装包副本（raw.githubusercontent 优先、jsDelivr 回退）获取，通过 `ctl.sh save-base64` 分块写入并用 `finish-download` 落盘到系统 Download 目录，显示成功路径或失败原因。
+  - 「前往仓库下载」：打开 GitHub Release 页面手动下载。
+- `ctl.sh` 新增 `save-base64`、`finish-download` 命令，支持分块 base64 写入与文件大小校验，保存目录优先 `/storage/emulated/0/Download`，回退 `/sdcard/Download`、`/data/local/tmp`。
+- `scripts/build_zip.py` 构建时同步生成 `packages/disable_adb_inte-vX.Y.Z.zip` 作为内置下载源（只保留当前版本）。
+- `.gitignore` 放行 `packages/` 下的版本包。
+
+**文档**
+- 版本号提升为 `v0.6.0` / `versionCode 18`。
 
 ### v0.5.2（versionCode 17）— 2026-12-20
 
