@@ -312,7 +312,8 @@ h2 {
   border-bottom: 1px solid var(--line);
 }
 .row:last-child { border-bottom: 0; }
-.auto-body.collapsed { display: none; }
+.auto-body.collapsed,
+.unload-body.collapsed { display: none; }
 .row-title { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
 .row-desc { margin-top: 3px; color: var(--tx2); font-size: 12px; line-height: 1.55; }
 .module-edit {
@@ -641,15 +642,17 @@ h2 {
           <span></span>
         </label>
       </div>
-      <div class="row">
-        <div>
-          <div class="row-title">开机卸载的内核模块名</div>
-          <div class="row-desc">空格分隔；默认 inte（系统反作弊检测），其他品牌可按实际模块名填写</div>
+      <div id="unloadBody" class="unload-body">
+        <div class="row">
+          <div>
+            <div class="row-title">开机卸载的内核模块名</div>
+            <div class="row-desc">空格分隔；默认 inte（系统反作弊检测），其他品牌可按实际模块名填写</div>
+          </div>
         </div>
-      </div>
-      <div class="module-edit">
-        <input class="app-search module-input" id="unloadModules" type="text" value="inte" placeholder="例如：inte" autocomplete="off" spellcheck="false">
-        <button class="mini-btn" id="btnSaveModules" type="button">保存</button>
+        <div class="module-edit">
+          <input class="app-search module-input" id="unloadModules" type="text" value="inte" placeholder="例如：inte" autocomplete="off" spellcheck="false">
+          <button class="mini-btn" id="btnSaveModules" type="button">保存</button>
+        </div>
       </div>
       <div class="row">
         <div>
@@ -688,7 +691,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.4.0 · KernelSU 模块（热安装即生效，无需重启）
+      v0.4.1 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -836,6 +839,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       var collapsed = _cfg.AUTO_SWITCH !== '开启';
       body.classList.toggle('collapsed', collapsed);
       body.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
+    }
+    // 开机卸载开关关闭后折叠模块名输入区
+    var unloadBody = $('unloadBody');
+    if (unloadBody) {
+      var unloadCollapsed = _cfg.BOOT_UNLOAD_INTE !== '开启';
+      unloadBody.classList.toggle('collapsed', unloadCollapsed);
+      unloadBody.setAttribute('aria-hidden', unloadCollapsed ? 'true' : 'false');
     }
     var modInput = $('unloadModules');
     if (modInput && document.activeElement !== modInput) modInput.value = _cfg.UNLOAD_MODULES || 'inte';

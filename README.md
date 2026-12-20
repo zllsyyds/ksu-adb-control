@@ -1,11 +1,11 @@
 # ksu-adb-control
 
-> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.4.0` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.4.1` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
 一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**自动开关 USB 调试（含插线开启、拔线关闭与应用保护）；开发者选项独立开启/关闭；开机卸载 `inte` 内核模块（系统反作弊检测）；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。已加入多品牌手机与平板兼容回退，但目前仅在 OnePlus（一加）手机上实机测试过。**
 
 - 模块 ID：`disable_adb_inte`
-- 当前版本：`v0.4.0`（versionCode 13，预发布）
+- 当前版本：`v0.4.1`（versionCode 14，预发布）
 - 作者：`zllsyyds`
 - 贡献者：`deepseekv4.1Flash`
 - 许可：MIT
@@ -20,7 +20,7 @@
 - **开发者选项独立按钮**：WebUI 快捷操作区提供「开启开发者选项」「关闭开发者选项」两个独立按钮，与插线自动开关互不干扰。
 - **开机清理 `inte`（系统反作弊检测）**：系统启动后尝试 `rmmod inte`；`inte` 是系统反作弊检测相关内核模块，模块不存在或被占用时静默忽略，不影响后续逻辑。可通过 `UNLOAD_MODULES`（WebUI 输入框或配置）配置要卸载的内核模块名列表，默认 `inte`。**目前仅在 OnePlus（一加）手机上实机测试过，其他机型兼容性未验证。**
 - **多品牌 / 平板兼容**：扩大 USB 状态节点与 `android_usb`/`dumpsys usb` 回退；前台应用解析兼容更多 `dumpsys` 输出格式；`ps` 增加旧版回退；`settings`/`rmmod` 兼容系统路径、busybox 与 KernelSU busybox；开机等待启动完成超时延长到 240 秒；WebUI 在宽屏/平板上自动加宽并改为四列状态卡片。
-- **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；切换开关时先立即更新界面，再在后台同步配置，减少卡顿。
+- **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；开机卸载开关关闭后折叠模块名输入区；切换开关时先立即更新界面，再在后台同步配置，减少卡顿。
 - **关于入口**：WebUI 右上角提供「关于」按钮，可查看开发者信息、贡献者信息与仓库地址。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
 - **安全模式跳过**：检测 `ro.boot.safeboot`、`persist.sys.safemode`、`ro.bootmode`，任一命中即退出，避免安全模式下误操作。
@@ -154,6 +154,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.4.1 | 开机卸载内核模块开关关闭后折叠模块名输入区 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.4.1) |
 | v0.4.0 | 多品牌/平板兼容增强：扩展 USB 检测节点与回退、前台应用解析与 ps 回退、命令路径与 rmmod busybox 回退、可配置卸载模块列表、开机等待 240 秒、平板宽屏布局 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.4.0) |
 | v0.3.5 | 明确 `inte` 为系统反作弊检测内核模块，并标注目前仅在一加手机上测试过 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.5) |
 | v0.3.4 | 右上角新增「关于」入口，可查看开发者信息、贡献者信息与仓库地址 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.4) |
