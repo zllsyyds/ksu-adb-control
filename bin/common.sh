@@ -124,10 +124,8 @@ export_logs() {
     ts=$(date '+%Y%m%d-%H%M%S')
     exp_dir="${DISABLE_ADB_EXPORT_DIR:-}"
     if [ -z "$exp_dir" ]; then
-        if [ -d /storage/emulated/0/Download/DSH-Go ]; then
-            exp_dir=/storage/emulated/0/Download/DSH-Go
-        elif [ -d /sdcard/Download/DSH-Go ]; then
-            exp_dir=/sdcard/Download/DSH-Go
+        if [ -d /storage/emulated/0/Download ]; then
+            exp_dir=/storage/emulated/0/Download
         elif [ -d /sdcard/Download ]; then
             exp_dir=/sdcard/Download
         else

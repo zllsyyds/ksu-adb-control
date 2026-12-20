@@ -657,7 +657,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.5.1 · KernelSU 模块（热安装即生效，无需重启）
+      v0.5.2 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -805,7 +805,7 @@ h2 {
       <div class="row">
         <div>
           <div class="row-title">导出日志</div>
-          <div class="row-desc">保存状态、配置与监听日志到 Download/DSH-Go（不可用时保存到 Download 或 /data/local/tmp）</div>
+          <div class="row-desc">保存状态、配置与监听日志到 Download 下载目录（不可用时保存到 /data/local/tmp）</div>
         </div>
         <button class="mini-btn" id="btnExportLogs" type="button">导出</button>
       </div>
@@ -834,7 +834,7 @@ h2 {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.5.1 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.5.2 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -874,7 +874,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.5.1';
+  var CURRENT_VERSION = 'v0.5.2';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [

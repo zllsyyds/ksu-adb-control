@@ -2,9 +2,18 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **注意：`v0.1.0`–`v0.5.1` 目前均为预发布版本（Pre-release），尚未发布正式版。**
+> **注意：`v0.1.0`–`v0.5.2` 目前均为预发布版本（Pre-release），尚未发布正式版。**
 
 ## 版本记录
+
+### v0.5.2（versionCode 17）— 2026-12-20
+
+**调整**
+- 导出日志默认保存目录改为下载目录：优先 `/storage/emulated/0/Download`，回退 `/sdcard/Download`，都不可用时回退 `/data/local/tmp`。
+- WebUI 导出日志说明同步更新为“保存到 Download 下载目录”。
+
+**文档**
+- 版本号提升为 `v0.5.2` / `versionCode 17`。
 
 ### v0.5.1（versionCode 16）— 2026-12-20
 
