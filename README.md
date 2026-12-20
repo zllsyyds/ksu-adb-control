@@ -1,11 +1,11 @@
 # ksu-adb-control
 
-> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.3.4` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.3.5` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
-一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**自动开关 USB 调试（含插线开启、拔线关闭与应用保护）；开发者选项独立开启/关闭；开机卸载 `inte` 内核模块；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。**
+一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**自动开关 USB 调试（含插线开启、拔线关闭与应用保护）；开发者选项独立开启/关闭；开机卸载 `inte` 内核模块（系统反作弊检测）；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。目前仅在 OnePlus（一加）手机上测试过。**
 
 - 模块 ID：`disable_adb_inte`
-- 当前版本：`v0.3.4`（versionCode 11，预发布）
+- 当前版本：`v0.3.5`（versionCode 12，预发布）
 - 作者：`zllsyyds`
 - 贡献者：`deepseekv4.1Flash`
 - 许可：MIT
@@ -18,7 +18,7 @@
 - **拔线自动关闭 USB 调试**：数据线断开后自动关闭 USB 调试，不自动修改开发者选项。
 - **应用保护（已合并到自动开关）**：在 WebUI 自动开关卡片中勾选应用；当该应用在前台运行时自动关闭 USB 调试，离开后按插线规则自动恢复。
 - **开发者选项独立按钮**：WebUI 快捷操作区提供「开启开发者选项」「关闭开发者选项」两个独立按钮，与插线自动开关互不干扰。
-- **开机清理 `inte`**：系统启动后尝试 `rmmod inte`，模块不存在或被占用时静默忽略，不影响后续逻辑。
+- **开机清理 `inte`（系统反作弊检测）**：系统启动后尝试 `rmmod inte`；`inte` 是系统反作弊检测相关内核模块，模块不存在或被占用时静默忽略，不影响后续逻辑。**目前仅在 OnePlus（一加）手机上测试过，其他机型兼容性未验证。**
 - **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；切换开关时先立即更新界面，再在后台同步配置，减少卡顿。
 - **关于入口**：WebUI 右上角提供「关于」按钮，可查看开发者信息、贡献者信息与仓库地址。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
@@ -83,7 +83,7 @@ ksu-adb-control/
 | `PLUG_ADB_ON` | `开启` | 插上数据线后自动开启 USB 调试（仅开启 USB 调试，不连带开启开发者选项） |
 | `UNPLUG_ADB_OFF` | `开启` | 拔掉数据线后自动关闭 USB 调试 |
 | `APP_GUARD` | `开启` | 所选应用在前台运行时关闭 USB 调试（受 `AUTO_SWITCH` 总开关控制） |
-| `BOOT_UNLOAD_INTE` | `开启` | 开机卸载 `inte` 内核模块 |
+| `BOOT_UNLOAD_INTE` | `开启` | 开机卸载 `inte` 内核模块（系统反作弊检测；目前仅测试过一加手机） |
 | `BOOT_CLOSE_ADB` | `开启` | 系统启动完成后关闭 ADB（启动时执行一次） |
 | `BOOT_CLOSE_DEV` | `开启` | 系统启动完成后关闭开发者选项（启动时执行一次） |
 
@@ -123,7 +123,7 @@ su -c "getprop sys.boot_completed; settings get global adb_enabled; settings get
 请确认「自动开关 USB 调试」总开关和「启用应用保护」均为开启，并且系统允许读取进程/窗口信息；不同 ROM 的 `dumpsys` 输出格式可能略有差异，可在日志中查看 `guard=1/0` 与 `front=` 字段。
 
 **Q：`rmmod inte` 报错？**
-脚本已用 `2>/dev/null || true` 忽略失败；模块不存在、已卸载或被占用时都不会影响后续 ADB 控制逻辑。
+脚本已用 `2>/dev/null || true` 忽略失败；模块不存在、已卸载或被占用时都不会影响后续 ADB 控制逻辑。`inte` 是系统反作弊检测相关内核模块；目前仅在一加手机上测试过，其他品牌机型可能不存在该模块或行为不同。
 
 **Q：安全模式下会执行吗？**
 不会。脚本会检测 `ro.boot.safeboot=1`、`persist.sys.safemode=1` 或 `ro.bootmode=safemode`，命中即退出。同时 KernelSU 安全模式本身也会禁用模块。
@@ -142,7 +142,7 @@ python3 scripts/build_zip.py
 
 - 本模块仅适用于 KernelSU（或兼容 Magisk 模块格式的环境），需要 root 权限；安装即生效依赖 KernelSU 热安装支持（`KSU_HAS_HOT_INSTALL=true`）。
 - 运行时配置与状态路径：`/data/adb/disable_adb_inte/config.prop`、`/data/adb/disable_adb_inte/applist.txt`、`/data/adb/disable_adb_inte/state/`。
-- `inte` 是模块卸载的目标内核模块名，若你的设备没有该模块，脚本会静默跳过。
+- `inte` 是系统反作弊检测相关内核模块名，是模块卸载的目标；若你的设备没有该模块，脚本会静默跳过。**当前仅测试过 OnePlus（一加）手机，其他机型请自行测试。**
 - 应用选择器展示用户安装的应用（`pm.listPackages('user')`）；系统应用如需纳入可手动向 `applist.txt` 添加包名。
 - 修改 `/data/adb/disable_adb_inte/config.prop` 或 `applist.txt` 后，后台监听会在下一轮（约 2 秒）自动读到新值，无需重启；若自动开关关闭导致监听已停止，重新开启自动开关即可恢复。
 
@@ -152,6 +152,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.3.5 | 明确 `inte` 为系统反作弊检测内核模块，并标注目前仅在一加手机上测试过 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.5) |
 | v0.3.4 | 右上角新增「关于」入口，可查看开发者信息、贡献者信息与仓库地址 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.4) |
 | v0.3.3 | 修复开关切换卡顿：移除切换路径中的 /proc 全量扫描，改为乐观更新界面后后台同步 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.3) |
 | v0.3.2 | 优化 WebUI 开关响应；自动开关仅针对 USB 调试；应用保护合并到自动开关；移除无数据线时关闭开发者选项；关闭自动开关后折叠界面 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.2) |

@@ -17,7 +17,7 @@ UNPLUG_ADB_OFF=开启
 # 所选应用在前台运行时关闭 USB 调试（应用列表由 WebUI 维护，保存在 applist.txt）
 APP_GUARD=开启
 
-# 开机卸载 inte 内核模块（卸载后内核模块默认处于关闭状态）
+# 开机卸载 inte 内核模块（系统反作弊检测；目前仅测试过一加手机）
 BOOT_UNLOAD_INTE=开启
 
 # 系统启动完成后关闭 ADB 调试（启动时执行一次）
