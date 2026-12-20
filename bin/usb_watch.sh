@@ -16,7 +16,7 @@ fi
 mkdir -p "$STATE_DIR" 2>/dev/null
 load_config
 
-# 自动开关与应用保护都关闭时无需监听，直接退出
+# 自动开关总开关关闭或没有任何自动项目时无需监听，直接退出
 if ! watcher_needed; then
     exit 0
 fi
@@ -55,9 +55,9 @@ last_front=""
 
 while true; do
     load_config
-    sig="${AUTO_SWITCH}|${PLUG_ADB_ON}|${UNPLUG_ADB_OFF}|${NOUSB_DEV_OFF}|${APP_GUARD}"
+    sig="${AUTO_SWITCH}|${PLUG_ADB_ON}|${UNPLUG_ADB_OFF}|${APP_GUARD}"
 
-    # 自动开关与应用保护都关闭时，停止监听（之后仅保留状态查看）
+    # 自动开关总开关关闭或没有任何自动项目时，停止监听（之后仅保留状态查看）
     if ! watcher_needed; then
         log "watcher stopped: auto switch and app guard disabled"
         cleanup
@@ -85,7 +85,7 @@ while true; do
     if [ "$usb" != "$prev_usb" ] || [ "$guard" != "$prev_guard" ] || [ "$sig" != "$prev_sig" ]; then
         apply_state "$usb" "$guard"
         # apply_state 内部会重新加载配置，这里使用最新值记录日志
-        log "USB=$usb guard=$guard front=$front auto_switch=$AUTO_SWITCH auto_on=$PLUG_ADB_ON auto_off=$UNPLUG_ADB_OFF dev_off=$NOUSB_DEV_OFF app_guard=$APP_GUARD"
+        log "USB=$usb guard=$guard front=$front auto_switch=$AUTO_SWITCH auto_on=$PLUG_ADB_ON auto_off=$UNPLUG_ADB_OFF app_guard=$APP_GUARD"
         prev_usb="$usb"
         prev_guard="$guard"
         prev_sig="$sig"

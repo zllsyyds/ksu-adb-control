@@ -217,6 +217,7 @@ h2 {
   border-bottom: 1px solid var(--line);
 }
 .row:last-child { border-bottom: 0; }
+.auto-body.collapsed { display: none; }
 .row-title { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
 .row-desc { margin-top: 3px; color: var(--tx2); font-size: 12px; line-height: 1.55; }
 .switch {
@@ -458,70 +459,58 @@ h2 {
       </div>
     </section>
 
-    <section class="card" aria-label="自动开关">
-      <h2>自动开关</h2>
+    <section class="card" aria-label="自动开关 USB 调试">
+      <h2>自动开关 USB 调试</h2>
       <div class="row">
         <div>
-          <div class="row-title">自动开关全局开关</div>
-          <div class="row-desc">关闭后，插拔数据线与无数据线时的自动切换均不执行；应用保护独立，不受影响。若应用保护也关闭，监听服务将自动停止，仅保留状态查看</div>
+          <div class="row-title">自动开关 USB 调试</div>
+          <div class="row-desc">总开关：关闭后折叠下方选项并停止监听服务，仅保留状态查看</div>
         </div>
         <label class="switch">
           <input type="checkbox" data-key="AUTO_SWITCH">
           <span></span>
         </label>
       </div>
-      <div class="row">
-        <div>
-          <div class="row-title">插线自动开启 USB 调试</div>
-          <div class="row-desc">插入数据线后仅自动打开 USB 调试，不连带开启开发者选项</div>
+      <div id="autoBody" class="auto-body">
+        <div class="row">
+          <div>
+            <div class="row-title">插线自动开启 USB 调试</div>
+            <div class="row-desc">插入数据线后仅自动打开 USB 调试，不连带开启开发者选项</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" data-key="PLUG_ADB_ON">
+            <span></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" data-key="PLUG_ADB_ON">
-          <span></span>
-        </label>
-      </div>
-      <div class="row">
-        <div>
-          <div class="row-title">拔线自动关闭 USB 调试</div>
-          <div class="row-desc">拔掉数据线后自动关闭 ADB 调试</div>
+        <div class="row">
+          <div>
+            <div class="row-title">拔线自动关闭 USB 调试</div>
+            <div class="row-desc">拔掉数据线后自动关闭 USB 调试</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" data-key="UNPLUG_ADB_OFF">
+            <span></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" data-key="UNPLUG_ADB_OFF">
-          <span></span>
-        </label>
-      </div>
-      <div class="row">
-        <div>
-          <div class="row-title">无数据线时关闭开发者选项</div>
-          <div class="row-desc">开机或拔线后自动关闭开发者选项开关</div>
+        <div class="row">
+          <div>
+            <div class="row-title">启用应用保护</div>
+            <div class="row-desc">所选应用在前台运行时自动关闭 USB 调试；离开后按插线规则恢复</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" data-key="APP_GUARD">
+            <span></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" data-key="NOUSB_DEV_OFF">
-          <span></span>
-        </label>
-      </div>
-    </section>
-
-    <section class="card" aria-label="应用打开时关闭ADB">
-      <h2>应用打开时关闭 ADB</h2>
-      <div class="row">
-        <div>
-          <div class="row-title">启用应用保护</div>
-          <div class="row-desc">所选应用在前台运行时自动关闭 USB 调试；离开后按插线规则恢复</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" data-key="APP_GUARD">
-          <span></span>
-        </label>
-      </div>
-      <div class="app-picker">
-        <div class="app-tools">
-          <span class="appcount" id="appCount">已选 0 个应用</span>
-          <button class="mini-btn" type="button" id="btnReloadApps">刷新应用列表</button>
-        </div>
-        <input class="app-search" id="appSearch" type="search" placeholder="搜索应用名称或包名…" autocomplete="off">
-        <div class="applist" id="appList">
-          <div class="appempty">正在加载应用列表…</div>
+        <div class="app-picker">
+          <div class="app-tools">
+            <span class="appcount" id="appCount">已选 0 个应用</span>
+            <button class="mini-btn" type="button" id="btnReloadApps">刷新应用列表</button>
+          </div>
+          <input class="app-search" id="appSearch" type="search" placeholder="搜索应用名称或包名…" autocomplete="off">
+          <div class="applist" id="appList">
+            <div class="appempty">正在加载应用列表…</div>
+          </div>
         </div>
       </div>
     </section>
@@ -563,8 +552,8 @@ h2 {
     <section class="card" aria-label="快捷操作">
       <h2>快捷操作</h2>
       <div class="actions">
-        <button class="btn primary" type="button" data-action="adb-on">立即开启 ADB</button>
-        <button class="btn danger" type="button" data-action="adb-off">立即关闭 ADB</button>
+        <button class="btn primary" type="button" data-action="adb-on">立即开启 USB 调试</button>
+        <button class="btn danger" type="button" data-action="adb-off">立即关闭 USB 调试</button>
         <button class="btn primary" type="button" data-action="dev-on">开启开发者选项</button>
         <button class="btn danger" type="button" data-action="dev-off">关闭开发者选项</button>
         <button class="btn" type="button" data-action="restart-watcher">重启监听</button>
@@ -575,7 +564,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.3.1 · KernelSU 模块（热安装即生效，无需重启）
+      v0.3.2 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -605,7 +594,6 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     'AUTO_SWITCH',
     'PLUG_ADB_ON',
     'UNPLUG_ADB_OFF',
-    'NOUSB_DEV_OFF',
     'APP_GUARD',
     'BOOT_UNLOAD_INTE',
     'BOOT_CLOSE_ADB',
@@ -613,10 +601,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   ];
 
   var LABELS = {
-    AUTO_SWITCH: '自动开关全局开关',
+    AUTO_SWITCH: '自动开关 USB 调试',
     PLUG_ADB_ON: '插线自动开启 USB 调试',
     UNPLUG_ADB_OFF: '拔线自动关闭 USB 调试',
-    NOUSB_DEV_OFF: '无数据线时关闭开发者选项',
     APP_GUARD: '应用打开时关闭 USB 调试',
     BOOT_UNLOAD_INTE: '开机卸载 inte 内核模块',
     BOOT_CLOSE_ADB: '开机关闭 ADB 调试',
@@ -627,7 +614,6 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     AUTO_SWITCH: '开启',
     PLUG_ADB_ON: '开启',
     UNPLUG_ADB_OFF: '开启',
-    NOUSB_DEV_OFF: '开启',
     APP_GUARD: '开启',
     BOOT_UNLOAD_INTE: '开启',
     BOOT_CLOSE_ADB: '开启',
@@ -694,6 +680,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       var el = document.querySelector('input[data-key="' + k + '"]');
       if (el) el.checked = _cfg[k] === '开启';
     });
+    // 自动开关关闭后折叠下方选项，减少界面干扰
+    var body = $('autoBody');
+    if (body) {
+      var collapsed = _cfg.AUTO_SWITCH !== '开启';
+      body.classList.toggle('collapsed', collapsed);
+      body.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
+    }
   }
 
   async function loadConfig(showError) {
@@ -751,9 +744,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   var _refreshing = false;
+  var _interacting = 0;
 
   async function refreshStatus() {
-    if (_refreshing) return;
+    if (_refreshing || _interacting > 0) return;
     _refreshing = true;
     try {
       var r = await execSafe("sh '" + CTL + "' status 2>/dev/null");
@@ -963,19 +957,24 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   async function toggleKey(key, input) {
     input.disabled = true;
-    var r = await execSafe("sh '" + CTL + "' toggle " + key);
-    if (r.errno !== 0) {
-      toastMsg('切换失败：' + (r.err || ('错误 ' + r.errno)));
-      input.checked = !input.checked;
+    _interacting++;
+    try {
+      var r = await execSafe("sh '" + CTL + "' toggle " + key);
+      if (r.errno !== 0) {
+        toastMsg('切换失败：' + (r.err || ('错误 ' + r.errno)));
+        input.checked = !input.checked;
+        return;
+      }
+      var line = String(r.out || '').trim().split('\n').pop() || '';
+      var val = line.slice(line.indexOf('=') + 1).trim();
+      if (val === '开启' || val === '关闭') _cfg[key] = val;
+      renderConfig();
+      toastMsg(LABELS[key] + '：' + (val === '开启' ? '已开启' : '已关闭'));
+      setTimeout(refreshStatus, 600);
+    } finally {
+      _interacting--;
       input.disabled = false;
-      return;
     }
-    var line = String(r.out || '').trim().split('\n').pop() || '';
-    var val = line.slice(line.indexOf('=') + 1).trim();
-    toastMsg(LABELS[key] + '：' + (val === '开启' ? '已开启' : '已关闭'));
-    await loadConfig(false);
-    input.disabled = false;
-    setTimeout(refreshStatus, 2300);
   }
 
   async function runAction(action, okMsg) {
@@ -1000,8 +999,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     document.querySelectorAll('button[data-action]').forEach(function (el) {
       el.addEventListener('click', function () {
         var action = el.getAttribute('data-action');
-        if (action === 'adb-on') runAction('adb-on', 'ADB 调试已开启');
-        else if (action === 'adb-off') runAction('adb-off', 'ADB 调试已关闭');
+        if (action === 'adb-on') runAction('adb-on', 'USB 调试已开启');
+        else if (action === 'adb-off') runAction('adb-off', 'USB 调试已关闭');
         else if (action === 'dev-on') runAction('dev-on', '开发者选项已开启');
         else if (action === 'dev-off') runAction('dev-off', '开发者选项已关闭');
         else if (action === 'restart-watcher') runAction('restart-watcher', '监听服务已重启');

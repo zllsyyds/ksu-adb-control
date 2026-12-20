@@ -1,11 +1,11 @@
 # ksu-adb-control
 
-> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.3.1` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.3.2` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
-一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**自动开关全局开关控制插线仅开启 USB 调试、拔线自动关闭；开发者选项独立开启/关闭；所选应用在前台运行时自动关闭 ADB；开机卸载 `inte` 内核模块；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。**
+一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**自动开关 USB 调试（含插线开启、拔线关闭与应用保护）；开发者选项独立开启/关闭；开机卸载 `inte` 内核模块；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。**
 
 - 模块 ID：`disable_adb_inte`
-- 当前版本：`v0.3.1`（versionCode 8，预发布）
+- 当前版本：`v0.3.2`（versionCode 9，预发布）
 - 作者：`zllsyyds`
 - 贡献者：`deepseekv4.1Flash`
 - 许可：MIT
@@ -13,17 +13,16 @@
 
 ## 功能特性
 
-- **自动开关全局开关**：新增 `AUTO_SWITCH`，关闭后停止插拔线/无数据线时的自动切换；应用保护独立，不受影响。若自动开关与应用保护都关闭，监听服务会自动停止，仅保留 WebUI 状态查看（数据线连接、USB 调试、开发者选项）。手动按钮与开机行为仍独立生效。
+- **自动开关 USB 调试**：`AUTO_SWITCH` 是自动开关总开关，只控制 USB 调试的自动切换；关闭后折叠下方设置并停止监听服务，仅保留 WebUI 状态查看（数据线连接、USB 调试、开发者选项）。手动按钮与开机行为仍独立生效。
 - **插线自动开启 USB 调试**：检测到数据线连接后，自动执行 `settings put global adb_enabled 1`，仅开启 USB 调试，不再连带开启开发者选项。
-- **拔线自动关闭 USB 调试**：数据线断开后自动关闭 ADB，并可按配置关闭开发者选项。
-- **无数据线时关闭开发者选项**：开机或拔线后自动关闭开发者选项开关。
-- **所选应用前台时关闭 ADB**：在 WebUI 中勾选应用；当该应用在前台运行时自动关闭 USB 调试，离开后按插线规则自动恢复。
+- **拔线自动关闭 USB 调试**：数据线断开后自动关闭 USB 调试，不自动修改开发者选项。
+- **应用保护（已合并到自动开关）**：在 WebUI 自动开关卡片中勾选应用；当该应用在前台运行时自动关闭 USB 调试，离开后按插线规则自动恢复。
 - **开发者选项独立按钮**：WebUI 快捷操作区提供「开启开发者选项」「关闭开发者选项」两个独立按钮，与插线自动开关互不干扰。
 - **开机清理 `inte`**：系统启动后尝试 `rmmod inte`，模块不存在或被占用时静默忽略，不影响后续逻辑。
-- **WebUI 实时控制**：状态卡片、自动开关、开机行为、应用选择器、快捷操作全部在 KernelSU 管理器的 WebUI 中完成，配置修改后由监听脚本即时读取。
+- **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；切换开关时只更新本地配置，减少卡顿。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
 - **安全模式跳过**：检测 `ro.boot.safeboot`、`persist.sys.safemode`、`ro.bootmode`，任一命中即退出，避免安全模式下误操作。
-- **一次退出、独立监听**：`service.sh` 执行完即退出；插拔与应用状态由独立的 `bin/usb_watch.sh` 后台进程每 2 秒检测一次，不在 `service.sh` 中死循环。自动开关与应用保护都关闭时监听进程自动退出，重新开启任一功能时自动恢复。
+- **一次退出、独立监听**：`service.sh` 执行完即退出；插拔与应用状态由独立的 `bin/usb_watch.sh` 后台进程每 2 秒检测一次，不在 `service.sh` 中死循环。自动开关关闭或没有任何自动项目时监听进程自动退出，重新开启任一功能时自动恢复。
 - **不修改系统分区**：只使用 `settings`、`rmmod` 与 root 进程查询，不挂载 `/system`，不需要 metamodule。
 
 ## 模块结构
@@ -67,8 +66,8 @@ ksu-adb-control/
 4. **ADB / 开发者选项设置**
     - 使用 `settings put global adb_enabled` 与 `settings put global development_settings_enabled` 控制开关。
     - 所选应用在前台时优先关闭 ADB；离开后若数据线仍连接且「插线自动开启」为开启，则仅恢复 USB 调试，开发者选项需通过快捷按钮手动开启。
-    - 全局开关 `AUTO_SWITCH` 关闭时，插拔线与无数据线时的自动设置不执行；应用保护独立，不受其影响。
-    - 自动开关与应用保护都关闭时，监听进程自动退出，仅保留状态查询（数据线是否连接、USB 调试与开发者选项是否开启）；重新开启任一功能后自动恢复监听。
+    - 全局开关 `AUTO_SWITCH` 关闭时，插拔线与应用保护的自动设置均不执行，监听进程自动退出，仅保留状态查询（数据线是否连接、USB 调试与开发者选项是否开启）；重新开启自动开关或任一自动项目后自动恢复监听。
+    - 自动开关不修改开发者选项；开发者选项只通过快捷操作按钮或开机行为控制。
 5. **WebUI 控制**
    - WebUI 通过 KernelSU 官方 WebUI API（内置 `kernelsu@3.3.0` 库）调用 `exec` 执行 `ctl.sh`，读取状态、切换配置、保存应用列表。
    - 用户配置与应用列表保存在持久化目录 `/data/adb/disable_adb_inte/`（`config.prop`、`applist.txt`），热安装或模块升级替换模块目录时不会丢失。运行状态与日志保存在 `/data/adb/disable_adb_inte/state/`。
@@ -79,11 +78,10 @@ ksu-adb-control/
 
 | 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| `AUTO_SWITCH` | `开启` | 自动开关全局开关：关闭后插拔线与无数据线时的自动切换不执行；应用保护独立，不受影响 |
+| `AUTO_SWITCH` | `开启` | 自动开关总开关：关闭后折叠 WebUI 选项、停止监听，插拔线与应用保护的自动切换均不执行 |
 | `PLUG_ADB_ON` | `开启` | 插上数据线后自动开启 USB 调试（仅开启 USB 调试，不连带开启开发者选项） |
 | `UNPLUG_ADB_OFF` | `开启` | 拔掉数据线后自动关闭 USB 调试 |
-| `NOUSB_DEV_OFF` | `开启` | 没有数据线时关闭开发者选项（开机、拔线时） |
-| `APP_GUARD` | `开启` | 所选应用在前台运行时关闭 USB 调试（独立于自动开关全局开关） |
+| `APP_GUARD` | `开启` | 所选应用在前台运行时关闭 USB 调试（受 `AUTO_SWITCH` 总开关控制） |
 | `BOOT_UNLOAD_INTE` | `开启` | 开机卸载 `inte` 内核模块 |
 | `BOOT_CLOSE_ADB` | `开启` | 系统启动完成后关闭 ADB（启动时执行一次） |
 | `BOOT_CLOSE_DEV` | `开启` | 系统启动完成后关闭开发者选项（启动时执行一次） |
@@ -117,11 +115,11 @@ su -c "getprop sys.boot_completed; settings get global adb_enabled; settings get
 **Q：安装后需要重启吗？**
 不需要，但需要 KernelSU 支持官方热安装机制（安装脚本中 `KSU_HAS_HOT_INSTALL=true`）。`customize.sh` 会请求热安装，KernelSU 在安装成功后立即执行 `hotinstall.sh` 完成加载并启动监听；如果管理器版本过旧、不支持热安装，WebUI 和模块脚本需要重启一次才能生效。
 
-**Q：为什么插上线后没有立刻开启 ADB？**
-请先在 WebUI 确认「插线自动开启 USB 调试」为开启；首次连接电脑还需要在手机上点击「允许 USB 调试」。部分机型需要 1–2 秒完成 USB 状态上报。
+**Q：为什么插上线后没有立刻开启 USB 调试？**
+请先在 WebUI 确认「自动开关 USB 调试」总开关和「插线自动开启 USB 调试」均为开启；首次连接电脑还需要在手机上点击「允许 USB 调试」。部分机型需要 1–2 秒完成 USB 状态上报。
 
-**Q：选了应用但打开时 ADB 没有关闭？**
-请确认「应用打开时关闭 ADB」总开关开启，并且系统允许读取进程/窗口信息；不同 ROM 的 `dumpsys` 输出格式可能略有差异，可在日志中查看 `guard=1/0` 与 `front=` 字段。
+**Q：选了应用但打开时 USB 调试没有关闭？**
+请确认「自动开关 USB 调试」总开关和「启用应用保护」均为开启，并且系统允许读取进程/窗口信息；不同 ROM 的 `dumpsys` 输出格式可能略有差异，可在日志中查看 `guard=1/0` 与 `front=` 字段。
 
 **Q：`rmmod inte` 报错？**
 脚本已用 `2>/dev/null || true` 忽略失败；模块不存在、已卸载或被占用时都不会影响后续 ADB 控制逻辑。
@@ -145,7 +143,7 @@ python3 scripts/build_zip.py
 - 运行时配置与状态路径：`/data/adb/disable_adb_inte/config.prop`、`/data/adb/disable_adb_inte/applist.txt`、`/data/adb/disable_adb_inte/state/`。
 - `inte` 是模块卸载的目标内核模块名，若你的设备没有该模块，脚本会静默跳过。
 - 应用选择器展示用户安装的应用（`pm.listPackages('user')`）；系统应用如需纳入可手动向 `applist.txt` 添加包名。
-- 修改 `/data/adb/disable_adb_inte/config.prop` 或 `applist.txt` 后，后台监听会在下一轮（约 2 秒）自动读到新值，无需重启。
+- 修改 `/data/adb/disable_adb_inte/config.prop` 或 `applist.txt` 后，后台监听会在下一轮（约 2 秒）自动读到新值，无需重启；若自动开关关闭导致监听已停止，重新开启自动开关即可恢复。
 
 ## 历史版本
 
@@ -153,6 +151,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.3.2 | 优化 WebUI 开关响应；自动开关仅针对 USB 调试；应用保护合并到自动开关；移除无数据线时关闭开发者选项；关闭自动开关后折叠界面 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.2) |
 | v0.3.1 | 自动开关与应用保护都关闭时监听服务自动停止，仅保留状态查看；重新开启自动恢复监听 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.1) |
 | v0.3.0 | 新增自动开关全局开关；插线仅开启 USB 调试；开发者选项独立开启/关闭按钮 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.0) |
 | v0.2.4 | 使用 KernelSU 官方热安装机制，无需重启；用户配置/应用列表迁移到持久化目录并自动清理旧监听 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.4) |

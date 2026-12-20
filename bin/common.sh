@@ -30,7 +30,6 @@ load_config() {
     AUTO_SWITCH=开启
     PLUG_ADB_ON=开启
     UNPLUG_ADB_OFF=开启
-    NOUSB_DEV_OFF=开启
     APP_GUARD=开启
     BOOT_UNLOAD_INTE=开启
     BOOT_CLOSE_ADB=开启
@@ -44,7 +43,6 @@ load_config() {
     case "$AUTO_SWITCH" in 开启|关闭) ;; *) AUTO_SWITCH=开启 ;; esac
     case "$PLUG_ADB_ON" in 开启|关闭) ;; *) PLUG_ADB_ON=开启 ;; esac
     case "$UNPLUG_ADB_OFF" in 开启|关闭) ;; *) UNPLUG_ADB_OFF=开启 ;; esac
-    case "$NOUSB_DEV_OFF" in 开启|关闭) ;; *) NOUSB_DEV_OFF=开启 ;; esac
     case "$APP_GUARD" in 开启|关闭) ;; *) APP_GUARD=开启 ;; esac
     case "$BOOT_UNLOAD_INTE" in 开启|关闭) ;; *) BOOT_UNLOAD_INTE=开启 ;; esac
     case "$BOOT_CLOSE_ADB" in 开启|关闭) ;; *) BOOT_CLOSE_ADB=开启 ;; esac
@@ -52,17 +50,13 @@ load_config() {
 }
 
 # 是否还需要后台监听进程：
-# 只有自动开关（插拔线/无数据线）或应用保护至少有一项开启时才需要监听。
-# AUTO_SWITCH 关闭且 APP_GUARD 关闭时不再启动监听，仅保留 WebUI 状态查看。
+# 自动开关总开关开启，且插拔线或应用保护至少有一项开启时才需要监听。
+# 自动开关关闭时不再启动监听，仅保留 WebUI 状态查看。
 # 注意：调用前需先 load_config。
 watcher_needed() {
-    if [ "$APP_GUARD" = "开启" ]; then
+    [ "$AUTO_SWITCH" = "开启" ] || return 1
+    if [ "$APP_GUARD" = "开启" ] || [ "$PLUG_ADB_ON" = "开启" ] || [ "$UNPLUG_ADB_OFF" = "开启" ]; then
         return 0
-    fi
-    if [ "$AUTO_SWITCH" = "开启" ]; then
-        if [ "$PLUG_ADB_ON" = "开启" ] || [ "$UNPLUG_ADB_OFF" = "开启" ] || [ "$NOUSB_DEV_OFF" = "开启" ]; then
-            return 0
-        fi
     fi
     return 1
 }
@@ -89,17 +83,14 @@ apply_state() {
     guarded="${2:-0}"
     load_config
 
-    # 所选应用在前台运行时，优先关闭 USB 调试（应用保护独立于自动开关全局开关）
-    if [ "$guarded" = "1" ] && [ "$APP_GUARD" = "开启" ]; then
-        [ "$(adb_get)" = "0" ] || set_adb 0
-        if [ "$state" != "1" ] && [ "$NOUSB_DEV_OFF" = "开启" ]; then
-            [ "$(dev_get)" = "0" ] || set_dev 0
-        fi
+    # 自动开关总开关关闭时，所有自动切换均不执行
+    if [ "$AUTO_SWITCH" = "关闭" ]; then
         return 0
     fi
 
-    # 自动开关全局开关：关闭后停止插拔线/无数据线时的自动切换（手动按钮与开机行为不受影响）
-    if [ "$AUTO_SWITCH" = "关闭" ]; then
+    # 所选应用在前台运行时，优先关闭 USB 调试
+    if [ "$guarded" = "1" ] && [ "$APP_GUARD" = "开启" ]; then
+        [ "$(adb_get)" = "0" ] || set_adb 0
         return 0
     fi
 
@@ -111,9 +102,6 @@ apply_state() {
     else
         if [ "$UNPLUG_ADB_OFF" = "开启" ]; then
             [ "$(adb_get)" = "0" ] || set_adb 0
-        fi
-        if [ "$NOUSB_DEV_OFF" = "开启" ]; then
-            [ "$(dev_get)" = "0" ] || set_dev 0
         fi
     fi
 }
@@ -247,7 +235,7 @@ watcher_alive() {
     kill -0 "$p" 2>/dev/null || return 1
     # 尽量确认该 PID 确实是我们的监听脚本
     if [ -r "/proc/$p/cmdline" ]; then
-        tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'usb_watch.sh' || return 1
+        (tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'usb_watch.sh') 2>/dev/null || return 1
     fi
     return 0
 }
@@ -255,29 +243,33 @@ watcher_alive() {
 stop_watcher() {
     p=$(watcher_pid)
     if [ -n "$p" ] && watcher_alive; then
-        kill "$p" 2>/dev/null
-        sleep 1
-        if watcher_alive; then
-            kill -9 "$p" 2>/dev/null
-            sleep 1
-        fi
+        kill "$p" 2>/dev/null || true
+        kill -9 "$p" 2>/dev/null || true
     fi
 
     # 模块热安装/升级时模块目录会被替换，旧监听脚本的 PID 文件可能已经不在。
-    # 扫描 /proc 清理名称匹配的旧监听进程，避免新旧实例同时运行。
+    # 扫描 /proc 清理旧监听进程，避免新旧实例同时运行。
+    # 只匹配“sh 脚本 usb_watch.sh”形式的进程，避免误杀命令行中恰好提到该名字的其他 shell。
     for d in /proc/[0-9]*; do
         [ -d "$d" ] || continue
         opid="${d#/proc/}"
         [ "$opid" = "$$" ] && continue
         [ -r "$d/cmdline" ] || continue
-        ocmd=$(tr '\0' ' ' < "$d/cmdline" 2>/dev/null)
-        case "$ocmd" in
-            *disable_adb_inte*usb_watch.sh*|*usb_watch.sh*disable_adb_inte*)
+        ocmd=$( (tr '\0' ' ' < "$d/cmdline") 2>/dev/null )
+        first="${ocmd%% *}"
+        case "$first" in
+            sh|*/sh) ;;
+            *) continue ;;
+        esac
+        rest="${ocmd#* }"
+        second="${rest%% *}"
+        case "$second" in
+            */usb_watch.sh|usb_watch.sh)
                 kill "$opid" 2>/dev/null || true
+                kill -9 "$opid" 2>/dev/null || true
                 ;;
         esac
     done
-    sleep 1
     rm -f "$WATCHER_PID_FILE" 2>/dev/null
     return 0
 }
@@ -285,7 +277,7 @@ stop_watcher() {
 start_watcher() {
     mkdir -p "$STATE_DIR" 2>/dev/null
     load_config
-    # 自动开关与应用保护都关闭时，不启动监听进程
+    # 自动开关总开关关闭或没有任何自动项目时，不启动监听进程
     if ! watcher_needed; then
         stop_watcher
         return 0

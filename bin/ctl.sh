@@ -58,7 +58,7 @@ case "$cmd" in
     toggle)
         key="${2:-}"
         case "$key" in
-            AUTO_SWITCH|PLUG_ADB_ON|UNPLUG_ADB_OFF|NOUSB_DEV_OFF|APP_GUARD|BOOT_UNLOAD_INTE|BOOT_CLOSE_ADB|BOOT_CLOSE_DEV) ;;
+            AUTO_SWITCH|PLUG_ADB_ON|UNPLUG_ADB_OFF|APP_GUARD|BOOT_UNLOAD_INTE|BOOT_CLOSE_ADB|BOOT_CLOSE_DEV) ;;
             *) echo "invalid key: $key" >&2; exit 2 ;;
         esac
 
@@ -89,7 +89,7 @@ case "$cmd" in
         fi
 
         # 配置变化后同步监听进程状态：
-        # 自动开关与应用保护都关闭时停止监听；重新开启任一功能时自动恢复监听
+        # 自动开关关闭或没有自动项目时停止监听；重新开启任一功能时自动恢复监听
         load_config
         if watcher_needed; then
             if ! watcher_alive; then
@@ -129,9 +129,8 @@ case "$cmd" in
         ;;
 
     adb-on)
-        # 手动开启 ADB 时同时打开开发者选项
+        # 只开启 USB 调试，不连带开启开发者选项
         set_adb 1
-        set_dev 1
         echo "ADB=$(adb_get) DEV=$(dev_get)"
         ;;
 
