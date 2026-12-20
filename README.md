@@ -1,15 +1,29 @@
 # ksu-adb-control
 
-> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.4.1` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+**ADB 智能控制** —— 一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块，让 USB 调试只在需要时开启。
 
-一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**自动开关 USB 调试（含插线开启、拔线关闭与应用保护）；开发者选项独立开启/关闭；开机卸载 `inte` 内核模块（系统反作弊检测）；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。已加入多品牌手机与平板兼容回退，但目前仅在 OnePlus（一加）手机上实机测试过。**
+- 插上数据线自动开启 USB 调试，拔下自动关闭
+- 所选应用在前台运行时自动关闭 USB 调试，离开后按插线规则恢复
+- 开机卸载 `inte` 内核模块（系统反作弊检测，卸载模块名可在 WebUI 配置）
+- 开发者选项独立开启/关闭，WebUI 实时配置状态
+- KernelSU 官方热安装，安装后立即生效，无需重启
+- 已加入多品牌手机 / 平板兼容回退
 
-- 模块 ID：`disable_adb_inte`
-- 当前版本：`v0.4.1`（versionCode 14，预发布）
-- 作者：`zllsyyds`
-- 贡献者：`deepseekv4.1Flash`
-- 许可：MIT
-- 更新与操作记录：[CHANGELOG.md](CHANGELOG.md)
+> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.4.1` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+
+## 基本信息
+
+| 项目 | 内容 |
+| --- | --- |
+| 模块 ID | `disable_adb_inte` |
+| 当前版本 | `v0.4.1`（versionCode 14，预发布） |
+| 开发者 | `zllsyyds` |
+| 贡献者 | `deepseekv4.1Flash` |
+| 许可 | [MIT](LICENSE) |
+| 实机测试 | OnePlus（一加）手机；其他品牌与平板未逐型号验证 |
+| 下载 | [Releases](https://github.com/zllsyyds/ksu-adb-control/releases) |
+| 更新记录 | [CHANGELOG.md](CHANGELOG.md) |
+| 问题反馈 | [Issues](https://github.com/zllsyyds/ksu-adb-control/issues) |
 
 ## 功能特性
 
