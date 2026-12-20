@@ -246,10 +246,13 @@ stop_watcher() {
         kill "$p" 2>/dev/null || true
         kill -9 "$p" 2>/dev/null || true
     fi
+    rm -f "$WATCHER_PID_FILE" 2>/dev/null
+    return 0
+}
 
-    # 模块热安装/升级时模块目录会被替换，旧监听脚本的 PID 文件可能已经不在。
-    # 扫描 /proc 清理旧监听进程，避免新旧实例同时运行。
-    # 只匹配“sh 脚本 usb_watch.sh”形式的进程，避免误杀命令行中恰好提到该名字的其他 shell。
+# 扫描 /proc 清理没有 PID 文件的旧监听进程（只在安装/升级/手动重启时调用，
+# 不放在 stop_watcher 中，避免每次开关切换都遍历大量进程造成卡顿）。
+cleanup_stray_watchers() {
     for d in /proc/[0-9]*; do
         [ -d "$d" ] || continue
         opid="${d#/proc/}"
@@ -270,7 +273,6 @@ stop_watcher() {
                 ;;
         esac
     done
-    rm -f "$WATCHER_PID_FILE" 2>/dev/null
     return 0
 }
 
@@ -285,9 +287,9 @@ start_watcher() {
     stop_watcher
 
     if command -v nohup >/dev/null 2>&1; then
-        nohup sh "$WATCHER" "$MODDIR" >/dev/null 2>&1 &
+        nohup sh "$WATCHER" "$MODDIR" </dev/null >/dev/null 2>&1 &
     else
-        sh "$WATCHER" "$MODDIR" >/dev/null 2>&1 &
+        sh "$WATCHER" "$MODDIR" </dev/null >/dev/null 2>&1 &
     fi
     return 0
 }

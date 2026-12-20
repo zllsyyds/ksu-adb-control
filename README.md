@@ -1,11 +1,11 @@
 # ksu-adb-control
 
-> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.3.2` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.3.3` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
 一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**自动开关 USB 调试（含插线开启、拔线关闭与应用保护）；开发者选项独立开启/关闭；开机卸载 `inte` 内核模块；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。**
 
 - 模块 ID：`disable_adb_inte`
-- 当前版本：`v0.3.2`（versionCode 9，预发布）
+- 当前版本：`v0.3.3`（versionCode 10，预发布）
 - 作者：`zllsyyds`
 - 贡献者：`deepseekv4.1Flash`
 - 许可：MIT
@@ -19,7 +19,7 @@
 - **应用保护（已合并到自动开关）**：在 WebUI 自动开关卡片中勾选应用；当该应用在前台运行时自动关闭 USB 调试，离开后按插线规则自动恢复。
 - **开发者选项独立按钮**：WebUI 快捷操作区提供「开启开发者选项」「关闭开发者选项」两个独立按钮，与插线自动开关互不干扰。
 - **开机清理 `inte`**：系统启动后尝试 `rmmod inte`，模块不存在或被占用时静默忽略，不影响后续逻辑。
-- **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；切换开关时只更新本地配置，减少卡顿。
+- **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；切换开关时先立即更新界面，再在后台同步配置，减少卡顿。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
 - **安全模式跳过**：检测 `ro.boot.safeboot`、`persist.sys.safemode`、`ro.bootmode`，任一命中即退出，避免安全模式下误操作。
 - **一次退出、独立监听**：`service.sh` 执行完即退出；插拔与应用状态由独立的 `bin/usb_watch.sh` 后台进程每 2 秒检测一次，不在 `service.sh` 中死循环。自动开关关闭或没有任何自动项目时监听进程自动退出，重新开启任一功能时自动恢复。
@@ -151,6 +151,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.3.3 | 修复开关切换卡顿：移除切换路径中的 /proc 全量扫描，改为乐观更新界面后后台同步 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.3) |
 | v0.3.2 | 优化 WebUI 开关响应；自动开关仅针对 USB 调试；应用保护合并到自动开关；移除无数据线时关闭开发者选项；关闭自动开关后折叠界面 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.2) |
 | v0.3.1 | 自动开关与应用保护都关闭时监听服务自动停止，仅保留状态查看；重新开启自动恢复监听 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.1) |
 | v0.3.0 | 新增自动开关全局开关；插线仅开启 USB 调试；开发者选项独立开启/关闭按钮 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.0) |

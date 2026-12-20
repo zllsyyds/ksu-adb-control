@@ -564,7 +564,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.3.2 · KernelSU 模块（热安装即生效，无需重启）
+      v0.3.3 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -956,13 +956,20 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   /* ---------- 交互 ---------- */
 
   async function toggleKey(key, input) {
+    // 先立即更新界面（包括折叠状态），再在后台同步配置，避免开关等待执行结果而卡顿
+    var oldVal = _cfg[key];
+    var newVal = input.checked ? '开启' : '关闭';
+    _cfg[key] = newVal;
+    renderConfig();
+
     input.disabled = true;
     _interacting++;
     try {
       var r = await execSafe("sh '" + CTL + "' toggle " + key);
       if (r.errno !== 0) {
+        _cfg[key] = oldVal;
+        renderConfig();
         toastMsg('切换失败：' + (r.err || ('错误 ' + r.errno)));
-        input.checked = !input.checked;
         return;
       }
       var line = String(r.out || '').trim().split('\n').pop() || '';
@@ -970,7 +977,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       if (val === '开启' || val === '关闭') _cfg[key] = val;
       renderConfig();
       toastMsg(LABELS[key] + '：' + (val === '开启' ? '已开启' : '已关闭'));
-      setTimeout(refreshStatus, 600);
+      setTimeout(refreshStatus, 400);
     } finally {
       _interacting--;
       input.disabled = false;

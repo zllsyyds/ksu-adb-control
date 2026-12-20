@@ -76,6 +76,7 @@ fi
 # 启动 USB 数据线监听（独立后台进程）
 # service.sh 本身在这里结束，不驻留
 # ---------------------------------------------------------
+cleanup_stray_watchers
 start_watcher
 
 exit 0

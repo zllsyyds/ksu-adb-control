@@ -37,7 +37,8 @@ if app_guard_active; then
 fi
 apply_state "$usb" "$guard"
 
-# 启动监听（start_watcher 内部会先清理旧实例）
+# 清理可能残留的旧监听后启动监听
+cleanup_stray_watchers
 start_watcher
 
 exit 0

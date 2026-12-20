@@ -161,6 +161,7 @@ case "$cmd" in
         ;;
 
     restart-watcher)
+        cleanup_stray_watchers
         start_watcher
         echo "WATCHER=started"
         ;;

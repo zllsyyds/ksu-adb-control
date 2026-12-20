@@ -1,6 +1,6 @@
 id=disable_adb_inte
 name=ADB智能控制
-version=v0.3.2
-versionCode=9
+version=v0.3.3
+versionCode=10
 author=zllsyyds
 description=自动开关USB调试（含应用保护）；插线仅开启USB调试，拔线关闭；开发者选项独立开关；开机卸载inte；支持KernelSU热安装，安装即生效无需重启
