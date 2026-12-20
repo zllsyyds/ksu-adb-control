@@ -82,7 +82,7 @@ try {
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  padding: calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
   color: var(--tx);
   background:
     radial-gradient(100% 45% at 50% -8%, rgba(47, 111, 237, .11), transparent 60%),
@@ -499,6 +499,75 @@ h2 {
   color: var(--tx2);
   font-size: 12.5px;
 }
+.page { display: none; }
+.page.active { display: block; }
+.select-input {
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--tx);
+  border-radius: 10px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+}
+.select-input:focus { border-color: var(--primary); }
+.chevron {
+  color: var(--tx2);
+  font-size: 20px;
+  line-height: 1;
+}
+.about-entry { cursor: pointer; }
+.update-result {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--tx2);
+  font-size: 12.5px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+.update-result[hidden] { display: none; }
+.update-result strong { color: var(--tx); }
+.update-result a {
+  color: var(--primary);
+  text-decoration: none;
+}
+.update-result a:hover { text-decoration: underline; }
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  z-index: 8;
+}
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 78px;
+  border: 0;
+  background: transparent;
+  color: var(--tx2);
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.nav-btn svg { width: 20px; height: 20px; }
+.nav-btn.active { color: var(--primary); background: var(--selected-bg); }
 .foot {
   margin: 2px 6px 0;
   color: var(--tx2);
@@ -509,7 +578,7 @@ h2 {
 #toast {
   position: fixed;
   left: 50%;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  bottom: calc(88px + env(safe-area-inset-bottom));
   transform: translate(-50%, 12px);
   max-width: calc(100vw - 40px);
   background: rgba(20, 23, 31, .94);
@@ -539,16 +608,15 @@ h2 {
 <body>
   <header class="topbar">
     <div>
-      <h1><span class="grad">ADB 智能控制</span></h1>
-      <p class="sub">插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte（反作弊）</p>
+      <h1><span class="grad" id="appTitle">ADB 智能控制</span></h1>
+      <p class="sub" id="appSub">插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte（反作弊）</p>
     </div>
     <div class="top-actions">
       <button id="themeBtn" class="theme-btn" type="button" aria-label="切换主题">跟随系统</button>
-      <button id="aboutBtn" class="theme-btn" type="button" aria-label="开发者信息与仓库地址">关于</button>
     </div>
   </header>
 
-  <main>
+  <main id="pageHome" class="page active">
     <section class="card status-card" aria-label="当前状态">
       <div class="status-grid">
         <div class="stat">
@@ -691,9 +759,44 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.4.1 · KernelSU 模块（热安装即生效，无需重启）
+      v0.5.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
+
+  <section id="pageSettings" class="page" aria-label="设置">
+    <h2>更新</h2>
+    <section class="card" aria-label="更新">
+      <div class="row">
+        <div>
+          <div class="row-title">检测方式</div>
+          <div class="row-desc">选择检测正式版或预发布版</div>
+        </div>
+        <select id="updateChannel" class="select-input" aria-label="检测方式">
+          <option value="stable">正式版</option>
+          <option value="prerelease" selected>预发布版</option>
+        </select>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">检测更新</div>
+          <div class="row-desc" id="updateStatus">上次检测：未检测过</div>
+        </div>
+        <button class="mini-btn" id="btnCheckUpdate" type="button">立即检测</button>
+      </div>
+      <div id="updateResult" class="update-result" hidden></div>
+    </section>
+
+    <h2>关于</h2>
+    <section class="card" aria-label="关于">
+      <div class="row about-entry" id="aboutRow" role="button" tabindex="0">
+        <div>
+          <div class="row-title">关于 ADB 智能控制</div>
+          <div class="row-desc">开发者信息、贡献者信息与仓库地址</div>
+        </div>
+        <span class="chevron" aria-hidden="true">›</span>
+      </div>
+    </section>
+  </section>
 
   <div id="aboutModal" class="modal" hidden>
     <div class="modal-backdrop" id="aboutBackdrop"></div>
@@ -716,9 +819,20 @@ h2 {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.5.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
+
+  <nav class="bottom-nav" aria-label="页面导航">
+    <button class="nav-btn active" type="button" data-page="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span>主页</span>
+    </button>
+    <button class="nav-btn" type="button" data-page="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
@@ -741,6 +855,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
+  var CURRENT_VERSION = 'v0.5.0';
+  var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
     'AUTO_SWITCH',
@@ -1184,9 +1300,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       });
     }
 
-    var aboutBtn = $('aboutBtn');
+    var aboutTrigger = $('aboutRow');
     var aboutModal = $('aboutModal');
-    if (aboutBtn && aboutModal) {
+    if (aboutTrigger && aboutModal) {
       var aboutClose = $('aboutClose');
       var aboutBackdrop = $('aboutBackdrop');
       var openAbout = function () {
@@ -1197,15 +1313,31 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       var closeAbout = function () {
         aboutModal.hidden = true;
         document.body.classList.remove('modal-open');
-        aboutBtn.focus();
+        aboutTrigger.focus();
       };
-      aboutBtn.addEventListener('click', openAbout);
+      aboutTrigger.addEventListener('click', openAbout);
+      aboutTrigger.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openAbout();
+        }
+      });
       if (aboutClose) aboutClose.addEventListener('click', closeAbout);
       if (aboutBackdrop) aboutBackdrop.addEventListener('click', closeAbout);
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && !aboutModal.hidden) closeAbout();
       });
     }
+
+    document.querySelectorAll('.nav-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        showPage(btn.getAttribute('data-page'));
+      });
+    });
+
+    var checkUpdateBtn = $('btnCheckUpdate');
+    if (checkUpdateBtn) checkUpdateBtn.addEventListener('click', checkUpdate);
+    initUpdateChannel();
 
     var appListEl = $('appList');
     if (appListEl) {
@@ -1301,6 +1433,137 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     applyTheme(next);
   }
 
+  /* ---------- 页面切换 ---------- */
+
+  var _currentPage = 'home';
+  var PAGE_TITLES = { home: 'ADB 智能控制', settings: '设置' };
+  var PAGE_SUBS = {
+    home: '插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte（反作弊）',
+    settings: '模块设置与更新检查'
+  };
+
+  function showPage(name) {
+    if (name !== 'home' && name !== 'settings') name = 'home';
+    _currentPage = name;
+
+    var home = $('pageHome');
+    var settings = $('pageSettings');
+    if (home) home.classList.toggle('active', name === 'home');
+    if (settings) settings.classList.toggle('active', name === 'settings');
+
+    document.querySelectorAll('.nav-btn').forEach(function (btn) {
+      var active = btn.getAttribute('data-page') === name;
+      btn.classList.toggle('active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+
+    var title = $('appTitle');
+    var sub = $('appSub');
+    if (title) title.textContent = PAGE_TITLES[name] || PAGE_TITLES.home;
+    if (sub) sub.textContent = PAGE_SUBS[name] || PAGE_SUBS.home;
+
+    if (name === 'home' && hasBridge()) startTimer();
+    else stopTimer();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  /* ---------- 更新检测 ---------- */
+
+  function versionParts(v) {
+    var m = String(v || '').match(/v?(\d+)\.(\d+)\.(\d+)/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  }
+
+  function compareVersion(a, b) {
+    var pa = versionParts(a);
+    var pb = versionParts(b);
+    if (!pa || !pb) return String(a || '').localeCompare(String(b || ''));
+    for (var i = 0; i < 3; i++) {
+      if (pa[i] !== pb[i]) return pa[i] - pb[i];
+    }
+    return 0;
+  }
+
+  function initUpdateChannel() {
+    var sel = $('updateChannel');
+    if (!sel) return;
+    try {
+      var saved = localStorage.getItem('adb_control_update_channel');
+      if (saved === 'stable' || saved === 'prerelease') sel.value = saved;
+    } catch (e) {}
+    sel.addEventListener('change', function () {
+      try { localStorage.setItem('adb_control_update_channel', sel.value); } catch (e) {}
+    });
+  }
+
+  async function checkUpdate() {
+    var btn = $('btnCheckUpdate');
+    var sel = $('updateChannel');
+    var resultEl = $('updateResult');
+    var statusEl = $('updateStatus');
+    var channel = sel && sel.value === 'stable' ? 'stable' : 'prerelease';
+    var channelLabel = channel === 'stable' ? '正式版' : '预发布版';
+
+    if (btn) btn.disabled = true;
+    if (statusEl) statusEl.textContent = '正在检测…';
+    if (resultEl) {
+      resultEl.hidden = false;
+      resultEl.textContent = '正在检测更新…';
+    }
+
+    try {
+      if (typeof fetch !== 'function') throw new Error('当前环境不支持网络请求');
+      var res = await fetch(RELEASES_API, {
+        headers: { 'Accept': 'application/vnd.github+json' },
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('GitHub API ' + res.status);
+      var list = await res.json();
+      if (!Array.isArray(list)) throw new Error('返回数据格式异常');
+
+      var candidates = list.filter(function (r) {
+        if (!r || r.draft) return false;
+        return channel === 'stable' ? !r.prerelease : !!r.prerelease;
+      });
+      candidates.sort(function (a, b) {
+        return compareVersion(b.tag_name || b.name, a.tag_name || a.name);
+      });
+
+      var now = new Date().toLocaleString('zh-CN', { hour12: false });
+      if (!candidates.length) {
+        if (statusEl) statusEl.textContent = '上次检测：' + now + ' · 未找到' + channelLabel;
+        if (resultEl) resultEl.innerHTML = '未找到' + channelLabel + ' Release。';
+        return;
+      }
+
+      var latest = candidates[0];
+      var latestVer = String(latest.tag_name || latest.name || '').trim();
+      var cmp = compareVersion(latestVer, CURRENT_VERSION);
+      if (statusEl) statusEl.textContent = '上次检测：' + now + ' · ' + channelLabel + '最新 ' + latestVer;
+
+      var html = '';
+      if (cmp > 0) {
+        html = '<strong>发现新版本 ' + esc(latestVer) + '</strong><br>' +
+          esc(latest.name || '') + '<br>' +
+          '<a href="' + esc(latest.html_url || '') + '" target="_blank" rel="noopener noreferrer">前往 GitHub Release 下载</a>';
+      } else if (cmp === 0) {
+        html = '<strong>当前已是最新' + channelLabel + '</strong><br>当前版本 ' + esc(CURRENT_VERSION);
+      } else {
+        html = '当前版本 ' + esc(CURRENT_VERSION) + ' 高于远端最新' + channelLabel + ' ' + esc(latestVer);
+      }
+      if (resultEl) resultEl.innerHTML = html;
+    } catch (e) {
+      if (statusEl) statusEl.textContent = '上次检测：失败';
+      if (resultEl) {
+        resultEl.innerHTML = '检测失败：' + esc(e && e.message ? e.message : String(e)) +
+          '<br>请检查网络连接后重试。';
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   /* ---------- 定时刷新 ---------- */
 
   var _timer = null;
@@ -1323,6 +1586,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (themeBtn) themeBtn.addEventListener('click', cycleTheme);
 
     bindEvents();
+    showPage('home');
 
     if (!hasBridge()) {
       toastMsg('无 root 桥接，请在 KernelSU 管理器 WebUI 中打开');
@@ -1344,7 +1608,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         stopTimer();
-      } else {
+      } else if (_currentPage === 'home') {
         loadConfig(false).then(refreshStatus);
         startTimer();
       }
