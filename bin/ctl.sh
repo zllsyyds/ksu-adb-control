@@ -87,6 +87,18 @@ case "$cmd" in
             echo "write failed: $key" >&2
             exit 1
         fi
+
+        # 配置变化后同步监听进程状态：
+        # 自动开关与应用保护都关闭时停止监听；重新开启任一功能时自动恢复监听
+        load_config
+        if watcher_needed; then
+            if ! watcher_alive; then
+                start_watcher
+            fi
+        else
+            stop_watcher
+        fi
+
         echo "${key}=${result}"
         ;;
 

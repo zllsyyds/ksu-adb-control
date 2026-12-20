@@ -51,6 +51,22 @@ load_config() {
     case "$BOOT_CLOSE_DEV" in 开启|关闭) ;; *) BOOT_CLOSE_DEV=开启 ;; esac
 }
 
+# 是否还需要后台监听进程：
+# 只有自动开关（插拔线/无数据线）或应用保护至少有一项开启时才需要监听。
+# AUTO_SWITCH 关闭且 APP_GUARD 关闭时不再启动监听，仅保留 WebUI 状态查看。
+# 注意：调用前需先 load_config。
+watcher_needed() {
+    if [ "$APP_GUARD" = "开启" ]; then
+        return 0
+    fi
+    if [ "$AUTO_SWITCH" = "开启" ]; then
+        if [ "$PLUG_ADB_ON" = "开启" ] || [ "$UNPLUG_ADB_OFF" = "开启" ] || [ "$NOUSB_DEV_OFF" = "开启" ]; then
+            return 0
+        fi
+    fi
+    return 1
+}
+
 adb_get() {
     settings get global adb_enabled 2>/dev/null | tr -d '\r\n '
 }
@@ -73,17 +89,17 @@ apply_state() {
     guarded="${2:-0}"
     load_config
 
-    # 自动开关全局开关：关闭后停止一切自动切换（手动按钮与开机行为不受影响）
-    if [ "$AUTO_SWITCH" = "关闭" ]; then
-        return 0
-    fi
-
-    # 所选应用在前台运行时，优先关闭 USB 调试
+    # 所选应用在前台运行时，优先关闭 USB 调试（应用保护独立于自动开关全局开关）
     if [ "$guarded" = "1" ] && [ "$APP_GUARD" = "开启" ]; then
         [ "$(adb_get)" = "0" ] || set_adb 0
         if [ "$state" != "1" ] && [ "$NOUSB_DEV_OFF" = "开启" ]; then
             [ "$(dev_get)" = "0" ] || set_dev 0
         fi
+        return 0
+    fi
+
+    # 自动开关全局开关：关闭后停止插拔线/无数据线时的自动切换（手动按钮与开机行为不受影响）
+    if [ "$AUTO_SWITCH" = "关闭" ]; then
         return 0
     fi
 
@@ -268,6 +284,12 @@ stop_watcher() {
 
 start_watcher() {
     mkdir -p "$STATE_DIR" 2>/dev/null
+    load_config
+    # 自动开关与应用保护都关闭时，不启动监听进程
+    if ! watcher_needed; then
+        stop_watcher
+        return 0
+    fi
     stop_watcher
 
     if command -v nohup >/dev/null 2>&1; then

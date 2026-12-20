@@ -41,7 +41,11 @@ fi
 # ---------------------------------------------------------
 usb=$(usb_state 2>/dev/null)
 [ "$usb" = "1" ] || usb=0
-apply_state "$usb"
+guard=0
+if app_guard_active; then
+    guard=1
+fi
+apply_state "$usb" "$guard"
 
 # ---------------------------------------------------------
 # 启动后台监听：实时处理插拔与所选应用前台

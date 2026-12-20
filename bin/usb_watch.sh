@@ -14,6 +14,13 @@ fi
 . "$MODDIR/bin/common.sh"
 
 mkdir -p "$STATE_DIR" 2>/dev/null
+load_config
+
+# 自动开关与应用保护都关闭时无需监听，直接退出
+if ! watcher_needed; then
+    exit 0
+fi
+
 echo $$ > "$WATCHER_PID_FILE" 2>/dev/null
 
 cleanup() {
@@ -50,10 +57,10 @@ while true; do
     load_config
     sig="${AUTO_SWITCH}|${PLUG_ADB_ON}|${UNPLUG_ADB_OFF}|${NOUSB_DEV_OFF}|${APP_GUARD}"
 
-    # 自动开关全局开关关闭时，不做任何自动切换，等待配置变化
-    if [ "$AUTO_SWITCH" = "关闭" ]; then
-        sleep 2
-        continue
+    # 自动开关与应用保护都关闭时，停止监听（之后仅保留状态查看）
+    if ! watcher_needed; then
+        log "watcher stopped: auto switch and app guard disabled"
+        cleanup
     fi
 
     usb=$(usb_state 2>/dev/null)
