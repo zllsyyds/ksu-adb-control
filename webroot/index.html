@@ -140,6 +140,101 @@ h1 .grad {
   cursor: pointer;
   box-shadow: var(--shadow);
 }
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal[hidden] { display: none; }
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 16, .5);
+}
+.modal-panel {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  animation: modal-in .16s ease-out;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.modal-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.modal-close {
+  border: 0;
+  background: var(--fill);
+  color: var(--tx2);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.about-section {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.about-section:last-of-type { border-bottom: 0; }
+.about-label {
+  color: var(--tx2);
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.about-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.about-desc {
+  margin-top: 2px;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.about-link {
+  color: var(--primary);
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: none;
+  word-break: break-all;
+}
+.about-link:hover { text-decoration: underline; }
+.about-foot {
+  margin-top: 8px;
+  color: var(--tx2);
+  font-size: 11.5px;
+  text-align: center;
+}
+body.modal-open { overflow: hidden; }
 .card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -430,7 +525,10 @@ h2 {
       <h1><span class="grad">ADB 智能控制</span></h1>
       <p class="sub">插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte</p>
     </div>
-    <button id="themeBtn" class="theme-btn" type="button" aria-label="切换主题">跟随系统</button>
+    <div class="top-actions">
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="切换主题">跟随系统</button>
+      <button id="aboutBtn" class="theme-btn" type="button" aria-label="开发者信息与仓库地址">关于</button>
+    </div>
   </header>
 
   <main>
@@ -564,9 +662,34 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.3.3 · KernelSU 模块（热安装即生效，无需重启）
+      v0.3.4 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
+
+  <div id="aboutModal" class="modal" hidden>
+    <div class="modal-backdrop" id="aboutBackdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <div class="modal-head">
+        <h3 id="aboutTitle">关于</h3>
+        <button id="aboutClose" class="modal-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="about-section">
+        <div class="about-label">开发者信息</div>
+        <div class="about-name">zllsyyds</div>
+        <div class="about-desc">模块作者，负责开发与维护</div>
+      </div>
+      <div class="about-section">
+        <div class="about-label">贡献者信息</div>
+        <div class="about-name">deepseekv4.1Flash</div>
+        <div class="about-desc">AI 协作贡献，参与模块开发、文档编写、测试与发布</div>
+      </div>
+      <div class="about-section">
+        <div class="about-label">仓库地址</div>
+        <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
+      </div>
+      <div class="about-foot">ADB 智能控制 · KernelSU 模块 · MIT License</div>
+    </div>
+  </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1019,6 +1142,29 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       refreshBtn.addEventListener('click', function () {
         refreshStatus();
         toastMsg('状态已刷新');
+      });
+    }
+
+    var aboutBtn = $('aboutBtn');
+    var aboutModal = $('aboutModal');
+    if (aboutBtn && aboutModal) {
+      var aboutClose = $('aboutClose');
+      var aboutBackdrop = $('aboutBackdrop');
+      var openAbout = function () {
+        aboutModal.hidden = false;
+        document.body.classList.add('modal-open');
+        if (aboutClose) aboutClose.focus();
+      };
+      var closeAbout = function () {
+        aboutModal.hidden = true;
+        document.body.classList.remove('modal-open');
+        aboutBtn.focus();
+      };
+      aboutBtn.addEventListener('click', openAbout);
+      if (aboutClose) aboutClose.addEventListener('click', closeAbout);
+      if (aboutBackdrop) aboutBackdrop.addEventListener('click', closeAbout);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !aboutModal.hidden) closeAbout();
       });
     }
 

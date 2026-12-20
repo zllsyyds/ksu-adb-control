@@ -2,9 +2,19 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **注意：`v0.1.0`–`v0.3.3` 目前均为预发布版本（Pre-release），尚未发布正式版。**
+> **注意：`v0.1.0`–`v0.3.4` 目前均为预发布版本（Pre-release），尚未发布正式版。**
 
 ## 版本记录
+
+### v0.3.4（versionCode 11）— 2026-12-20
+
+**新增**
+- WebUI 右上角新增「关于」入口按钮，与主题切换按钮并排。
+- 「关于」弹窗展示开发者信息（zllsyyds）、贡献者信息（deepseekv4.1Flash）和仓库地址（https://github.com/zllsyyds/ksu-adb-control）。
+- 弹窗支持点击关闭按钮、点击遮罩、按 Esc 关闭，并锁定背景滚动。
+
+**文档**
+- 版本号提升为 `v0.3.4` / `versionCode 11`。
 
 ### v0.3.3（versionCode 10）— 2026-12-20
 
