@@ -119,6 +119,67 @@ unload_modules() {
     return 0
 }
 
+# 导出诊断日志到用户可访问目录，供 WebUI「导出日志」调用
+export_logs() {
+    ts=$(date '+%Y%m%d-%H%M%S')
+    exp_dir="${DISABLE_ADB_EXPORT_DIR:-}"
+    if [ -z "$exp_dir" ]; then
+        if [ -d /storage/emulated/0/Download/DSH-Go ]; then
+            exp_dir=/storage/emulated/0/Download/DSH-Go
+        elif [ -d /sdcard/Download/DSH-Go ]; then
+            exp_dir=/sdcard/Download/DSH-Go
+        elif [ -d /sdcard/Download ]; then
+            exp_dir=/sdcard/Download
+        else
+            exp_dir=/data/local/tmp
+        fi
+    fi
+    mkdir -p "$exp_dir" 2>/dev/null || true
+    out="$exp_dir/disable_adb_inte-log-$ts.txt"
+    if ! (: > "$out") 2>/dev/null; then
+        out="/data/local/tmp/disable_adb_inte-log-$ts.txt"
+        : > "$out" 2>/dev/null || { echo "write failed" >&2; return 1; }
+    fi
+
+    {
+        echo "ADB 智能控制 日志导出"
+        echo "时间: $(date '+%Y-%m-%d %H:%M:%S')"
+        echo
+        echo "===== module.prop ====="
+        cat "$MODDIR/module.prop" 2>/dev/null
+        echo
+        echo "===== status ====="
+        sh "$MODDIR/bin/ctl.sh" status 2>/dev/null
+        echo
+        echo "===== config.prop ====="
+        cat "$CONFIG" 2>/dev/null
+        echo
+        echo "===== applist.txt ====="
+        cat "$APP_LIST_FILE" 2>/dev/null
+        echo
+        echo "===== watcher.log ====="
+        tail -n 200 "$WATCHER_LOG" 2>/dev/null
+        echo
+        echo "===== configured kernel modules ====="
+        names=$(printf '%s' "$UNLOAD_MODULES" | tr ',' ' ')
+        [ -n "$names" ] || names=inte
+        for m in $names; do
+            case "$m" in
+                ''|*[!A-Za-z0-9_-]*) continue ;;
+            esac
+            if grep -q "^${m} " /proc/modules 2>/dev/null; then
+                echo "$m: loaded"
+            else
+                echo "$m: not loaded"
+            fi
+        done
+    } >> "$out" 2>/dev/null
+
+    chmod 644 "$out" 2>/dev/null || true
+    echo "LOG=$out"
+    return 0
+}
+
 # 根据数据线状态应用自动规则
 apply_state() {
     state="$1"

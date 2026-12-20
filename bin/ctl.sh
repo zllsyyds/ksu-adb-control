@@ -8,6 +8,7 @@
 #   ctl.sh set-modules "inte [其他模块名]"
 #   ctl.sh adb-on | adb-off
 #   ctl.sh dev-on | dev-off
+#   ctl.sh export-logs
 #   ctl.sh apply
 #   ctl.sh restart-watcher
 # =========================================================
@@ -188,6 +189,10 @@ case "$cmd" in
         echo "DEV=$(dev_get)"
         ;;
 
+    export-logs)
+        export_logs || exit 1
+        ;;
+
     apply)
         usb=$(usb_state 2>/dev/null)
         [ "$usb" = "1" ] || usb=0
@@ -206,7 +211,7 @@ case "$cmd" in
         ;;
 
     *)
-        echo "usage: ctl.sh {status|toggle KEY|set-apps|set-modules|adb-on|adb-off|dev-on|dev-off|apply|restart-watcher}" >&2
+        echo "usage: ctl.sh {status|toggle KEY|set-apps|set-modules|adb-on|adb-off|dev-on|dev-off|export-logs|apply|restart-watcher}" >&2
         exit 2
         ;;
 esac
