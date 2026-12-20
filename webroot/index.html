@@ -462,8 +462,18 @@ h2 {
       <h2>自动开关</h2>
       <div class="row">
         <div>
+          <div class="row-title">自动开关全局开关</div>
+          <div class="row-desc">关闭后，插拔数据线与所选应用前台的所有自动切换均不执行（手动按钮与开机行为仍独立生效）</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="AUTO_SWITCH">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
           <div class="row-title">插线自动开启 USB 调试</div>
-          <div class="row-desc">插入数据线后自动打开 ADB 调试与开发者选项</div>
+          <div class="row-desc">插入数据线后仅自动打开 USB 调试，不连带开启开发者选项</div>
         </div>
         <label class="switch">
           <input type="checkbox" data-key="PLUG_ADB_ON">
@@ -555,6 +565,8 @@ h2 {
       <div class="actions">
         <button class="btn primary" type="button" data-action="adb-on">立即开启 ADB</button>
         <button class="btn danger" type="button" data-action="adb-off">立即关闭 ADB</button>
+        <button class="btn primary" type="button" data-action="dev-on">开启开发者选项</button>
+        <button class="btn danger" type="button" data-action="dev-off">关闭开发者选项</button>
         <button class="btn" type="button" data-action="restart-watcher">重启监听</button>
         <button class="btn" type="button" id="btnRefresh">刷新状态</button>
       </div>
@@ -563,7 +575,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.2.4 · KernelSU 模块（热安装即生效，无需重启）
+      v0.3.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -590,6 +602,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CTL = BASE + '/bin/ctl.sh';
 
   var KEYS = [
+    'AUTO_SWITCH',
     'PLUG_ADB_ON',
     'UNPLUG_ADB_OFF',
     'NOUSB_DEV_OFF',
@@ -600,6 +613,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   ];
 
   var LABELS = {
+    AUTO_SWITCH: '自动开关全局开关',
     PLUG_ADB_ON: '插线自动开启 USB 调试',
     UNPLUG_ADB_OFF: '拔线自动关闭 USB 调试',
     NOUSB_DEV_OFF: '无数据线时关闭开发者选项',
@@ -610,6 +624,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   };
 
   var DEFAULTS = {
+    AUTO_SWITCH: '开启',
     PLUG_ADB_ON: '开启',
     UNPLUG_ADB_OFF: '开启',
     NOUSB_DEV_OFF: '开启',
@@ -987,6 +1002,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         var action = el.getAttribute('data-action');
         if (action === 'adb-on') runAction('adb-on', 'ADB 调试已开启');
         else if (action === 'adb-off') runAction('adb-off', 'ADB 调试已关闭');
+        else if (action === 'dev-on') runAction('dev-on', '开发者选项已开启');
+        else if (action === 'dev-off') runAction('dev-off', '开发者选项已关闭');
         else if (action === 'restart-watcher') runAction('restart-watcher', '监听服务已重启');
       });
     });

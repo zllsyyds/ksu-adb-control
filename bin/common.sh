@@ -27,6 +27,7 @@ ensure_data_dir() {
 # 读取配置：先赋默认值，再用 config.prop 覆盖
 load_config() {
     ensure_data_dir
+    AUTO_SWITCH=开启
     PLUG_ADB_ON=开启
     UNPLUG_ADB_OFF=开启
     NOUSB_DEV_OFF=开启
@@ -40,6 +41,7 @@ load_config() {
     fi
 
     # 只接受 开启 / 关闭，异常值回落到默认值
+    case "$AUTO_SWITCH" in 开启|关闭) ;; *) AUTO_SWITCH=开启 ;; esac
     case "$PLUG_ADB_ON" in 开启|关闭) ;; *) PLUG_ADB_ON=开启 ;; esac
     case "$UNPLUG_ADB_OFF" in 开启|关闭) ;; *) UNPLUG_ADB_OFF=开启 ;; esac
     case "$NOUSB_DEV_OFF" in 开启|关闭) ;; *) NOUSB_DEV_OFF=开启 ;; esac
@@ -71,6 +73,11 @@ apply_state() {
     guarded="${2:-0}"
     load_config
 
+    # 自动开关全局开关：关闭后停止一切自动切换（手动按钮与开机行为不受影响）
+    if [ "$AUTO_SWITCH" = "关闭" ]; then
+        return 0
+    fi
+
     # 所选应用在前台运行时，优先关闭 USB 调试
     if [ "$guarded" = "1" ] && [ "$APP_GUARD" = "开启" ]; then
         [ "$(adb_get)" = "0" ] || set_adb 0
@@ -82,9 +89,8 @@ apply_state() {
 
     if [ "$state" = "1" ]; then
         if [ "$PLUG_ADB_ON" = "开启" ]; then
-            # 开启 ADB 的同时打开开发者选项，避免部分机型开关不生效
+            # 仅开启 USB 调试，不再连带开启开发者选项
             [ "$(adb_get)" = "1" ] || set_adb 1
-            [ "$(dev_get)" = "1" ] || set_dev 1
         fi
     else
         if [ "$UNPLUG_ADB_OFF" = "开启" ]; then

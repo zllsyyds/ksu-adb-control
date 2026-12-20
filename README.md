@@ -1,11 +1,11 @@
 # ksu-adb-control
 
-> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.2.4` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**。当前仓库中的 `v0.1.0`–`v0.3.0` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
-一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**插线自动开启 USB 调试，拔线自动关闭；所选应用在前台运行时自动关闭 ADB；开机卸载 `inte` 内核模块；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。**
+一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块：**自动开关全局开关控制插线仅开启 USB 调试、拔线自动关闭；开发者选项独立开启/关闭；所选应用在前台运行时自动关闭 ADB；开机卸载 `inte` 内核模块；通过 KernelSU 官方热安装机制安装后立即生效，无需重启。**
 
 - 模块 ID：`disable_adb_inte`
-- 当前版本：`v0.2.4`（versionCode 6，预发布）
+- 当前版本：`v0.3.0`（versionCode 7，预发布）
 - 作者：`zllsyyds`
 - 贡献者：`deepseekv4.1Flash`
 - 许可：MIT
@@ -13,10 +13,12 @@
 
 ## 功能特性
 
-- **插线自动开启 USB 调试**：检测到数据线连接后，自动执行 `settings put global adb_enabled 1`，并同步开启开发者选项，避免部分机型 ADB 开关不生效。
+- **自动开关全局开关**：新增 `AUTO_SWITCH`，可一键关闭全部自动切换（插拔线、无数据线、所选应用前台），手动按钮与开机行为仍独立生效。
+- **插线自动开启 USB 调试**：检测到数据线连接后，自动执行 `settings put global adb_enabled 1`，仅开启 USB 调试，不再连带开启开发者选项。
 - **拔线自动关闭 USB 调试**：数据线断开后自动关闭 ADB，并可按配置关闭开发者选项。
 - **无数据线时关闭开发者选项**：开机或拔线后自动关闭开发者选项开关。
 - **所选应用前台时关闭 ADB**：在 WebUI 中勾选应用；当该应用在前台运行时自动关闭 USB 调试，离开后按插线规则自动恢复。
+- **开发者选项独立按钮**：WebUI 快捷操作区提供「开启开发者选项」「关闭开发者选项」两个独立按钮，与插线自动开关互不干扰。
 - **开机清理 `inte`**：系统启动后尝试 `rmmod inte`，模块不存在或被占用时静默忽略，不影响后续逻辑。
 - **WebUI 实时控制**：状态卡片、自动开关、开机行为、应用选择器、快捷操作全部在 KernelSU 管理器的 WebUI 中完成，配置修改后由监听脚本即时读取。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
@@ -63,8 +65,9 @@ ksu-adb-control/
    - 再用 `dumpsys activity activities`（退回 `dumpsys window` / `dumpsys activity top`）解析当前前台包名；
    - 只有前台包名在应用列表中才触发关闭 ADB，避免仅后台缓存进程导致误关闭。
 4. **ADB / 开发者选项设置**
-   - 使用 `settings put global adb_enabled` 与 `settings put global development_settings_enabled` 控制开关。
-   - 所选应用在前台时优先关闭 ADB；离开后若数据线仍连接且「插线自动开启」为开启，则恢复 ADB 与开发者选项。
+    - 使用 `settings put global adb_enabled` 与 `settings put global development_settings_enabled` 控制开关。
+    - 所选应用在前台时优先关闭 ADB；离开后若数据线仍连接且「插线自动开启」为开启，则仅恢复 USB 调试，开发者选项需通过快捷按钮手动开启。
+    - 全局开关 `AUTO_SWITCH` 关闭时，所有自动设置均不执行。
 5. **WebUI 控制**
    - WebUI 通过 KernelSU 官方 WebUI API（内置 `kernelsu@3.3.0` 库）调用 `exec` 执行 `ctl.sh`，读取状态、切换配置、保存应用列表。
    - 用户配置与应用列表保存在持久化目录 `/data/adb/disable_adb_inte/`（`config.prop`、`applist.txt`），热安装或模块升级替换模块目录时不会丢失。运行状态与日志保存在 `/data/adb/disable_adb_inte/state/`。
@@ -75,7 +78,8 @@ ksu-adb-control/
 
 | 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| `PLUG_ADB_ON` | `开启` | 插上数据线后自动开启 USB 调试与开发者选项 |
+| `AUTO_SWITCH` | `开启` | 自动开关全局开关：关闭后所有自动切换（插拔线、无数据线、应用前台）均不执行 |
+| `PLUG_ADB_ON` | `开启` | 插上数据线后自动开启 USB 调试（仅开启 USB 调试，不连带开启开发者选项） |
 | `UNPLUG_ADB_OFF` | `开启` | 拔掉数据线后自动关闭 USB 调试 |
 | `NOUSB_DEV_OFF` | `开启` | 没有数据线时关闭开发者选项（开机、拔线时） |
 | `APP_GUARD` | `开启` | 所选应用在前台运行时关闭 USB 调试 |
@@ -148,6 +152,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.3.0 | 新增自动开关全局开关；插线仅开启 USB 调试；开发者选项独立开启/关闭按钮 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.0) |
 | v0.2.4 | 使用 KernelSU 官方热安装机制，无需重启；用户配置/应用列表迁移到持久化目录并自动清理旧监听 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.4) |
 | v0.2.3 | 安装后立即加载，无需重启；新增应用保护与完整 WebUI | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.3) |
 | v0.2.2 | 按 KernelSU 官方规范改造：官方 WebUI 库、webroot、customize.sh 规范 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.2) |

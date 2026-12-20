@@ -42,8 +42,10 @@ if [ ! -f "$DATA_DIR/applist.txt" ] && [ -f "$OLD_MOD/applist.txt" ]; then
 fi
 chmod 644 "$DATA_DIR/config.prop" "$DATA_DIR/applist.txt" 2>/dev/null || true
 
-ui_print "- ADB 智能控制 v0.2.4 已安装"
+ui_print "- ADB 智能控制 v0.3.0 已安装"
 ui_print "- 插线自动开启 USB 调试，拔线自动关闭"
+ui_print "- 提供自动开关全局开关，可关闭全部自动切换"
+ui_print "- 提供开发者选项独立开启/关闭按钮"
 ui_print "- WebUI 可选择应用，所选应用前台运行时自动关闭 USB 调试"
 ui_print "- 开机卸载 inte，无数据线时关闭 ADB/开发者选项"
 

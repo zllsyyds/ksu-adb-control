@@ -48,7 +48,13 @@ last_front=""
 
 while true; do
     load_config
-    sig="${PLUG_ADB_ON}|${UNPLUG_ADB_OFF}|${NOUSB_DEV_OFF}|${APP_GUARD}"
+    sig="${AUTO_SWITCH}|${PLUG_ADB_ON}|${UNPLUG_ADB_OFF}|${NOUSB_DEV_OFF}|${APP_GUARD}"
+
+    # 自动开关全局开关关闭时，不做任何自动切换，等待配置变化
+    if [ "$AUTO_SWITCH" = "关闭" ]; then
+        sleep 2
+        continue
+    fi
 
     usb=$(usb_state 2>/dev/null)
     [ "$usb" = "1" ] || usb=0
@@ -72,7 +78,7 @@ while true; do
     if [ "$usb" != "$prev_usb" ] || [ "$guard" != "$prev_guard" ] || [ "$sig" != "$prev_sig" ]; then
         apply_state "$usb" "$guard"
         # apply_state 内部会重新加载配置，这里使用最新值记录日志
-        log "USB=$usb guard=$guard front=$front auto_on=$PLUG_ADB_ON auto_off=$UNPLUG_ADB_OFF dev_off=$NOUSB_DEV_OFF app_guard=$APP_GUARD"
+        log "USB=$usb guard=$guard front=$front auto_switch=$AUTO_SWITCH auto_on=$PLUG_ADB_ON auto_off=$UNPLUG_ADB_OFF dev_off=$NOUSB_DEV_OFF app_guard=$APP_GUARD"
         prev_usb="$usb"
         prev_guard="$guard"
         prev_sig="$sig"

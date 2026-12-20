@@ -6,6 +6,7 @@
 #   ctl.sh toggle KEY
 #   ctl.sh set-apps   (从标准输入读取包名，每行一个)
 #   ctl.sh adb-on | adb-off
+#   ctl.sh dev-on | dev-off
 #   ctl.sh apply
 #   ctl.sh restart-watcher
 # =========================================================
@@ -57,7 +58,7 @@ case "$cmd" in
     toggle)
         key="${2:-}"
         case "$key" in
-            PLUG_ADB_ON|UNPLUG_ADB_OFF|NOUSB_DEV_OFF|APP_GUARD|BOOT_UNLOAD_INTE|BOOT_CLOSE_ADB|BOOT_CLOSE_DEV) ;;
+            AUTO_SWITCH|PLUG_ADB_ON|UNPLUG_ADB_OFF|NOUSB_DEV_OFF|APP_GUARD|BOOT_UNLOAD_INTE|BOOT_CLOSE_ADB|BOOT_CLOSE_DEV) ;;
             *) echo "invalid key: $key" >&2; exit 2 ;;
         esac
 
@@ -127,6 +128,16 @@ case "$cmd" in
         echo "ADB=$(adb_get)"
         ;;
 
+    dev-on)
+        set_dev 1
+        echo "DEV=$(dev_get)"
+        ;;
+
+    dev-off)
+        set_dev 0
+        echo "DEV=$(dev_get)"
+        ;;
+
     apply)
         usb=$(usb_state 2>/dev/null)
         [ "$usb" = "1" ] || usb=0
@@ -144,7 +155,7 @@ case "$cmd" in
         ;;
 
     *)
-        echo "usage: ctl.sh {status|toggle KEY|set-apps|adb-on|adb-off|apply|restart-watcher}" >&2
+        echo "usage: ctl.sh {status|toggle KEY|set-apps|adb-on|adb-off|dev-on|dev-off|apply|restart-watcher}" >&2
         exit 2
         ;;
 esac
