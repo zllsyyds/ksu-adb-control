@@ -798,10 +798,27 @@ h2 {
   width: 0;
   height: 0;
   border-radius: 999px;
-  background: var(--selected-bg);
-  transition: transform .28s cubic-bezier(.22, .61, .36, 1), width .28s cubic-bezier(.22, .61, .36, 1), height .2s ease, top .2s ease, opacity .2s;
+  background: transparent;
+  transform: translate3d(0, 0, 0);
+  transition: transform .34s cubic-bezier(.22, .61, .36, 1), opacity .2s ease;
   pointer-events: none;
   z-index: 0;
+  will-change: transform;
+  contain: layout style;
+}
+.nav-indicator::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--indicator-bg, var(--selected-bg));
+}
+.nav-indicator.nav-indicator-squish::before {
+  animation: nav-pill-squish .34s cubic-bezier(.22, .61, .36, 1);
+}
+@keyframes nav-pill-squish {
+  0%, 100% { transform: scaleX(1); }
+  42% { transform: scaleX(.48); }
 }
 .nav-btn {
   position: relative;
@@ -880,12 +897,17 @@ h2 {
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
 }
 .nav-glass .nav-indicator {
-  background: rgba(255, 255, 255, .32);
+  --indicator-bg: rgba(255, 255, 255, .32);
+}
+.nav-glass .nav-indicator::before {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 10px rgba(31, 38, 135, .12);
 }
 :root[data-theme="dark"] .nav-glass .nav-indicator,
 :root[data-theme="amoled"] .nav-glass .nav-indicator {
-  background: rgba(255, 255, 255, .14);
+  --indicator-bg: rgba(255, 255, 255, .14);
+}
+:root[data-theme="dark"] .nav-glass .nav-indicator::before,
+:root[data-theme="amoled"] .nav-glass .nav-indicator::before {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 .wallpaper-actions {
@@ -991,8 +1013,6 @@ body.predictive-back-snap {
 .ui-liquid .mini-btn {
   background: var(--glass-fill) !important;
   border: 1px solid var(--glass-border) !important;
-  -webkit-backdrop-filter: blur(calc(var(--ui-blur, 22px) * .55)) saturate(160%);
-  backdrop-filter: blur(calc(var(--ui-blur, 22px) * .55)) saturate(160%);
 }
 .ui-liquid .btn.primary {
   background: linear-gradient(180deg, var(--primary), var(--primary-dark)) !important;
@@ -1011,28 +1031,26 @@ body.predictive-back-snap {
   border-color: var(--primary);
 }
 .ui-liquid .nav-indicator {
-  background: rgba(255, 255, 255, .32);
+  --indicator-bg: rgba(255, 255, 255, .32);
+}
+.ui-liquid .nav-indicator::before {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
 }
 :root[data-theme="dark"] .ui-liquid .nav-indicator,
 :root[data-theme="amoled"] .ui-liquid .nav-indicator {
-  background: rgba(255, 255, 255, .14);
+  --indicator-bg: rgba(255, 255, 255, .14);
+}
+:root[data-theme="dark"] .ui-liquid .nav-indicator::before,
+:root[data-theme="amoled"] .ui-liquid .nav-indicator::before {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
 }
 /* 平滑切页 */
-.ui-smooth-page .page.active.page-slide-next {
-  animation: page-slide-next .24s cubic-bezier(.22, .61, .36, 1);
+.ui-smooth-page .page.active {
+  animation: page-in .18s ease-out;
 }
-.ui-smooth-page .page.active.page-slide-prev {
-  animation: page-slide-prev .24s cubic-bezier(.22, .61, .36, 1);
-}
-@keyframes page-slide-next {
-  from { opacity: .35; transform: translateX(22px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes page-slide-prev {
-  from { opacity: .35; transform: translateX(-22px); }
-  to { opacity: 1; transform: none; }
+@keyframes page-in {
+  from { opacity: .55; }
+  to { opacity: 1; }
 }
 .foot {
   margin: 2px 6px 0;
@@ -1121,7 +1139,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.10.4 · KernelSU 模块（热安装即生效，无需重启）
+      v0.10.5 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1579,7 +1597,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.10.4 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.10.5 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1629,7 +1647,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.10.4';
+  var CURRENT_VERSION = 'v0.10.5';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -3162,7 +3180,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   var _navIndicatorState = null;
-  var _navIndicatorAnim = null;
+  var _navIndicatorRaf = 0;
+  var _navIndicatorSquishTimer = 0;
 
   function updateNavIndicator(animate) {
     var nav = document.querySelector('.bottom-nav');
@@ -3195,56 +3214,38 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
     var prev = _navIndicatorState;
     var target = { width: width, height: height, left: left, top: top };
+    var changed = !prev || prev.left !== left || prev.width !== width || prev.height !== height || prev.top !== top;
     indicator.style.opacity = '1';
     indicator.style.width = width + 'px';
     indicator.style.height = height + 'px';
     indicator.style.top = top + 'px';
-    indicator.style.transform = 'translateX(' + left + 'px)';
+    indicator.style.transform = 'translate3d(' + left + 'px, 0, 0)';
     _navIndicatorState = target;
-    if (!animate || !prev) return;
-    if (prev.left === left && prev.width === width && prev.height === height && prev.top === top) return;
-    if (typeof indicator.animate !== 'function') return;
-    if (_navIndicatorAnim) {
-      try { _navIndicatorAnim.cancel(); } catch (e) {}
-      _navIndicatorAnim = null;
-    }
-    var h = height;
-    var oldCenter = prev.left + prev.width / 2;
-    var newCenter = left + width / 2;
-    var frames = [
-      { transform: 'translateX(' + prev.left + 'px)', width: prev.width + 'px', height: prev.height + 'px', top: prev.top + 'px' },
-      { transform: 'translateX(' + (oldCenter - h / 2) + 'px)', width: h + 'px', height: h + 'px', top: top + 'px', offset: 0.34 },
-      { transform: 'translateX(' + (newCenter - h / 2) + 'px)', width: h + 'px', height: h + 'px', top: top + 'px', offset: 0.66 },
-      { transform: 'translateX(' + left + 'px)', width: width + 'px', height: height + 'px', top: top + 'px' }
-    ];
-    try {
-      _navIndicatorAnim = indicator.animate(frames, {
-        duration: 420,
-        easing: 'cubic-bezier(.22,.61,.36,1)'
-      });
-      _navIndicatorAnim.onfinish = function () { _navIndicatorAnim = null; };
-    } catch (e) {
-      _navIndicatorAnim = null;
-    }
+    if (!animate || !changed) return;
+    indicator.classList.remove('nav-indicator-squish');
+    void indicator.offsetWidth;
+    indicator.classList.add('nav-indicator-squish');
+    clearTimeout(_navIndicatorSquishTimer);
+    _navIndicatorSquishTimer = setTimeout(function () {
+      indicator.classList.remove('nav-indicator-squish');
+    }, 380);
   }
 
   function scheduleNavIndicator(animate) {
-    if (animate && typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(function () { updateNavIndicator(true); });
-      setTimeout(function () { updateNavIndicator(false); }, 90);
+    if (typeof requestAnimationFrame === 'function') {
+      if (_navIndicatorRaf) cancelAnimationFrame(_navIndicatorRaf);
+      _navIndicatorRaf = requestAnimationFrame(function () {
+        _navIndicatorRaf = 0;
+        updateNavIndicator(animate);
+      });
       return;
     }
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(function () { updateNavIndicator(false); });
-    }
-    setTimeout(function () { updateNavIndicator(false); }, 0);
-    setTimeout(function () { updateNavIndicator(false); }, 90);
+    updateNavIndicator(animate);
   }
 
   /* ---------- 页面切换 ---------- */
 
   var _currentPage = 'home';
-  var PAGE_ORDER = ['home', 'functions', 'settings'];
   var PAGE_TITLES = { home: 'ADB 智能控制', functions: '功能', settings: '设置' };
   var PAGE_SUBS = {
     home: '插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte（反作弊）',
@@ -3382,24 +3383,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     var home = $('pageHome');
     var functions = $('pageFunctions');
     var settings = $('pageSettings');
-    if (home) home.classList.remove('page-slide-next', 'page-slide-prev');
-    if (functions) functions.classList.remove('page-slide-next', 'page-slide-prev');
-    if (settings) settings.classList.remove('page-slide-next', 'page-slide-prev');
     if (home) home.classList.toggle('active', name === 'home');
     if (functions) functions.classList.toggle('active', name === 'functions');
     if (settings) settings.classList.toggle('active', name === 'settings');
-    var prevIndex = PAGE_ORDER.indexOf(prevPage);
-    var nextIndex = PAGE_ORDER.indexOf(name);
-    if (_appearance.smoothPage && name !== prevPage && prevIndex >= 0 && nextIndex >= 0) {
-      var activePage = name === 'home' ? home : (name === 'functions' ? functions : settings);
-      if (activePage) {
-        var slideClass = nextIndex > prevIndex ? 'page-slide-next' : 'page-slide-prev';
-        activePage.classList.add(slideClass);
-        setTimeout(function () {
-          if (activePage) activePage.classList.remove(slideClass);
-        }, 320);
-      }
-    }
     if (name === 'settings') showSettingsTab(_settingsTab);
 
     document.querySelectorAll('.nav-btn').forEach(function (btn) {
