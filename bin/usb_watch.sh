@@ -4,6 +4,18 @@
 # 每 2 秒检测一次插拔状态，只在状态或配置变化时执行设置
 # 本进程由 service.sh 或 WebUI 启动，独立常驻后台
 # =========================================================
+#
+# 【给第一次看代码的人】
+# 这个脚本会一直运行（常驻后台），像一个每 2 秒醒一次的“值班员”：
+#   1. 看看数据线有没有插着（usb_state）；
+#   2. 看看你选中的应用是不是在前台（foreground_pkg / is_pkg_selected）；
+#   3. 如果状态和上一次不一样，才去改系统的 USB 调试开关（apply_state）。
+# 变量说明：
+#   $$        当前脚本自己的进程号（PID），写进 watcher.pid 方便以后停止它。
+#   $1        启动脚本时传入的第一个参数，这里是模块目录。
+#   while true; do ...; done  无限循环，除非内部 exit。
+#   sleep 2   暂停 2 秒，避免一直占用 CPU。
+# =========================================================
 
 MODDIR="${1:-}"
 if [ -z "$MODDIR" ]; then
@@ -14,6 +26,7 @@ fi
 
 . "$MODDIR/bin/common.sh"
 
+# 状态目录不存在就创建；PID 文件和日志都放在这里。
 mkdir -p "$STATE_DIR" 2>/dev/null
 load_config
 
@@ -22,6 +35,7 @@ if ! watcher_needed; then
     exit 0
 fi
 
+# 把当前进程号写入 watcher.pid；WebUI 的“监听是否运行”就是靠这个文件判断。
 echo $$ > "$WATCHER_PID_FILE" 2>/dev/null
 
 # 退出清理：只有 PID 文件仍指向自己时才删除，避免误删新监听进程写入的 PID。
@@ -40,6 +54,8 @@ trap '' HUP
 trap cleanup TERM INT
 
 # 追加监听日志；文件超过 8KB 时只保留最后 30 行，防止日志无限增长。
+# 参数：$* 为要写入日志的文字。
+# 返回：无。
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$WATCHER_LOG" 2>/dev/null
     sz=$(wc -c < "$WATCHER_LOG" 2>/dev/null | tr -d ' ')
@@ -58,6 +74,7 @@ prev_sig=""
 last_front=""
 
 while true; do
+    # 每一轮都重新读取配置，这样 WebUI 改开关后不用重启监听也能生效。
     # 每轮重新读取配置，WebUI 修改开关后无需重启监听进程即可生效。
     load_config
     # 配置签名：即使 USB 状态没变，配置变化也要触发一次重应用。
@@ -100,5 +117,6 @@ while true; do
         prev_sig="$sig"
     fi
 
+    # 每 2 秒检查一次；这个间隔足够及时发现插拔，又不会明显耗电。
     sleep 2
 done

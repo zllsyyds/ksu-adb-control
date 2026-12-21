@@ -2,9 +2,29 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **注意：`v0.1.0`–`v0.11.2` 目前均为预发布版本（Pre-release），尚未发布正式版。**
+> **版本状态**：`v1.0.0` 为首个正式版（Stable）；`v0.1.0`–`v0.11.2` 为预发布版本（Pre-release）。
 
 ## 版本记录
+
+### v1.0.0（versionCode 33）— 2026-12-22 · 首个正式版
+
+**正式版发布**
+- 完成全部功能检查与已知 bug 修复，发布第一个正式版。
+- 保持与 `v0.11.2` 相同的安装方式、配置格式和热安装机制，可直接覆盖升级。
+
+**面向初学者的详细注释**
+- 为 `service.sh`、`hotinstall.sh`、`bin/apply.sh`、`bin/common.sh`、`bin/ctl.sh`、`bin/usb_watch.sh`、`customize.sh`、`scripts/build_zip.py` 增加“给第一次看代码的人”说明块。
+- 对 shell 语法、变量、函数、参数、返回值、Android 系统命令（settings/getprop/rmmod/dumpsys/sysfs）和 KernelSU 安装器变量（MODPATH/ui_print/set_perm/KSU_HAS_HOT_INSTALL）逐项解释。
+- WebUI 文件顶部增加 HTML/CSS/JS 结构说明与阅读路线；核心函数补充用途、参数、执行顺序和注意事项注释。
+
+**最终检查与修复**
+- `bin/common.sh` 的 `load_config` 统一去除配置值末尾的 `\r`，修复 `apply.sh`、`hotinstall.sh`、`usb_watch.sh` 读取 Windows CRLF 配置时开关判断失效的问题。
+- 复核安全模式检测、模块目录推导、监听进程清理、监听重启反馈、WebUI 首屏加载与返回退出逻辑。
+- 复核模块 ZIP 文件清单、权限位、`packages/` 内置下载副本与版本号一致性。
+
+**文档**
+- 版本号提升为 `v1.0.0` / `versionCode 33`。
+- README 更新为正式版状态，并保留历史预发布版本记录。
 
 ### v0.11.2（versionCode 32）— 2026-12-22
 

@@ -3,6 +3,17 @@
 
 ZIP 根目录直接包含 module.prop、service.sh 等文件，不会多套一层文件夹。
 脚本会保留可执行权限，便于 KernelSU 安装器与运行脚本直接使用。
+
+【给第一次看代码的人】
+- 这是 Python 脚本，用命令 `python3 scripts/build_zip.py` 运行。
+- FILES 是一张“要打包哪些文件、每个文件权限是多少”的清单。
+- 0o755 里的 0o 表示八进制数字：755 = 文件所有者可读/写/执行，其他人可读/执行；
+  644 = 普通只读文件权限。
+- build() 会做三件事：
+  1) 把 FILES 里的文件写进 dist/ 下的版本号 ZIP；
+  2) 复制一份固定名字 disable_adb_inte.zip，方便下载；
+  3) 复制到 packages/，供 WebUI 内置更新下载使用，并删除旧版本副本。
+- 仓库里的 README、CHANGELOG 等不会被打进安装包，保持包体积最小。
 """
 
 from __future__ import annotations

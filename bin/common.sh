@@ -4,6 +4,16 @@
 # 被 service.sh / usb_watch.sh / ctl.sh 引用
 # 调用方必须先设置 MODDIR
 # =========================================================
+#
+# 【给第一次看代码的人】
+# 这个文件本身不直接运行，它像一个“工具箱”：
+#   - 里面写着很多函数（function），每个函数是一段可以重复执行的命令。
+#   - 其它脚本用 `. "$MODDIR/bin/common.sh"` 把这个工具箱加载进来后，
+#     就可以直接写函数名（例如 load_config）来执行对应的一串操作。
+#   - “变量”是保存文字的盒子：定义时写 NAME=值，读取时写 $NAME。
+#   - 下面所有路径默认都放在 /data/adb/disable_adb_inte，这样升级模块不会丢配置。
+#   - 所有开关只认“开启 / 关闭”两个中文词，其它值会自动回退默认值。
+# =========================================================
 
 # 持久化数据目录：故意放在模块目录之外，模块升级/热安装替换目录时不会丢配置。
 DATA_DIR="${DISABLE_ADB_DATA_DIR:-/data/adb/disable_adb_inte}"
@@ -19,11 +29,16 @@ USB_SYSFS_ROOT="${USB_SYSFS_ROOT:-/sys/class/power_supply}"
 # 兼容不同品牌/机型的 root 命令路径
 PATH="$PATH:/system/bin:/system/xbin:/vendor/bin:/data/adb/ksu/bin"
 export PATH
+# 回车符常量：用于清理 Windows 记事本编辑配置时残留的行尾 \r。
+# 只计算一次，避免在每轮监听循环中反复启动外部命令。
+CR=$(printf '\r')
 
 # 确保持久化数据目录存在：配置与应用列表放在模块目录之外，
 # 这样模块升级或热安装替换模块目录时不会丢失用户设置。
 # 确保持久化数据目录、状态目录存在，并在首次运行时从模块自带配置复制一份。
 # 注意：只做“不存在才复制”，不会覆盖用户已经修改过的配置。
+# 参数：无
+# 返回：无（目录创建失败时静默忽略，后面读取配置会走默认值）
 ensure_data_dir() {
     mkdir -p "$DATA_DIR" "$STATE_DIR" 2>/dev/null
     if [ ! -f "$CONFIG" ] && [ -f "$MODDIR/config.prop" ]; then
@@ -34,6 +49,9 @@ ensure_data_dir() {
 
 # 读取配置：先赋默认值，再用 config.prop 覆盖；所有布尔开关只接受“开启/关闭”。
 # 调用方应保证 MODDIR 与 DATA_DIR 已设置（由本文件顶部完成）。
+# 参数：无
+# 返回：无；结果保存在 AUTO_SWITCH / PLUG_ADB_ON / ... 这些全局变量里。
+# 为什么先给默认值：如果配置文件丢了、被删了或某一行写错，脚本仍然能正常工作。
 load_config() {
     ensure_data_dir
     AUTO_SWITCH=开启
@@ -48,6 +66,16 @@ load_config() {
     if [ -f "$CONFIG" ]; then
         . "$CONFIG" 2>/dev/null
     fi
+
+    # 去掉配置值末尾可能存在的回车符（CRLF 文件兼容），保证开关判断稳定。
+    AUTO_SWITCH=${AUTO_SWITCH%"$CR"}
+    PLUG_ADB_ON=${PLUG_ADB_ON%"$CR"}
+    UNPLUG_ADB_OFF=${UNPLUG_ADB_OFF%"$CR"}
+    APP_GUARD=${APP_GUARD%"$CR"}
+    BOOT_UNLOAD_INTE=${BOOT_UNLOAD_INTE%"$CR"}
+    BOOT_CLOSE_ADB=${BOOT_CLOSE_ADB%"$CR"}
+    BOOT_CLOSE_DEV=${BOOT_CLOSE_DEV%"$CR"}
+    UNLOAD_MODULES=${UNLOAD_MODULES%"$CR"}
 
     # 只接受 开启 / 关闭，异常值回落到默认值
     case "$AUTO_SWITCH" in 开启|关闭) ;; *) AUTO_SWITCH=开启 ;; esac
@@ -67,6 +95,7 @@ load_config() {
 # 自动开关总开关开启，且插拔线或应用保护至少有一项开启时才需要监听。
 # 自动开关关闭时不再启动监听，仅保留 WebUI 状态查看。
 # 注意：调用前需先 load_config。
+# 返回：0 表示“需要监听”，1 表示“不需要监听”。
 watcher_needed() {
     [ "$AUTO_SWITCH" = "开启" ] || return 1
     if [ "$APP_GUARD" = "开启" ] || [ "$PLUG_ADB_ON" = "开启" ] || [ "$UNPLUG_ADB_OFF" = "开启" ]; then
@@ -76,6 +105,8 @@ watcher_needed() {
 }
 
 # 统一调用系统 settings 命令：优先依赖 PATH，找不到时回退到 /system/bin。
+# 参数：和 settings 命令完全相同，例如 get global adb_enabled
+# 返回：settings 命令的退出码（找不到命令时返回 127）。
 settings_cmd() {
     if command -v settings >/dev/null 2>&1; then
         settings "$@"
@@ -87,21 +118,29 @@ settings_cmd() {
 }
 
 # 读取当前 USB 调试开关状态（1/0/空字符串），去掉换行和空格便于比较。
+# 参数：无
+# 返回：通过标准输出打印 1、0 或空字符串。
 adb_get() {
     settings_cmd get global adb_enabled 2>/dev/null | tr -d '\r\n '
 }
 
 # 读取当前开发者选项总开关状态（1/0/空字符串）。
+# 参数：无
+# 返回：通过标准输出打印 1、0 或空字符串。
 dev_get() {
     settings_cmd get global development_settings_enabled 2>/dev/null | tr -d '\r\n '
 }
 
 # 写入 USB 调试开关状态；失败时静默忽略，由调用方稍后通过状态刷新确认。
+# 参数：$1 为 1（开启）或 0（关闭）。
+# 返回：无。
 set_adb() {
     settings_cmd put global adb_enabled "$1" 2>/dev/null || true
 }
 
 # 写入开发者选项开关状态；失败时静默忽略。
+# 参数：$1 为 1（开启）或 0（关闭）。
+# 返回：无。
 set_dev() {
     settings_cmd put global development_settings_enabled "$1" 2>/dev/null || true
 }
@@ -109,6 +148,8 @@ set_dev() {
 # 按配置卸载内核模块（默认 inte），兼容不同品牌的 rmmod 路径与 busybox。
 # 模块名只允许字母、数字、下划线和连字符，避免参数注入。
 # 调用前请先 load_config。
+# 参数：无（读取 BOOT_UNLOAD_INTE 与 UNLOAD_MODULES）
+# 返回：始终返回 0，失败不影响开机流程。
 unload_modules() {
     [ "$BOOT_UNLOAD_INTE" = "开启" ] || return 0
     names=$(printf '%s' "$UNLOAD_MODULES" | tr ',' ' ')
@@ -131,6 +172,8 @@ unload_modules() {
 }
 
 # 选择用户可访问的下载目录（可用于日志导出与内置更新下载）
+# 参数：无
+# 返回：通过标准输出打印目录路径，优先 /storage/emulated/0/Download。
 export_dir() {
     if [ -n "${DISABLE_ADB_EXPORT_DIR:-}" ]; then
         echo "$DISABLE_ADB_EXPORT_DIR"
@@ -145,6 +188,8 @@ export_dir() {
 
 # 导出诊断日志到用户可访问目录，供 WebUI「导出日志」调用。
 # 输出内容包含模块版本、实时状态、配置、应用列表、最近监听日志和模块加载情况。
+# 参数：无
+# 返回：成功时打印 LOG=文件路径 并返回 0；失败返回 1。
 export_logs() {
     ts=$(date '+%Y%m%d-%H%M%S')
     exp_dir=$(export_dir)
@@ -197,6 +242,9 @@ export_logs() {
 # 根据数据线状态应用自动规则。
 # 参数：$1=usb 状态（1 已连接 / 0 未连接），$2=应用保护状态（1 命中 / 0 未命中）。
 # 规则优先级：总开关关闭 > 应用保护 > 插线开启/拔线关闭。
+# 返回：无；只负责按规则调用 set_adb 修改系统设置。
+# 例子：数据线插着且 PLUG_ADB_ON=开启 -> 把 adb_enabled 设成 1；
+#       数据线拔掉且 UNPLUG_ADB_OFF=开启 -> 把 adb_enabled 设成 0。
 apply_state() {
     state="$1"
     guarded="${2:-0}"
@@ -226,6 +274,8 @@ apply_state() {
 }
 
 # 判断指定包名是否存在于 APP_LIST_FILE 中；空文件名或文件不存在返回失败。
+# 参数：$1 为包名，例如 com.example.app
+# 返回：0 表示在列表里，1 表示不在。逐行比较，避免被包名前缀/正则误判。
 is_pkg_selected() {
     [ -n "$1" ] || return 1
     [ -r "$APP_LIST_FILE" ] || return 1
@@ -237,6 +287,9 @@ is_pkg_selected() {
 
 # 是否有选中的应用进程正在运行（只看进程名，不调用 dumpsys，开销低）。
 # 不同 Android 版本的 ps 参数差异较大，因此依次尝试多种格式。
+# 参数：无
+# 返回：0 表示有任一已选应用进程存在，1 表示没有。
+# 为什么先看进程：如果选中应用根本没运行，就不需要再执行耗时的前台应用查询。
 any_selected_running() {
     [ -s "$APP_LIST_FILE" ] || return 1
 
@@ -255,6 +308,9 @@ any_selected_running() {
 }
 
 # 从 dumpsys 行中解析包名（兼容带 u0 与不带 u0 的格式）
+# 参数：$1 为 dumpsys 输出的一行，例如
+#   topResumedActivity=ActivityRecord{... u0 com.example.app/.MainActivity t123}
+# 返回：通过标准输出打印包名；解析不到时输出空字符串。
 parse_pkg_from_line() {
     p=""
     p=$(printf '%s\n' "$1" | sed -n 's/.* u[0-9][0-9]* \([A-Za-z0-9_.]*\)\/.*/\1/p' | head -n1)
@@ -265,6 +321,10 @@ parse_pkg_from_line() {
 }
 
 # 当前前台应用包名（取不到时输出空）
+# 参数：无
+# 返回：通过标准输出打印前台应用包名，例如 com.example.app；取不到时输出空。
+# 依次尝试：Activity 栈的 resumed activity -> 窗口焦点 -> 顶部 Activity，
+# 以兼容 AOSP 和各品牌修改过的 dumpsys 输出格式。
 foreground_pkg() {
     pkg=""
     line=""
@@ -302,6 +362,8 @@ foreground_pkg() {
 
 # 一次性判断当前是否处于“所选应用前台”状态。
 # 取不到前台包名时按“选中应用仍在运行”保守处理，避免保护短暂失效。
+# 参数：无（读取 APP_GUARD、APP_LIST_FILE）
+# 返回：0 表示需要保护（关闭 USB 调试），1 表示不需要。
 app_guard_active() {
     [ "$APP_GUARD" = "开启" ] || return 1
     [ -s "$APP_LIST_FILE" ] || return 1
@@ -316,6 +378,8 @@ app_guard_active() {
 }
 
 # 判定 sysfs 状态值是否表示已连接/开启；兼容不同厂商的字符串格式。
+# 参数：$1 为读取到的文本，如 1 / true / yes / connected / configured。
+# 返回：0 表示为开启/连接，1 表示否。
 value_is_on() {
     case "$(printf '%s' "$1" | tr 'A-Z' 'a-z')" in
         1|true|yes|on|connected|configured|usb_connected) return 0 ;;
@@ -330,6 +394,10 @@ value_is_on() {
 #   1c) 兼容旧版 android_usb 节点；
 #   2) 没有 connected 节点时退回 online 节点；
 #   3) 最后用 dumpsys usb 兜底。
+# 参数：无
+# 返回：通过标准输出打印 1（已连接）或 0（未连接）。
+# 说明：/sys/class/power_supply 是 Linux 内核提供的“电源状态文本文件”，
+# 手机厂商给节点的命名不完全一样，所以这里按顺序尝试多种可能路径。
 usb_state() {
     connected_found=0
 
@@ -425,6 +493,8 @@ usb_state() {
 }
 
 # 读取监听进程 PID（校验为纯数字）
+# 参数：无
+# 返回：0 表示读取成功并通过标准输出打印 PID；1 表示没有或格式非法。
 watcher_pid() {
     [ -r "$WATCHER_PID_FILE" ] || return 1
     p=""
@@ -437,6 +507,8 @@ watcher_pid() {
 
 # 监听进程是否存活：先检查 PID，再核对 /proc/<pid>/cmdline 是否确实是 usb_watch.sh，
 # 避免 PID 被其它进程复用后误判。
+# 参数：无
+# 返回：0 表示存活且确实是监听脚本，1 表示没有运行。
 watcher_alive() {
     p=$(watcher_pid) || return 1
     kill -0 "$p" 2>/dev/null || return 1
@@ -448,6 +520,8 @@ watcher_alive() {
 }
 
 # 停止当前记录的监听进程并清理 PID 文件；不扫描 /proc，适合频繁调用。
+# 参数：无
+# 返回：始终返回 0（即使本来就没有监听进程）。
 stop_watcher() {
     p=$(watcher_pid)
     if [ -n "$p" ] && watcher_alive; then
@@ -460,6 +534,9 @@ stop_watcher() {
 
 # 扫描 /proc 清理没有 PID 文件的旧监听进程（只在安装/升级/手动重启时调用，
 # 不放在 stop_watcher 中，避免每次开关切换都遍历大量进程造成卡顿）。
+# 参数：无
+# 返回：始终返回 0。
+# /proc/[0-9]* 是系统中每个正在运行的进程目录；cmdline 是该进程的启动命令。
 cleanup_stray_watchers() {
     for d in /proc/[0-9]*; do
         [ -d "$d" ] || continue
@@ -488,6 +565,8 @@ cleanup_stray_watchers() {
 # 启动后台监听进程。
 # 调用前会重新读取配置并判断 watcher_needed：不需要监听时直接停止旧进程。
 # 使用 nohup（存在时）防止父脚本退出导致监听被挂断。
+# 参数：无
+# 返回：始终返回 0；监听是否真正运行可用 watcher_alive 检查。
 start_watcher() {
     mkdir -p "$STATE_DIR" 2>/dev/null
     load_config

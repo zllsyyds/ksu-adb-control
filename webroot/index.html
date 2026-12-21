@@ -1,10 +1,35 @@
 <!DOCTYPE html>
+<!--
+  ============================================================
+  ADB 智能控制 WebUI（网页界面）
+  ============================================================
+  【给第一次看代码的人】
+  一个网页文件通常分三部分：
+    1. <style> ... </style>  里是 CSS，决定“长什么样”（颜色、圆角、动画）。
+    2. 中间大量 <div> / <button> / <select> 是 HTML，决定“页面上有哪些东西”。
+    3. 最下面 <script> ... </script> 里是 JavaScript（JS），决定“点了按钮后做什么”。
+
+  阅读顺序建议：
+    - 先搜索“设置页”相关文字，了解每个开关对应的 id；
+    - 再找文件末尾的 init() 初始化函数，看页面打开时按什么顺序准备；
+    - 然后看 showPage()（切页）、bindEvents()（按钮事件）、
+      applyAppearance()（主题/壁纸/导航样式）这几个核心函数。
+
+  重要变量说明：
+    _appearance  保存外观设置（主题、模糊、底栏样式、壁纸暗度等）。
+    _cfg         保存功能开关配置（自动开关、开机卸载等）。
+    _selected    保存用户在功能页勾选的包名集合（Set）。
+    _currentPage 当前显示的页面：home / functions / settings。
+  注意：这个文件会被 KernelSU 管理器的 WebView 直接加载，
+  所以所有 CSS/JS 都写在一个文件里，不依赖外部网络资源。
+-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>ADB 智能控制</title>
+<!-- 提前恢复已保存的主题，避免打开页面时先闪一下白色再变暗色 -->
 <script>
 try {
   var t = localStorage.getItem('adb_control_theme') || 'system';
@@ -15,6 +40,8 @@ try {
 } catch (e) {}
 </script>
 <style>
+/* :root 代表整个网页的根元素；下面的 --xxx 是 CSS 变量（可以理解成“全局颜色/圆角设置”）。
+   后续样式写 var(--primary) 就能取到这里的颜色，改主题时只改这些变量即可。 */
 :root {
   --bg: #f4f6fa;
   --card: #ffffff;
@@ -41,6 +68,7 @@ try {
   --glass-highlight: rgba(255, 255, 255, .85);
   --glass-shadow: 0 8px 32px rgba(31, 38, 135, .14);
 }
+/* 深色主题：只覆盖颜色变量，其它布局样式保持不变 */
 :root[data-theme="dark"] {
   --bg: #17181c;
   --card: #23252b;
@@ -66,6 +94,7 @@ try {
   --glass-highlight: rgba(255, 255, 255, .12);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, .42);
 }
+/* 纯黑主题（AMOLED 屏幕省电）：背景接近纯黑 */
 :root[data-theme="amoled"] {
   --bg: #000000;
   --card: #0c0c0d;
@@ -118,6 +147,8 @@ try {
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, .42);
   }
 }
+/* box-sizing: border-box 让“宽度”包含内边距和边框，布局更容易计算。
+   -webkit-tap-highlight-color: transparent 去掉安卓点击时默认的蓝色高亮块。 */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html {
   -webkit-text-size-adjust: 100%;
@@ -125,6 +156,8 @@ html {
 }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+/* 页面主体：限制最大宽度 560px，手机上居中显示。
+   body::before 是固定在最底层的背景层（壁纸 + 渐变），不会随页面滚动重绘。 */
 body {
   position: relative;
   z-index: 0;
@@ -1211,7 +1244,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.11.2 · KernelSU 模块（热安装即生效，无需重启）
+      v1.0.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1669,7 +1702,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.11.2 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v1.0.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1711,7 +1744,23 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 (function () {
   'use strict';
 
-  // 使用 KernelSU 官方 WebUI API 获取模块信息，避免硬编码模块路径
+  /* ============================================================
+     【给第一次看代码的人：主程序入口】
+     下面是一个“立即执行的函数”，作用是把所有变量和函数关在一个安全房间里，
+     避免和 KernelSU 提供的变量重名。页面加载到最后会自动执行它。
+
+     阅读路线：
+       init() -> 初始化外观/语言/事件/页面
+       showPage() -> 切换主页/功能/设置
+       bindEvents() -> 绑定所有开关、按钮、滑块事件
+       applyAppearance() -> 应用主题、壁纸、底栏设置
+       loadConfig()/renderConfig() -> 读取并显示功能开关
+       loadUserApps()/renderApps() -> 加载并显示应用列表
+       loadStatusCache()/refreshStatus() -> 显示首页状态卡片
+     ============================================================ */
+
+  // 使用 KernelSU 官方 WebUI API 获取模块信息，避免硬编码模块路径。
+  // BASE 是模块实际安装目录；DATA_DIR 是单独保存配置和状态的目录。
   var info = typeof moduleInfo === 'function' ? (moduleInfo() || {}) : {};
   var MODID = info.id || 'disable_adb_inte';
   var BASE = '/data/adb/modules/' + MODID;
@@ -1719,9 +1768,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.11.2';
+  var CURRENT_VERSION = 'v1.0.0';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
+  // 所有功能开关在配置文件里的“键名”；改这里时必须同步 config.prop 和 bin/common.sh。
   var KEYS = [
     'AUTO_SWITCH',
     'PLUG_ADB_ON',
@@ -1732,6 +1782,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     'BOOT_CLOSE_DEV'
   ];
 
+  // 开关在界面/提示里显示的中文名称，用于生成提示和读取配置。
   var LABELS = {
     AUTO_SWITCH: '自动开关 USB 调试',
     PLUG_ADB_ON: '插线自动开启 USB 调试',
@@ -1742,6 +1793,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     BOOT_CLOSE_DEV: '开机关闭开发者选项'
   };
 
+  // 配置文件缺失或某项无效时使用的默认值。
   var DEFAULTS = {
     AUTO_SWITCH: '开启',
     PLUG_ADB_ON: '开启',

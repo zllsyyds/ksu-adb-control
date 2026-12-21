@@ -14,6 +14,17 @@
 #   ctl.sh apply
 #   ctl.sh restart-watcher
 # =========================================================
+#
+# 【给第一次看代码的人】
+# WebUI 不能直接修改系统设置，它会把要做的动作交给这个脚本执行。
+# 例如 WebUI 执行 `sh ctl.sh status`，脚本就输出当前状态；
+# 执行 `sh ctl.sh toggle AUTO_SWITCH`，脚本就切换“自动开关”这一项配置。
+# 命令参数说明：
+#   $0   脚本自己的路径
+#   $1   第一个参数，例如 status / toggle / set-apps
+#   $2   第二个参数，例如 toggle 的配置名、下载文件名
+# 文件最后的 case "$cmd" in ... esac 相当于“根据命令名字选择执行哪一段”。
+# =========================================================
 
 case "$0" in
     */*) SDIR=${0%/*} ;;
@@ -275,25 +286,30 @@ case "$cmd" in
         ;;
 
     adb-off)
+        # 手动关闭 USB 调试；开发者选项保持原样。
         set_adb 0
         echo "ADB=$(adb_get)"
         ;;
 
     dev-on)
+        # 手动开启开发者选项总开关（不会自动开启 USB 调试）。
         set_dev 1
         echo "DEV=$(dev_get)"
         ;;
 
     dev-off)
+        # 手动关闭开发者选项总开关。
         set_dev 0
         echo "DEV=$(dev_get)"
         ;;
 
     export-logs)
+        # 生成诊断日志文件，并把文件路径以 LOG=... 形式输出给 WebUI。
         export_logs || exit 1
         ;;
 
     apply)
+        # 立即重新判断一次并应用规则，通常用于调试或手动触发。
         usb=$(usb_state 2>/dev/null)
         [ "$usb" = "1" ] || usb=0
         guard=0
