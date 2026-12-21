@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
 <!--
   ============================================================
   ADB 智能控制 WebUI（网页界面）
@@ -1256,7 +1257,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v1.0.1 · KernelSU 模块（热安装即生效，无需重启）
+      v1.1.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1714,7 +1715,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v1.0.1 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v1.1.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1771,16 +1772,29 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
        loadStatusCache()/refreshStatus() -> 显示首页状态卡片
      ============================================================ */
 
+  // 兼容部分 KSU 分支/管理器把桥接对象挂在 window.kernelsu 或 window.KernelSU 的情况，
+  // 统一别名为 KernelSU 官方 WebUI 使用的全局 ksu。
+  try {
+    if (typeof ksu === 'undefined') {
+      if (window.kernelsu && typeof window.kernelsu.exec === 'function') window.ksu = window.kernelsu;
+      else if (window.KernelSU && typeof window.KernelSU.exec === 'function') window.ksu = window.KernelSU;
+    }
+  } catch (e) {}
+
   // 使用 KernelSU 官方 WebUI API 获取模块信息，避免硬编码模块路径。
+  // 部分面具的 moduleInfo 可能不存在或抛异常，因此必须 try/catch，失败时使用默认模块 ID。
   // BASE 是模块实际安装目录；DATA_DIR 是单独保存配置和状态的目录。
-  var info = typeof moduleInfo === 'function' ? (moduleInfo() || {}) : {};
+  var info = {};
+  try {
+    if (typeof moduleInfo === 'function') info = moduleInfo() || {};
+  } catch (e) {}
   var MODID = info.id || 'disable_adb_inte';
   var BASE = '/data/adb/modules/' + MODID;
   var DATA_DIR = '/data/adb/disable_adb_inte';
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v1.0.1';
+  var CURRENT_VERSION = 'v1.1.0';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   // 所有功能开关在配置文件里的“键名”；改这里时必须同步 config.prop 和 bin/common.sh。
@@ -1824,7 +1838,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   // 判断当前是否运行在 KernelSU WebUI 环境里。
   // ksu.exec 是 KernelSU 注入的“执行 shell 命令”函数；普通浏览器没有它。
   function hasBridge() {
-    return typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function';
+    try {
+      return typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function';
+    } catch (e) {
+      return false;
+    }
   }
 
   // 官方 exec 的 Promise 包装：返回 { errno, out, err }。
@@ -2389,6 +2407,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   // 应用列表体积大且需要额外 shell / pm 查询，延迟到首次进入功能页时再加载，
   // 避免拖慢 WebUI 首屏。
   function ensureUserAppsLoaded() {
+    if (!hasBridge()) return;
     if (_appsLoaded || _appsLoading) return;
     loadUserApps(false);
   }
@@ -3951,7 +3970,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (name === 'home') ensureHomeGuard();
     closeCustomSelect();
     scheduleNavIndicator(true);
-    if (name === 'functions') {
+    if (name === 'functions' && hasBridge()) {
       if (!_appsLoaded && !_appsLoading) {
         var appBox = $('appList');
         if (appBox) appBox.innerHTML = '<div class="appempty">正在加载应用列表…</div>';
@@ -4224,12 +4243,12 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     });
 
     if (!hasBridge()) {
-      toastMsg('无 root 桥接，请在 KernelSU 管理器 WebUI 中打开');
+      toastMsg('未检测到 root 执行桥接，请在支持 KernelSU WebUI API 的管理器（KernelSU、KSU 分支、MMRL 等）中打开并授予权限；模块后台功能仍可通过配置文件工作');
       document.querySelectorAll('input[data-key], input[type="checkbox"][data-pkg], button[data-action], #btnRefresh, #btnReloadApps, #appSearch, #unloadModules, #btnSaveModules, #btnExportLogs').forEach(function (el) {
         el.disabled = true;
       });
       var appBox = $('appList');
-      if (appBox) appBox.innerHTML = '<div class="appempty">无 root 桥接，无法读取应用列表</div>';
+      if (appBox) appBox.innerHTML = '<div class="appempty">当前环境没有 root 执行桥接，无法读取应用列表；模块后台功能仍可通过配置文件工作</div>';
       renderStatus({});
       return;
     }

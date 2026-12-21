@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-License-Identifier: MIT
 # =========================================================
 # 控制脚本：供 WebUI 调用
 # 用法：
@@ -220,13 +221,13 @@ case "$cmd" in
             exit 2
         fi
         if [ "$mode" = "reset" ]; then
-            if ! base64 -d < "$b64" > "$part" 2>/dev/null; then
+            if ! decode_base64_file "$b64" "$part" reset; then
                 rm -f "$tmp" "$b64" "$part"
                 echo "decode failed" >&2
                 exit 1
             fi
         else
-            if ! base64 -d < "$b64" >> "$part" 2>/dev/null; then
+            if ! decode_base64_file "$b64" "$part" append; then
                 rm -f "$tmp" "$b64"
                 echo "decode failed" >&2
                 exit 1

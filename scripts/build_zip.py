@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """按 KernelSU 模块规范打包 ZIP。
 
 ZIP 根目录直接包含 module.prop、service.sh 等文件，不会多套一层文件夹。

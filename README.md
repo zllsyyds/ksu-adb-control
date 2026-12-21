@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v1.0.1` 目前均为测试/预发布版本，尚未发布正式版；其中 `v1.0.0` 与 `v1.0.1` 已调整为预发布状态。
+> **版本状态：正式版（Stable）**：`v1.1.0` 是首个正式版；此前的 `v0.1.0`–`v1.0.1` 均为测试/预发布版本。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v1.0.1`（versionCode 34，预发布） |
+| 当前版本 | `v1.1.0`（versionCode 35，正式版） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -72,6 +72,7 @@ ksu-adb-control/
 │   └── disable_adb_inte-vX.Y.Z.zip  # 内置下载源（当前版本安装包副本）
 ├── .gitignore
 ├── CHANGELOG.md
+├── CONTRIBUTING.md               # 贡献指南与代码/注释/发布规范
 ├── LICENSE
 └── README.md
 ```
@@ -183,7 +184,10 @@ python3 scripts/build_zip.py
 
 ## 已知说明
 
-- 本模块仅适用于 KernelSU（或兼容 Magisk 模块格式的环境），需要 root 权限；安装即生效依赖 KernelSU 热安装支持（`KSU_HAS_HOT_INSTALL=true`）。
+- **兼容范围**：模块文件遵循 KernelSU 与 Magisk 通用模块规范，可用于 KernelSU、KernelSU 分支、Magisk、APatch 等支持 Magisk 模块格式的管理器；脚本对 `/data/adb/ksu/bin/busybox`、`/data/adb/magisk/busybox`、`/data/adb/ap/bin/busybox` 等 busybox 路径做了回退，并兼容多种 `settings`/`rmmod`/`ps`/`dumpsys`/sysfs 输出格式。
+- **WebUI 兼容性**：WebUI 通过 KernelSU WebUI API（`ksu.exec`）执行控制脚本，支持 KernelSU、KernelSU 分支及 MMRL（需用户授予高级 KernelSU API 权限）等环境。没有 root 执行桥接的管理器仍会正常运行模块后台逻辑（插拔监听、应用保护、开机卸载），WebUI 会显示兼容提示并把状态改为只读。
+- **开源规范**：项目使用 MIT License，所有源码文件带有 SPDX 许可证标识；贡献流程、注释要求与发布规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 本模块需要 root 权限并安装到支持 Magisk 模块格式的管理器中；KernelSU 上的安装即生效依赖热安装支持（`KSU_HAS_HOT_INSTALL=true`），其它管理器会尽量即时应用或在下次开机生效。
 - 运行时配置与状态路径：`/data/adb/disable_adb_inte/config.prop`、`/data/adb/disable_adb_inte/applist.txt`、`/data/adb/disable_adb_inte/state/`。
 - `inte` 是系统反作弊检测相关内核模块名，是模块默认卸载目标；若你的设备没有该模块，脚本会静默跳过。可通过 WebUI「开机卸载的内核模块名」或 `UNLOAD_MODULES` 修改列表。**已加入多品牌/平板兼容回退，但当前仅实机测试过 OnePlus（一加）手机，其他机型请自行测试。**
 - 应用选择器展示用户安装的应用（`pm.listPackages('user')`）；系统应用如需纳入可手动向 `applist.txt` 添加包名。
@@ -192,10 +196,11 @@ python3 scripts/build_zip.py
 
 ## 历史版本
 
-> `v0.1.0`–`v1.0.1` 均为预发布版本（Pre-release），尚未发布正式版。
+> `v0.1.0`–`v1.0.1` 为预发布版本（Pre-release）；`v1.1.0` 是首个正式版（Stable）。
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v1.1.0 | 首个正式版：严格遵循 KernelSU 与开源规范，完善多管理器/多设备兼容、WebUI 桥接回退与 bug 修复 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.1.0) |
 | v1.0.1 | 预发布：按仓库规则完善全部代码注释与维护文档：统一文件头说明、函数参数/返回值、初学者语法解释、注释规范与发布检查清单 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1) |
 | v1.0.0 | 预发布：完整检查与修复已知 bug，补充面向初学者的详细注释，优化首屏加载、页面切换与底栏交互 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.0) |
 | v0.11.2 | 优化打开时 UI 首屏加载（延后 shell 查询、缓存状态、按需加载应用列表）；为模块脚本与 WebUI 补充详细注释；修复安全模式复核、监听清理与重启反馈等 bug | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.2) |
@@ -248,8 +253,11 @@ python3 scripts/build_zip.py
 - Interface styles: Default, Material, and Miuix; custom theme wallpaper with local image picker, dimming slider, and clear option.
 - Bottom bar options: bottom-bar-only blur, blur strength, bottom bar style (default / new view / compact / docked), render mode (standard / liquid glass), position (high / middle / low), scale (80%–120%), smooth page transitions, and global liquid glass effect switch.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
+- Compatibility: follows the KernelSU/Magisk module format and works with KernelSU, KernelSU forks, Magisk, and APatch; scripts fall back across busybox paths, `settings`/`rmmod` paths, and `ps`/`dumpsys`/sysfs output formats.
+- WebUI bridge: the WebUI uses the KernelSU WebUI API (`ksu.exec`), supported by KernelSU, KSU forks, and MMRL (with advanced KernelSU API permission). Background module features still work without a WebUI bridge.
+- Open source: MIT licensed, SPDX identifiers in source files; contribution and comment rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Pre-release status**: versions `v0.1.0`–`v1.0.1` are pre-release builds; no stable release has been published yet.
+> **Stable release status**: `v1.1.0` is the first stable release; versions `v0.1.0`–`v1.0.1` are pre-release builds.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者

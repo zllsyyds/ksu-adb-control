@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-License-Identifier: MIT
 # =========================================================
 # KernelSU 热安装完成后执行的脚本
 # 对应 customize.sh 中：

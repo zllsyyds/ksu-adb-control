@@ -2,9 +2,34 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **版本状态**：`v0.1.0`–`v1.0.1` 目前均为预发布版本（Pre-release），尚未发布正式版；`v1.0.0` 与 `v1.0.1` 已调整为预发布状态。
+> **版本状态**：`v1.1.0` 是首个正式版（Stable）；`v0.1.0`–`v1.0.1` 均为预发布版本（Pre-release）。
 
 ## 版本记录
+
+### v1.1.0（versionCode 35）— 2026-12-22 · 首个正式版
+
+**KernelSU 与开源规范**
+- 按 KernelSU 官方模块规范复核：`module.prop` 字段与 `id` 规则、`LF` 换行、`MODDIR=${0%/*}` 路径推导、`customize.sh` sourced 脚本不 `exit`、热安装环境变量与 `hotinstall.sh` 行为。
+- 修复 `customize.sh` 使用 `set_perm_recursive "$MODPATH"` 递归覆盖 `webroot` 权限/SELinux 上下文的问题：现在只给需要执行的脚本设置 `0755`，不触碰 `webroot`，符合 KernelSU 官方警告。
+- 按 GitHub 开源规范为全部源码与配置文件添加 `SPDX-License-Identifier: MIT` 许可证标识。
+- 新增 `CONTRIBUTING.md`：贡献流程、许可证、注释规则、功能同步检查点、兼容性要求、提交前检查与 Release 规则。
+- README 增加兼容性、WebUI 桥接与开源规范说明，并补充 `CONTRIBUTING.md` 与 `webroot/locales.js` 结构条目。
+
+**多手机/平板与管理器兼容**
+- 扩展 `PATH`：兼容 `/data/adb/ksu/bin`、`/data/adb/magisk`、`/data/adb/ap/bin`、`/data/adb/apd/bin` 等管理器目录。
+- `unload_modules` 增加 Magisk / APatch busybox 的 `rmmod` 回退。
+- 新增 `decode_base64_file`：系统 `base64` 缺失时自动回退 KernelSU / Magisk / APatch 自带 busybox。
+- `usb_state` 新增扫描所有名称含 `usb/pc_port/typec/otg` 的 `power_supply` 子目录中的 `online` 节点，提升平板/折叠屏/自定义节点机型兼容性。
+- WebUI 支持将 `window.kernelsu` / `window.KernelSU` 别名到官方 `ksu` 桥接；`moduleInfo()` 增加异常保护；无桥接时显示多管理器兼容提示，不再误覆盖应用列表提示。
+
+**Bug 修复**
+- 修复在无 WebUI 桥接环境下进入“功能”页时，应用列表原有兼容提示被“正在加载应用列表…”覆盖的问题。
+- `loadUserApps` 仅在存在 root 执行桥接时触发，避免无桥接环境产生无效查询与错误提示。
+- 复核并保持：安全模式检测、监听进程清理、CRLF 配置读取、连续返回三次退出、底栏滑动、选择器定位与页面切换逻辑。
+
+**文档**
+- 版本号提升为 `v1.1.0` / `versionCode 35`。
+- README 与 CHANGELOG 更新为首个正式版状态。
 
 ### v1.0.1（versionCode 34）— 2026-12-22 · 预发布
 

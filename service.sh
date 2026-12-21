@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-License-Identifier: MIT
 # =========================================================
 # KernelSU 模块服务脚本
 # 执行阶段：late_start service（开机过程中自动执行）

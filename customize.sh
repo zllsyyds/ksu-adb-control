@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # KernelSU 模块安装脚本（由安装器 sourced 执行）
 # 注意：本文件不是独立运行的 sh 脚本，而是由安装器加载；
 # 因此不要使用 exit，也不要在顶层覆盖安装器变量。
@@ -22,12 +23,13 @@ SKIPUNZIP=0
 # 如果安装器没有提供 ui_print，就用 echo 代替，保证脚本仍能运行。
 command -v ui_print >/dev/null 2>&1 || ui_print() { echo "$1"; }
 
-# 优先使用安装器提供的 set_perm/set_perm_recursive 设置权限与 SELinux 上下文；
-# 老版本 KernelSU 没有这些函数时退回普通 chmod。
+# KernelSU/Magisk 安装器在运行 customize.sh 前已经按默认规则设置了所有文件的
+# 权限与 SELinux 上下文；webroot 目录的上下文由 KernelSU 自动处理，绝不能递归
+# 覆盖（否则可能导致 WebUI 无法加载）。
+# 这里只使用 set_perm 给需要执行的脚本补上 0755 权限，不触碰 webroot。
 # 0755 = 所有者可读可写可执行，其他人可读可执行；0644 = 普通文件权限。
-# 一定要让 service.sh、hotinstall.sh、bin/*.sh 有可执行权限，否则开机无法运行。
+# 老版本管理器没有 set_perm 时退回普通 chmod，也只修改脚本文件。
 if command -v set_perm >/dev/null 2>&1; then
-    set_perm_recursive "$MODPATH" 0 0 0755 0644
     set_perm "$MODPATH/service.sh" 0 0 0755
     set_perm "$MODPATH/customize.sh" 0 0 0755
     set_perm "$MODPATH/hotinstall.sh" 0 0 0755
@@ -37,7 +39,7 @@ if command -v set_perm >/dev/null 2>&1; then
     set_perm "$MODPATH/bin/common.sh" 0 0 0644
 else
     # 兜底：安装器未提供 set_perm 时直接 chmod
-    chmod 755 "$MODPATH" "$MODPATH/bin" "$MODPATH/webroot" 2>/dev/null
+    chmod 755 "$MODPATH" "$MODPATH/bin" 2>/dev/null
     chmod 755 "$MODPATH/service.sh" "$MODPATH/hotinstall.sh" "$MODPATH/bin/usb_watch.sh" "$MODPATH/bin/ctl.sh" "$MODPATH/bin/apply.sh" 2>/dev/null
     chmod 644 "$MODPATH/module.prop" "$MODPATH/config.prop" "$MODPATH/bin/common.sh" 2>/dev/null
 fi
@@ -70,7 +72,7 @@ if [ ! -f "$DATA_DIR/applist.txt" ] && [ -f "$OLD_MOD/applist.txt" ]; then
 fi
 chmod 644 "$DATA_DIR/config.prop" "$DATA_DIR/applist.txt" 2>/dev/null || true
 
-ui_print "- ADB 智能控制 v1.0.1 已安装"
+ui_print "- ADB 智能控制 v1.1.0 已安装"
 ui_print "- 插线自动开启 USB 调试，拔线自动关闭"
 ui_print "- 提供自动开关 USB 调试总开关，关闭后折叠选项并停止监听"
 ui_print "- 提供开发者选项独立开启/关闭按钮"

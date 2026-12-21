@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-License-Identifier: MIT
 # =========================================================
 # 公共函数库
 # 被 service.sh / usb_watch.sh / ctl.sh 引用
@@ -29,6 +30,7 @@
 #   adb_get / dev_get      读取 USB 调试 / 开发者选项状态
 #   set_adb / set_dev      修改 USB 调试 / 开发者选项状态
 #   unload_modules         按配置卸载内核模块（默认 inte）
+#   decode_base64_file     base64 解码（系统 base64 与各管理器 busybox 回退）
 #   export_dir             选择日志/下载输出目录
 #   export_logs            生成诊断日志文件
 #   apply_state            按 USB 状态与应用保护状态执行自动规则
@@ -56,8 +58,9 @@ WATCHER_LOG="$STATE_DIR/watcher.log"
 # 允许测试环境覆盖 sysfs 路径，便于在非 Android 环境做单元测试。
 USB_SYSFS_ROOT="${USB_SYSFS_ROOT:-/sys/class/power_supply}"
 
-# 兼容不同品牌/机型的 root 命令路径
-PATH="$PATH:/system/bin:/system/xbin:/vendor/bin:/data/adb/ksu/bin"
+# 兼容不同品牌/机型与不同 root 管理器（KernelSU、Magisk、APatch 及其分支）的命令路径。
+# 这些目录不存在也不会出错，只是作为 PATH 的候选项。
+PATH="$PATH:/system/bin:/system/xbin:/vendor/bin:/data/adb/ksu/bin:/data/adb/magisk:/data/adb/ap/bin:/data/adb/apd/bin"
 export PATH
 # 回车符常量：用于清理 Windows 记事本编辑配置时残留的行尾 \r。
 # 只计算一次，避免在每轮监听循环中反复启动外部命令。
@@ -195,10 +198,46 @@ unload_modules() {
                 /system/xbin/rmmod "$name" 2>/dev/null ||
                 busybox rmmod "$name" 2>/dev/null ||
                 /data/adb/ksu/bin/busybox rmmod "$name" 2>/dev/null ||
+                /data/adb/magisk/busybox rmmod "$name" 2>/dev/null ||
+                /data/adb/ap/bin/busybox rmmod "$name" 2>/dev/null ||
+                /data/adb/apd/bin/busybox rmmod "$name" 2>/dev/null ||
                 true
         } 2>/dev/null
     done
     return 0
+}
+
+# 将 base64 文本文件解码到目标文件。
+# 参数：$1=base64 输入文件，$2=输出文件，$3=reset（覆盖）或 append（追加）。
+# 返回：0 表示成功；非 0 表示系统 base64 与各管理器 busybox 均失败。
+# 兼容性：优先使用 Android 自带 base64，缺失时依次尝试 KernelSU / Magisk /
+#         APatch 自带的 busybox，适配不同面具与精简系统。
+decode_base64_file() {
+    input="$1"
+    output="$2"
+    mode="${3:-append}"
+    if command -v base64 >/dev/null 2>&1; then
+        if [ "$mode" = "reset" ]; then
+            base64 -d < "$input" > "$output" 2>/dev/null
+        else
+            base64 -d < "$input" >> "$output" 2>/dev/null
+        fi
+        return $?
+    fi
+    for bb in \
+        /data/adb/ksu/bin/busybox \
+        /data/adb/magisk/busybox \
+        /data/adb/ap/bin/busybox \
+        /data/adb/apd/bin/busybox
+    do
+        [ -x "$bb" ] || continue
+        if [ "$mode" = "reset" ]; then
+            "$bb" base64 -d < "$input" > "$output" 2>/dev/null && return 0
+        else
+            "$bb" base64 -d < "$input" >> "$output" 2>/dev/null && return 0
+        fi
+    done
+    return 1
 }
 
 # 选择用户可访问的下载目录（可用于日志导出与内置更新下载）
@@ -495,6 +534,26 @@ usb_state() {
 
     # 2. 没有 connected 节点时退回 online（部分老机型/平板只有 online）
     online_found=0
+    # 2a. 先扫描所有名称包含 usb/pc_port/typec/otg 的电源节点目录中的 online 文件，
+    #     兼容厂商自定义节点名（例如部分平板/折叠屏）。
+    for d in "$USB_SYSFS_ROOT"/*; do
+        [ -d "$d" ] || continue
+        base="${d##*/}"
+        case "$base" in
+            *usb*|*pc_port*|*typec*|*otg*) ;;
+            *) continue ;;
+        esac
+        f="$d/online"
+        [ -r "$f" ] || continue
+        v=""
+        read -r v < "$f" 2>/dev/null || true
+        online_found=1
+        if value_is_on "$v"; then
+            echo 1
+            return 0
+        fi
+    done
+    # 2b. 再检查常见固定路径（保持对老机型的兼容）
     for f in \
         "$USB_SYSFS_ROOT/usb/online" \
         "$USB_SYSFS_ROOT/pc_port/online" \
