@@ -104,10 +104,15 @@ body {
   margin: 0;
   padding: calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
   color: var(--tx);
-  background:
+  background-color: var(--bg);
+  background-image:
+    var(--wallpaper-dim, none),
+    var(--wallpaper-image, none),
     radial-gradient(100% 45% at 50% -8%, rgba(47, 111, 237, .11), transparent 60%),
-    radial-gradient(70% 35% at 100% 0%, rgba(122, 92, 255, .07), transparent 55%),
-    var(--bg);
+    radial-gradient(70% 35% at 100% 0%, rgba(122, 92, 255, .07), transparent 55%);
+  background-size: cover, cover, auto, auto;
+  background-position: center, center, 0 0, 0 0;
+  background-repeat: no-repeat;
   background-attachment: fixed;
   font: 15px/1.5 "MiSans", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -720,6 +725,84 @@ h2 {
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
   justify-content: space-around;
 }
+.wallpaper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: none;
+}
+.wallpaper-preview {
+  margin: 0 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--fill);
+}
+.wallpaper-preview[hidden] { display: none; }
+.wallpaper-preview img {
+  display: block;
+  width: 100%;
+  max-height: 140px;
+  object-fit: cover;
+}
+.predictive-back-active body {
+  transform: translateX(calc(var(--predictive-progress, 0) * 26px))
+    scale(calc(1 - var(--predictive-progress, 0) * .04));
+  transform-origin: center center;
+  transition: none;
+}
+body.predictive-back-snap {
+  transition: transform .18s ease-out;
+  transform: none;
+}
+/* 界面风格：Material */
+:root.ui-material {
+  --radius: 22px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 4px 14px rgba(15, 23, 42, .09);
+}
+.ui-material .card {
+  border: 0;
+  border-radius: 22px;
+  padding: 6px 18px;
+  box-shadow: var(--shadow);
+}
+.ui-material .row { padding: 14px 0; }
+.ui-material .row-title { font-size: 15px; }
+.ui-material .stat { border-radius: 16px; }
+.ui-material .btn {
+  border-radius: 999px;
+  padding: 12px 14px;
+}
+.ui-material .btn.primary {
+  box-shadow: 0 2px 8px rgba(47, 111, 237, .28);
+}
+.ui-material .select-input { border-radius: 999px; }
+.ui-material .modal-panel { border-radius: 24px; }
+.ui-material .applist { border-radius: 16px; }
+.ui-material .app-search { border-radius: 999px; }
+.ui-material .settings-tabs { border-radius: 999px; }
+.ui-material h2 { letter-spacing: 0; }
+/* 界面风格：Miuix */
+:root.ui-miuix {
+  --radius: 26px;
+  --shadow: 0 2px 8px rgba(15, 23, 42, .05), 0 12px 30px rgba(15, 23, 42, .08);
+}
+.ui-miuix .card {
+  border-radius: 26px;
+  padding: 6px 20px;
+  box-shadow: var(--shadow);
+}
+.ui-miuix .row { padding: 15px 0; }
+.ui-miuix .row-title { font-size: 15.5px; }
+.ui-miuix .row-desc { font-size: 12.5px; }
+.ui-miuix .stat { border-radius: 16px; }
+.ui-miuix .btn { border-radius: 14px; }
+.ui-miuix .select-input { border-radius: 12px; }
+.ui-miuix .modal-panel { border-radius: 28px; }
+.ui-miuix .applist { border-radius: 16px; }
+.ui-miuix .app-search { border-radius: 12px; }
+.ui-miuix .settings-tabs { border-radius: 999px; }
 .foot {
   margin: 2px 6px 0;
   color: var(--tx2);
@@ -806,7 +889,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.8.0 · KernelSU 模块（热安装即生效，无需重启）
+      v0.9.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1052,10 +1135,45 @@ h2 {
             </select>
           </div>
         </div>
+        <div class="row">
+          <div>
+            <div class="row-title">自定义主题壁纸</div>
+            <div class="row-desc">选择本地图片作为界面背景</div>
+          </div>
+          <div class="wallpaper-actions">
+            <button class="mini-btn" id="btnPickWallpaper" type="button">选择图片</button>
+            <button class="mini-btn" id="btnClearWallpaper" type="button">清除壁纸</button>
+          </div>
+        </div>
+        <div id="wallpaperPreview" class="wallpaper-preview" hidden>
+          <img id="wallpaperImg" alt="">
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">壁纸暗度</div>
+            <div class="row-desc">调整壁纸变暗程度</div>
+          </div>
+          <span id="wallpaperDimValue" class="scale-value">35%</span>
+        </div>
+        <div class="scale-control">
+          <input id="wallpaperDim" type="range" min="0" max="80" step="5" value="35" aria-label="壁纸暗度">
+        </div>
+        <input id="wallpaperInput" type="file" accept="image/*" hidden>
       </section>
 
       <h2>界面</h2>
       <section class="card" aria-label="界面">
+        <div class="row">
+          <div>
+            <div class="row-title">界面风格</div>
+            <div class="row-desc">选择应用的界面风格</div>
+          </div>
+          <select id="uiStyleSelect" class="select-input" aria-label="界面风格">
+            <option value="default">默认</option>
+            <option value="material">Material</option>
+            <option value="miuix">Miuix</option>
+          </select>
+        </div>
         <div class="row">
           <div>
             <div class="row-title">模糊</div>
@@ -1104,7 +1222,7 @@ h2 {
         <div class="row">
           <div>
             <div class="row-title">预测性返回手势</div>
-            <div class="row-desc">启用对预测性返回手势的支持</div>
+            <div class="row-desc">启用后从屏幕边缘拖动可预览并返回上一页</div>
           </div>
           <label class="switch">
             <input type="checkbox" id="predictiveBackToggle">
@@ -1157,7 +1275,7 @@ h2 {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.8.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.9.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1200,7 +1318,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.8.0';
+  var CURRENT_VERSION = 'v0.9.0';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -1971,6 +2089,87 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         applyAppearance();
       });
     }
+    var uiStyleSelect = $('uiStyleSelect');
+    if (uiStyleSelect) {
+      uiStyleSelect.addEventListener('change', function () {
+        var v = uiStyleSelect.value;
+        if (v === 'default' || v === 'material' || v === 'miuix') _appearance.uiStyle = v;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var wallpaperDim = $('wallpaperDim');
+    if (wallpaperDim) {
+      wallpaperDim.addEventListener('input', function () {
+        var val = Number(wallpaperDim.value) || 0;
+        var el = $('wallpaperDimValue');
+        if (el) el.textContent = val + '%';
+      });
+      wallpaperDim.addEventListener('change', function () {
+        var val = Number(wallpaperDim.value) || 0;
+        _appearance.wallpaperDim = Math.max(0, Math.min(80, Math.round(val)));
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var btnPickWallpaper = $('btnPickWallpaper');
+    var wallpaperInput = $('wallpaperInput');
+    if (btnPickWallpaper && wallpaperInput) {
+      btnPickWallpaper.addEventListener('click', function () {
+        wallpaperInput.value = '';
+        wallpaperInput.click();
+      });
+      wallpaperInput.addEventListener('change', function () {
+        var file = wallpaperInput.files && wallpaperInput.files[0];
+        if (!file) return;
+        if (!/^image\//.test(file.type)) {
+          toastMsg('读取图片失败');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var maxSide = 1280;
+              var scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+              var w = Math.max(1, Math.round((img.width || 1) * scale));
+              var h = Math.max(1, Math.round((img.height || 1) * scale));
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              try {
+                localStorage.setItem('adb_control_wallpaper', dataUrl);
+              } catch (e) {
+                toastMsg('保存壁纸失败：存储空间不足');
+                return;
+              }
+              _wallpaper = dataUrl;
+              applyAppearance();
+              toastMsg('壁纸已设置');
+            } catch (e) {
+              toastMsg('读取图片失败');
+            }
+          };
+          img.onerror = function () { toastMsg('读取图片失败'); };
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = function () { toastMsg('读取图片失败'); };
+        reader.readAsDataURL(file);
+      });
+    }
+    var btnClearWallpaper = $('btnClearWallpaper');
+    if (btnClearWallpaper) {
+      btnClearWallpaper.addEventListener('click', function () {
+        try { localStorage.removeItem('adb_control_wallpaper'); } catch (e) {}
+        _wallpaper = '';
+        applyAppearance();
+        toastMsg('壁纸已清除');
+      });
+    }
 
     var checkUpdateBtn = $('btnCheckUpdate');
     if (checkUpdateBtn) checkUpdateBtn.addEventListener('click', checkUpdate);
@@ -2077,6 +2276,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var PALETTE_STYLES = ['TonalSpot', 'Neutral', 'Vibrant', 'Expressive', 'Rainbow', 'FruitSalad'];
   var COLOR_SPECS = ['SPEC_2025', 'SPEC_2021'];
   var _systemColors = null;
+  var _wallpaper = '';
   var _appearance = {
     mode: 'auto',
     monet: true,
@@ -2087,9 +2287,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     blur: true,
     navStyle: 'default',
     navBadge: true,
-    predictiveBack: false,
+    predictiveBack: true,
     swipeBack: true,
-    pageGesture: 'crossAxis'
+    pageGesture: 'crossAxis',
+    uiStyle: 'default',
+    wallpaperDim: 35
   };
 
   function hexToHsl(hex) {
@@ -2198,7 +2400,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       mode: 'auto', monet: true, accent: 'default',
       paletteStyle: 'TonalSpot', colorSpec: 'SPEC_2025', interfaceScale: 100,
       blur: true, navStyle: 'default', navBadge: true,
-      predictiveBack: false, swipeBack: true, pageGesture: 'crossAxis'
+      predictiveBack: true, swipeBack: true, pageGesture: 'crossAxis',
+      uiStyle: 'default', wallpaperDim: 35
     };
     try {
       var raw = localStorage.getItem('adb_control_appearance');
@@ -2219,6 +2422,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
           if (typeof p.predictiveBack === 'boolean') a.predictiveBack = p.predictiveBack;
           if (typeof p.swipeBack === 'boolean') a.swipeBack = p.swipeBack;
           if (p.pageGesture === 'crossAxis' || p.pageGesture === 'edge' || p.pageGesture === 'off') a.pageGesture = p.pageGesture;
+          if (p.uiStyle === 'default' || p.uiStyle === 'material' || p.uiStyle === 'miuix') a.uiStyle = p.uiStyle;
+          if (typeof p.wallpaperDim === 'number' && isFinite(p.wallpaperDim)) {
+            a.wallpaperDim = Math.max(0, Math.min(80, Math.round(p.wallpaperDim)));
+          }
         }
       } else {
         var old = localStorage.getItem('adb_control_theme');
@@ -2231,6 +2438,26 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   function saveAppearance() {
     try { localStorage.setItem('adb_control_appearance', JSON.stringify(_appearance)); } catch (e) {}
+  }
+
+  function loadWallpaper() {
+    try { _wallpaper = localStorage.getItem('adb_control_wallpaper') || ''; } catch (e) { _wallpaper = ''; }
+  }
+
+  function updateWallpaperUI() {
+    var preview = $('wallpaperPreview');
+    var img = $('wallpaperImg');
+    var clearBtn = $('btnClearWallpaper');
+    if (preview && img) {
+      if (_wallpaper) {
+        img.src = _wallpaper;
+        preview.hidden = false;
+      } else {
+        img.removeAttribute('src');
+        preview.hidden = true;
+      }
+    }
+    if (clearBtn) clearBtn.disabled = !_wallpaper;
   }
 
   function applyAppearance() {
@@ -2277,6 +2504,16 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     root.classList.toggle('ui-blur', !!a.blur);
     root.classList.toggle('nav-compact', a.navStyle === 'compact');
     root.classList.toggle('nav-docked', a.navStyle === 'docked');
+    root.classList.toggle('ui-material', a.uiStyle === 'material');
+    root.classList.toggle('ui-miuix', a.uiStyle === 'miuix');
+    if (_wallpaper) {
+      root.style.setProperty('--wallpaper-image', 'url("' + _wallpaper + '")');
+      root.style.setProperty('--wallpaper-dim',
+        'linear-gradient(rgba(0,0,0,' + (a.wallpaperDim / 100) + '), rgba(0,0,0,' + (a.wallpaperDim / 100) + '))');
+    } else {
+      root.style.removeProperty('--wallpaper-image');
+      root.style.removeProperty('--wallpaper-dim');
+    }
 
     var modeSel = $('appearanceMode');
     if (modeSel) modeSel.value = a.mode;
@@ -2306,6 +2543,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (swipeBack) swipeBack.checked = !!a.swipeBack;
     var pageGesture = $('pageGestureSelect');
     if (pageGesture) pageGesture.value = a.pageGesture;
+    var uiStyle = $('uiStyleSelect');
+    if (uiStyle) uiStyle.value = a.uiStyle;
+    var wallpaperDim = $('wallpaperDim');
+    if (wallpaperDim) wallpaperDim.value = String(a.wallpaperDim);
+    var wallpaperDimVal = $('wallpaperDimValue');
+    if (wallpaperDimVal) wallpaperDimVal.textContent = a.wallpaperDim + '%';
+    updateWallpaperUI();
     updateNavBadges();
   }
 
@@ -2399,22 +2643,56 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   function initGestures() {
-    var g = { active: false, x: 0, y: 0, target: null };
+    var g = { active: false, x: 0, y: 0, target: null, predictive: false, dragging: false, progress: 0 };
+    function resetPredictive() {
+      g.predictive = false;
+      g.dragging = false;
+      g.progress = 0;
+      document.documentElement.classList.remove('predictive-back-active');
+      document.documentElement.style.removeProperty('--predictive-progress');
+    }
     document.addEventListener('touchstart', function (e) {
+      resetPredictive();
       if (e.touches.length !== 1) { g.active = false; return; }
       var t = e.touches[0];
       g.active = true;
       g.x = t.clientX;
       g.y = t.clientY;
       g.target = e.target;
+      g.predictive = !!(_appearance.predictiveBack && t.clientX <= 32 && _currentPage !== 'home');
     }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!g.active || !g.predictive || e.touches.length !== 1) return;
+      var t = e.touches[0];
+      var dx = t.clientX - g.x;
+      var dy = t.clientY - g.y;
+      if (Math.abs(dy) > 80) {
+        resetPredictive();
+        return;
+      }
+      if (dx <= 0) return;
+      g.dragging = true;
+      g.progress = Math.min(1, dx / (window.innerWidth * 0.5));
+      document.documentElement.classList.add('predictive-back-active');
+      document.documentElement.style.setProperty('--predictive-progress', g.progress.toFixed(3));
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
     document.addEventListener('touchend', function (e) {
       if (!g.active) return;
+      var wasPredictive = g.predictive;
+      var wasDragging = g.dragging;
+      var progress = g.progress;
       g.active = false;
+      resetPredictive();
       var t = e.changedTouches && e.changedTouches[0];
       if (!t) return;
       var dx = t.clientX - g.x;
       var dy = t.clientY - g.y;
+      if (wasPredictive) {
+        if (wasDragging && (progress >= 0.3 || dx >= 80)) navigateBack();
+        else if (!wasDragging && dx >= 80 && Math.abs(dy) < 80) navigateBack();
+        return;
+      }
       if (Math.abs(dx) < 70 || Math.abs(dy) > 70) return;
       if (_appearance.swipeBack && g.x <= 32 && dx > 70) {
         navigateBack();
@@ -2427,6 +2705,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       if (Math.abs(dx) < Math.abs(dy) * 1.4) return;
       if (dx < 0) switchPageByStep(1);
       else switchPageByStep(-1);
+    }, { passive: true });
+    document.addEventListener('touchcancel', function () {
+      g.active = false;
+      resetPredictive();
     }, { passive: true });
   }
 
@@ -2662,6 +2944,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   function init() {
     _appearance = loadAppearance();
+    loadWallpaper();
     applyAppearance();
     initI18n();
     refreshSystemColors();
