@@ -824,10 +824,17 @@ h2 {
 }
 .nav-btn svg { width: 20px; height: 20px; }
 .nav-btn.active { color: var(--primary); background: transparent; }
+.nav-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
 .nav-badge {
   position: absolute;
-  top: 2px;
-  right: 6px;
+  top: -6px;
+  right: -11px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -1013,11 +1020,18 @@ body.predictive-back-snap {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
 }
 /* 平滑切页 */
-.ui-smooth-page .page.active {
-  animation: page-in .22s ease-out;
+.ui-smooth-page .page.active.page-slide-next {
+  animation: page-slide-next .24s cubic-bezier(.22, .61, .36, 1);
 }
-@keyframes page-in {
-  from { opacity: .35; transform: translateY(6px) scale(.985); }
+.ui-smooth-page .page.active.page-slide-prev {
+  animation: page-slide-prev .24s cubic-bezier(.22, .61, .36, 1);
+}
+@keyframes page-slide-next {
+  from { opacity: .35; transform: translateX(22px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes page-slide-prev {
+  from { opacity: .35; transform: translateX(-22px); }
   to { opacity: 1; transform: none; }
 }
 .foot {
@@ -1107,7 +1121,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.10.3 · KernelSU 模块（热安装即生效，无需重启）
+      v0.10.4 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1565,24 +1579,30 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.10.3 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.10.4 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
   <nav class="bottom-nav" aria-label="页面导航">
     <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
     <button class="nav-btn active" type="button" data-page="home" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        <span class="nav-badge" id="badgeHome" hidden></span>
+      </span>
       <span>主页</span>
-      <span class="nav-badge" id="badgeHome" hidden></span>
     </button>
     <button class="nav-btn" type="button" data-page="functions">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="2"/></svg>
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="2"/></svg>
+        <span class="nav-badge" id="badgeFunctions" hidden></span>
+      </span>
       <span>功能</span>
-      <span class="nav-badge" id="badgeFunctions" hidden></span>
     </button>
     <button class="nav-btn" type="button" data-page="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </span>
       <span>设置</span>
     </button>
   </nav>
@@ -1609,7 +1629,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.10.3';
+  var CURRENT_VERSION = 'v0.10.4';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -3141,7 +3161,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
   }
 
-  function updateNavIndicator() {
+  var _navIndicatorState = null;
+  var _navIndicatorAnim = null;
+
+  function updateNavIndicator(animate) {
     var nav = document.querySelector('.bottom-nav');
     var indicator = $('navIndicator');
     if (!nav || !indicator) return;
@@ -3170,24 +3193,58 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       indicator.style.opacity = '0';
       return;
     }
+    var prev = _navIndicatorState;
+    var target = { width: width, height: height, left: left, top: top };
     indicator.style.opacity = '1';
     indicator.style.width = width + 'px';
     indicator.style.height = height + 'px';
     indicator.style.top = top + 'px';
     indicator.style.transform = 'translateX(' + left + 'px)';
+    _navIndicatorState = target;
+    if (!animate || !prev) return;
+    if (prev.left === left && prev.width === width && prev.height === height && prev.top === top) return;
+    if (typeof indicator.animate !== 'function') return;
+    if (_navIndicatorAnim) {
+      try { _navIndicatorAnim.cancel(); } catch (e) {}
+      _navIndicatorAnim = null;
+    }
+    var h = height;
+    var oldCenter = prev.left + prev.width / 2;
+    var newCenter = left + width / 2;
+    var frames = [
+      { transform: 'translateX(' + prev.left + 'px)', width: prev.width + 'px', height: prev.height + 'px', top: prev.top + 'px' },
+      { transform: 'translateX(' + (oldCenter - h / 2) + 'px)', width: h + 'px', height: h + 'px', top: top + 'px', offset: 0.34 },
+      { transform: 'translateX(' + (newCenter - h / 2) + 'px)', width: h + 'px', height: h + 'px', top: top + 'px', offset: 0.66 },
+      { transform: 'translateX(' + left + 'px)', width: width + 'px', height: height + 'px', top: top + 'px' }
+    ];
+    try {
+      _navIndicatorAnim = indicator.animate(frames, {
+        duration: 420,
+        easing: 'cubic-bezier(.22,.61,.36,1)'
+      });
+      _navIndicatorAnim.onfinish = function () { _navIndicatorAnim = null; };
+    } catch (e) {
+      _navIndicatorAnim = null;
+    }
   }
 
-  function scheduleNavIndicator() {
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(updateNavIndicator);
+  function scheduleNavIndicator(animate) {
+    if (animate && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { updateNavIndicator(true); });
+      setTimeout(function () { updateNavIndicator(false); }, 90);
+      return;
     }
-    setTimeout(updateNavIndicator, 0);
-    setTimeout(updateNavIndicator, 80);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { updateNavIndicator(false); });
+    }
+    setTimeout(function () { updateNavIndicator(false); }, 0);
+    setTimeout(function () { updateNavIndicator(false); }, 90);
   }
 
   /* ---------- 页面切换 ---------- */
 
   var _currentPage = 'home';
+  var PAGE_ORDER = ['home', 'functions', 'settings'];
   var PAGE_TITLES = { home: 'ADB 智能控制', functions: '功能', settings: '设置' };
   var PAGE_SUBS = {
     home: '插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte（反作弊）',
@@ -3325,9 +3382,24 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     var home = $('pageHome');
     var functions = $('pageFunctions');
     var settings = $('pageSettings');
+    if (home) home.classList.remove('page-slide-next', 'page-slide-prev');
+    if (functions) functions.classList.remove('page-slide-next', 'page-slide-prev');
+    if (settings) settings.classList.remove('page-slide-next', 'page-slide-prev');
     if (home) home.classList.toggle('active', name === 'home');
     if (functions) functions.classList.toggle('active', name === 'functions');
     if (settings) settings.classList.toggle('active', name === 'settings');
+    var prevIndex = PAGE_ORDER.indexOf(prevPage);
+    var nextIndex = PAGE_ORDER.indexOf(name);
+    if (_appearance.smoothPage && name !== prevPage && prevIndex >= 0 && nextIndex >= 0) {
+      var activePage = name === 'home' ? home : (name === 'functions' ? functions : settings);
+      if (activePage) {
+        var slideClass = nextIndex > prevIndex ? 'page-slide-next' : 'page-slide-prev';
+        activePage.classList.add(slideClass);
+        setTimeout(function () {
+          if (activePage) activePage.classList.remove(slideClass);
+        }, 320);
+      }
+    }
     if (name === 'settings') showSettingsTab(_settingsTab);
 
     document.querySelectorAll('.nav-btn').forEach(function (btn) {
@@ -3351,7 +3423,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       } catch (e) {}
     }
     closeCustomSelect();
-    scheduleNavIndicator();
+    scheduleNavIndicator(true);
   }
 
   /* ---------- 更新检测 ---------- */
