@@ -13,6 +13,12 @@
 #   ctl.sh export-logs
 #   ctl.sh apply
 #   ctl.sh restart-watcher
+# 调用关系：由 WebUI 通过 ksu.exec("sh bin/ctl.sh 命令 ...") 调用；
+#           内部加载 bin/common.sh，不直接常驻。
+# 输入：$1 为命令名，$2/$3 为命令参数；set-apps/save-base64 从标准输入读取数据。
+# 输出：固定格式的 KEY=VALUE 文本到标准输出；错误信息写到标准错误（stderr）。
+# 依赖：bin/common.sh、config.prop、applist.txt、系统 settings/base64 等。
+# 修改注意：新增命令时同步更新 usage、WebUI 调用处和 README；所有参数必须白名单校验。
 # =========================================================
 #
 # 【给第一次看代码的人】

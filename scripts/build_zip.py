@@ -14,6 +14,15 @@ ZIP 根目录直接包含 module.prop、service.sh 等文件，不会多套一�
   2) 复制一份固定名字 disable_adb_inte.zip，方便下载；
   3) 复制到 packages/，供 WebUI 内置更新下载使用，并删除旧版本副本。
 - 仓库里的 README、CHANGELOG 等不会被打进安装包，保持包体积最小。
+
+调用关系：由开发者或 CI 手动执行 `python3 scripts/build_zip.py`，不依赖其它仓库脚本。
+输入：module.prop、config.prop、customize.sh、service.sh、hotinstall.sh、
+      bin/ 下的脚本、webroot/ 下的网页文件。
+输出：dist/disable_adb_inte-v<版本>.zip、dist/disable_adb_inte.zip、
+      packages/disable_adb_inte-v<版本>.zip 三个文件。
+依赖：Python 3 标准库（os、stat、zipfile、pathlib），不需要额外安装包。
+修改注意：新增需要安装到手机的文件时，必须同步更新 FILES 清单与权限；
+          不要把 README、CHANGELOG、.git 等仓库文件打进 ZIP。
 """
 
 from __future__ import annotations

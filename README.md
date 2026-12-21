@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：正式版（Stable）**：`v1.0.0` 是第一个正式版；此前的 `v0.1.0`–`v0.11.2` 均为测试/预发布版本。正式版已进行完整功能检查、代码注释补充与已知 bug 修复。
+> **版本状态：正式版（Stable）**：`v1.0.1` 是当前正式版；`v1.0.0` 是第一个正式版；此前的 `v0.1.0`–`v0.11.2` 均为测试/预发布版本。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v1.0.0`（versionCode 33，正式版） |
+| 当前版本 | `v1.0.1`（versionCode 34，正式版） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -64,7 +64,8 @@ ksu-adb-control/
 │   ├── ctl.sh                  # WebUI 调用的控制脚本（status/toggle/set-apps 等）
 │   └── apply.sh                # 安装后立即加载：卸载 inte、应用规则、启动监听
 ├── webroot/
-│   └── index.html              # KernelSU WebUI 页面（内联官方 kernelsu JS 库）
+│   ├── index.html              # KernelSU WebUI 页面（内联官方 kernelsu JS 库）
+│   └── locales.js              # 多语言词典（界面翻译与语言列表）
 ├── scripts/
 │   └── build_zip.py            # 本地/CI 打包脚本
 ├── packages/
@@ -162,7 +163,23 @@ su -c "getprop sys.boot_completed; settings get global adb_enabled; settings get
 python3 scripts/build_zip.py
 ```
 
-打包脚本会生成 `dist/disable_adb_inte-vX.Y.zip` 与 `dist/disable_adb_inte.zip`；Release 页面提供已打包好的安装 ZIP。
+打包脚本会生成 `dist/disable_adb_inte-vX.Y.Z.zip` 与 `dist/disable_adb_inte.zip`；Release 页面提供已打包好的安装 ZIP。
+
+实际输出三个文件：
+
+- `dist/disable_adb_inte-vX.Y.Z.zip`：带版本号的安装包；
+- `dist/disable_adb_inte.zip`：内容相同、文件名固定的安装包；
+- `packages/disable_adb_inte-vX.Y.Z.zip`：WebUI 内置更新下载使用的副本，打包时会自动删除旧版本副本。
+
+## 代码与注释规范
+
+- 所有脚本与 WebUI 代码使用中文注释；文件开头说明“这个文件做什么、由谁调用、什么时候执行、输入输出、依赖和注意事项”。
+- 函数、命令分支和关键变量需要写清用途、参数、返回值与修改时要注意的地方；面向没有编程基础的新手时，要解释 shell/JS 基础语法和 Android 系统命令的作用。
+- WebUI 保持单文件内联 CSS/JS，不引用外部网络资源；新增界面文案时同步更新 `webroot/locales.js` 的 `translations.en`（英文作为其它语言的回退），需要繁体时同步 `zh-TW`。
+- 新增或修改功能开关时，要同步检查 `config.prop`（默认值）、`bin/common.sh`（读取与规则）、`bin/ctl.sh`（控制命令）、`webroot/index.html`（界面与配置解析）四处。
+- 修改版本号时，要同步 `module.prop`、`customize.sh` 安装提示、WebUI 页脚/关于弹窗/`CURRENT_VERSION`、`README.md` 与 `CHANGELOG.md`。
+- 提交前至少运行：`sh -n` 检查全部 shell 脚本、`node --check` 检查 WebUI 脚本与 `webroot/locales.js`、`python3 -m py_compile scripts/build_zip.py`，并重新执行 `python3 scripts/build_zip.py` 校验 ZIP。
+- Release 规则：正式版不加 `--prerelease` 并设置为 Latest；预发布版使用 `--prerelease` 且不设为 Latest。发布说明由 `CHANGELOG.md` 对应版本整理。
 
 ## 已知说明
 
@@ -175,10 +192,11 @@ python3 scripts/build_zip.py
 
 ## 历史版本
 
-> `v0.1.0`–`v0.11.2` 为预发布版本（Pre-release）；`v1.0.0` 为首个正式版。
+> `v0.1.0`–`v0.11.2` 为预发布版本（Pre-release）；`v1.0.0` 是第一个正式版，当前正式版为 `v1.0.1`。
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v1.0.1 | 按仓库规则完善全部代码注释与维护文档：统一文件头说明、函数参数/返回值、初学者语法解释、注释规范与发布检查清单 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1) |
 | v1.0.0 | 首个正式版：完整检查与修复已知 bug，补充面向初学者的详细注释，优化首屏加载、页面切换与底栏交互 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.0) |
 | v0.11.2 | 优化打开时 UI 首屏加载（延后 shell 查询、缓存状态、按需加载应用列表）；为模块脚本与 WebUI 补充详细注释；修复安全模式复核、监听清理与重启反馈等 bug | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.2) |
 | v0.11.1 | 新增主页连续返回三次退出，前两次提示剩余次数，兼容系统返回与边缘返回手势 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.1) |
@@ -231,7 +249,7 @@ python3 scripts/build_zip.py
 - Bottom bar options: bottom-bar-only blur, blur strength, bottom bar style (default / new view / compact / docked), render mode (standard / liquid glass), position (high / middle / low), scale (80%–120%), smooth page transitions, and global liquid glass effect switch.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
 
-> **Stable release status**: `v1.0.0` is the first stable release; versions `v0.1.0`–`v0.11.2` are pre-release builds.
+> **Stable release status**: `v1.0.1` is the current stable release; `v1.0.0` was the first stable release; versions `v0.1.0`–`v0.11.2` are pre-release builds.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者

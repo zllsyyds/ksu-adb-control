@@ -1,6 +1,12 @@
 # KernelSU 模块安装脚本（由安装器 sourced 执行）
 # 注意：本文件不是独立运行的 sh 脚本，而是由安装器加载；
 # 因此不要使用 exit，也不要在顶层覆盖安装器变量。
+# 调用关系：KernelSU 安装模块时自动加载；不直接运行。
+# 输入：安装器提供 MODPATH、KSU_HAS_HOT_INSTALL 等变量。
+# 输出：通过 ui_print 打印安装提示；副作用是设置权限、迁移持久化配置、
+#       请求热安装或调用 bin/apply.sh。
+# 依赖：KernelSU 安装器的 set_perm/set_perm_recursive/ui_print 函数、模块文件清单。
+# 修改注意：安装脚本里不能 exit；webroot 权限交给 KernelSU 自动设置，不要 chmod。
 #
 # 【给第一次看代码的人】
 # 安装模块时，KernelSU 会读取本文件并执行里面的命令。
@@ -64,7 +70,7 @@ if [ ! -f "$DATA_DIR/applist.txt" ] && [ -f "$OLD_MOD/applist.txt" ]; then
 fi
 chmod 644 "$DATA_DIR/config.prop" "$DATA_DIR/applist.txt" 2>/dev/null || true
 
-ui_print "- ADB 智能控制 v1.0.0 已安装"
+ui_print "- ADB 智能控制 v1.0.1 已安装"
 ui_print "- 插线自动开启 USB 调试，拔线自动关闭"
 ui_print "- 提供自动开关 USB 调试总开关，关闭后折叠选项并停止监听"
 ui_print "- 提供开发者选项独立开启/关闭按钮"

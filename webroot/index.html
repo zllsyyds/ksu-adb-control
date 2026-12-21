@@ -22,6 +22,18 @@
     _currentPage 当前显示的页面：home / functions / settings。
   注意：这个文件会被 KernelSU 管理器的 WebView 直接加载，
   所以所有 CSS/JS 都写在一个文件里，不依赖外部网络资源。
+
+  调用关系：由 KernelSU 管理器在内置 WebView 中打开；
+            JS 通过 ksu.exec 调用 bin/ctl.sh，通过 fetch 访问 GitHub API。
+  输入：用户的点击/拖动/输入操作，以及 localStorage 中保存的外观配置。
+  输出：修改页面显示、保存 localStorage、调用控制脚本修改模块配置。
+  依赖：webroot/locales.js（语言词典）、KernelSU 官方 WebUI 桥接（ksu 对象）、
+        bin/ctl.sh 提供的 status/toggle/set-apps/set-modules 等命令。
+  修改注意：
+    - 新增界面文案时同步更新 webroot/locales.js 的 translations.en；
+    - 新增配置开关时同步 config.prop、bin/common.sh、bin/ctl.sh 与本文件；
+    - 不要引入外部 CDN 字体/脚本，WebUI 需在离线环境可用；
+    - 修改版本号时同步文件底部页脚、关于弹窗与 CURRENT_VERSION。
 -->
 <html lang="zh-CN">
 <head>
@@ -1244,7 +1256,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v1.0.0 · KernelSU 模块（热安装即生效，无需重启）
+      v1.0.1 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1702,7 +1714,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v1.0.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v1.0.1 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1768,7 +1780,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v1.0.0';
+  var CURRENT_VERSION = 'v1.0.1';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   // 所有功能开关在配置文件里的“键名”；改这里时必须同步 config.prop 和 bin/common.sh。
@@ -1805,13 +1817,20 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     UNLOAD_MODULES: 'inte'
   };
 
+  // 简写工具：$('xxx') 等价于 document.getElementById('xxx')，
+  // 用来按 id 找到 HTML 里的元素，后面就能修改它或给它绑定点击事件。
   function $(id) { return document.getElementById(id); }
 
+  // 判断当前是否运行在 KernelSU WebUI 环境里。
+  // ksu.exec 是 KernelSU 注入的“执行 shell 命令”函数；普通浏览器没有它。
   function hasBridge() {
     return typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function';
   }
 
-  // 官方 exec 的 Promise 包装：返回 { errno, out, err }
+  // 官方 exec 的 Promise 包装：返回 { errno, out, err }。
+  // errno=0 表示命令执行成功；out/stdout 是正常输出，err/stderr 是错误输出。
+  // 所有调用都会 await 它，即使命令失败也不会让页面直接报错崩溃，
+  // 而是由调用方根据 errno 决定怎么提示用户。
   async function execSafe(cmd) {
     try {
       var r = await exec(cmd, {});
@@ -1841,6 +1860,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var _i18nObserver = null;
   var _i18nApplied = false;
 
+  // 取得某种语言的翻译词典：
+  // 先把英文（en）词典复制一份作为兜底，再覆盖该语言自己的词条。
+  // 这样某个词条缺翻译时会自动显示英文，而不是空白。
+  // 同时缓存按“键长度倒序排列”的键列表，用于长句优先替换。
   function i18nDict(lang) {
     if (_i18nDicts[lang]) return _i18nDicts[lang];
     var out = {};
@@ -1853,6 +1876,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return out;
   }
 
+  // 把用户选择的语言偏好（system / zh-CN / en / ...）解析成实际语言代码。
+  // 如果选 system，就读取 navigator.languages（浏览器/系统语言）；
+  // 中文区分简体（zh-CN）与繁体（zh-TW/zh-HK），其它语言按前缀匹配。
   function resolveLanguage(pref) {
     if (pref && pref !== 'system') {
       var known = LANG_LIST.some(function (l) { return l.code === pref; });
@@ -1877,6 +1903,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return 'en';
   }
 
+  // 翻译一段文字：
+  // 1) 简体中文直接原样返回（源文本就是中文）；
+  // 2) 去掉首尾空格后查完整词条；
+  // 3) 没有完整匹配时，用“长词条优先”的方式做部分替换（例如带数字/单位的组合句）。
   function translateString(str) {
     str = str == null ? '' : String(str);
     if (!str || _resolvedLang === 'zh-CN') return str;
@@ -1897,6 +1927,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return out;
   }
 
+  // 翻译 DOM 文本节点（页面上的普通文字）。
+  // 用 WeakMap 记住每个节点最初的源文本，切回中文时才能恢复原文。
+  // 跳过 script/style/option 等不需要翻译的节点。
   function translateTextNode(node) {
     if (!node || node.nodeType !== 3) return;
     var parent = node.parentNode;
@@ -1912,6 +1945,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (node.nodeValue !== out) node.nodeValue = out;
   }
 
+  // 翻译元素属性：placeholder（输入框提示）、aria-label（无障碍名称）、title（悬停提示）。
   function translateElementAttrs(el) {
     if (!el || el.nodeType !== 1 || !el.getAttribute) return;
     var attrs = ['placeholder', 'aria-label', 'title'];
@@ -1929,6 +1963,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
   }
 
+  // 遍历一棵 DOM 子树，翻译其中所有文本节点与可翻译属性。
+  // 参数 root 可以是元素、文档或文档片段；被页面切换/动态添加节点时复用。
   function translateTree(root) {
     if (!root) return;
     if (root.nodeType === 3) {
@@ -1956,6 +1992,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
   }
 
+  // 启动 MutationObserver：监听后续动态添加的节点和文字变化，
+  // 这样应用列表、状态卡片、提示语等运行中生成的文字也能自动翻译。
   function observeI18n() {
     if (typeof MutationObserver !== 'function' || _i18nObserver) return;
     _i18nObserver = new MutationObserver(function (mutations) {
@@ -1971,6 +2009,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     _i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+  // 切换语言：保存偏好、解析实际语言、更新 <html lang>、同步语言选择器，
+  // 然后翻译整页。首次加载中文时会跳过整页遍历以加快首屏。
   function setLanguage(pref) {
     if (!pref) pref = 'system';
     _languagePref = pref;
@@ -1989,6 +2029,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     _i18nApplied = _resolvedLang !== 'zh-CN';
   }
 
+  // 初始化语言下拉框并应用已保存的语言设置。
+  // 语言列表来自 webroot/locales.js（window.__ADB_LOCALES.languages）。
   function initI18n() {
     var sel = $('languageSelect');
     if (sel) {
@@ -2008,6 +2050,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     observeI18n();
   }
 
+  // 显示一条短提示：
+  // - 在 KernelSU 里优先用系统原生的 ksu.toast（更稳、更快）；
+  // - 普通浏览器或调用失败时，显示页面底部的 #toast 元素，2.2 秒后自动隐藏。
+  // 提示文字会先经过 translateString，保证英文界面也能看懂。
   function toastMsg(msg) {
     msg = translateString(msg);
     if (hasBridge()) {
@@ -2105,6 +2151,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     el.className = 'pill ' + cls;
   }
 
+  // 把 ctl.sh status 返回的键值对象显示到首页 5 个状态卡片上。
+  // 参数 kv 例如：{ USB:'1', ADB:'0', DEV:'1', WATCHER:'1', INTE:'0' }。
+  // 每个卡片分三种情况：on（正常/开启）、off（关闭/未连接）、warn（未知/警告）。
   function renderStatus(kv) {
     if (kv.USB === '1') setPill('stUsb', '已连接', 'on');
     else if (kv.USB === '0') setPill('stUsb', '未连接', 'off');
@@ -2580,6 +2629,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }, true);
   }
 
+  // 统一绑定页面上所有交互事件。后面每一段 addEventListener 都是
+  // “当用户操作某个元素时，执行对应函数”：
+  //   change -> 开关/下拉框值改变；click -> 按钮被点击；
+  //   input  -> 滑块拖动过程中；change -> 滑块松手确认。
+  // 新加设置项时，先在 HTML 里放好 id，再到这里补充对应监听。
   function bindEvents() {
     document.querySelectorAll('input[data-key]').forEach(function (el) {
       el.addEventListener('change', function () {
@@ -3939,6 +3993,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   var _latestUpdate = null;
 
+  // 检测更新：从 GitHub Releases API 拉取发布列表，
+  // 根据“正式版/预发布版”渠道筛选，取版本号最高的一条与当前版本比较。
+  // 只做比较和显示，不会自动安装；用户点击“内置下载”才会下载 ZIP。
   async function checkUpdate() {
     var btn = $('btnCheckUpdate');
     var sel = $('updateChannel');
@@ -4018,6 +4075,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
   }
 
+  // 内置更新下载：
+  // 1) 从仓库 packages/ 目录（raw.githubusercontent.com / jsDelivr 双源）下载 ZIP；
+  // 2) 按 base64 分块写入 /data/adb/disable_adb_inte/state/；
+  // 3) 调用 ctl.sh finish-download 合并到用户下载目录并校验文件大小。
+  // 分块写入是为了避免一次传入超大命令导致 WebView 桥接失败。
   async function downloadLatestUpdate() {
     var info = _latestUpdate;
     var btn = $('btnBuiltinDownload');

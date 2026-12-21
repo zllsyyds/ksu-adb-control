@@ -9,6 +9,12 @@
 #   4. 按配置关闭 ADB 调试与开发者选项
 #   5. 启动后台 USB 监听脚本（插线自动开启 ADB）
 # 注意：本脚本执行完毕后立即 exit，不循环；监听由独立脚本负责
+# 调用关系：由 KernelSU 在开机 late_start service 阶段直接执行；
+#           内部加载 bin/common.sh，并启动 bin/usb_watch.sh 后台进程。
+# 输入：无命令行参数，配置来自 /data/adb/disable_adb_inte/config.prop。
+# 输出：无固定标准输出；副作用是卸载内核模块、写入系统设置、启动监听。
+# 依赖：bin/common.sh、config.prop、系统命令 getprop/settings/sed/rmmod。
+# 修改注意：不要删掉安全模式检查；不要在脚本末尾写死循环。
 # =========================================================
 #
 # 【给第一次看代码的人】

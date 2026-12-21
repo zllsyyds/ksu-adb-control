@@ -3,6 +3,13 @@
 # 公共函数库
 # 被 service.sh / usb_watch.sh / ctl.sh 引用
 # 调用方必须先设置 MODDIR
+# 调用关系：不直接运行；由 service.sh、hotinstall.sh、bin/apply.sh、
+#           bin/ctl.sh、bin/usb_watch.sh 通过 `. common.sh` 加载。
+# 输入：依赖调用方设置 MODDIR；可选环境变量 DISABLE_ADB_DATA_DIR、
+#       DISABLE_ADB_EXPORT_DIR、USB_SYSFS_ROOT（用于测试或自定义路径）。
+# 输出：通过函数返回值/标准输出给调用方使用，不直接向用户打印。
+# 依赖：系统 settings/ps/dumpsys/rmmod/base64 等命令；路径常量见下方定义。
+# 修改注意：新增配置项时要同步 load_config 校验、config.prop 和 WebUI。
 # =========================================================
 #
 # 【给第一次看代码的人】
@@ -13,6 +20,29 @@
 #   - “变量”是保存文字的盒子：定义时写 NAME=值，读取时写 $NAME。
 #   - 下面所有路径默认都放在 /data/adb/disable_adb_inte，这样升级模块不会丢配置。
 #   - 所有开关只认“开启 / 关闭”两个中文词，其它值会自动回退默认值。
+#
+# 本文件函数速查（按出现顺序）：
+#   ensure_data_dir        创建数据/状态目录，首次运行时复制默认配置
+#   load_config            读取 config.prop 到全局变量并校验取值
+#   watcher_needed         判断当前配置是否需要后台监听
+#   settings_cmd           调用系统 settings 命令（带路径回退）
+#   adb_get / dev_get      读取 USB 调试 / 开发者选项状态
+#   set_adb / set_dev      修改 USB 调试 / 开发者选项状态
+#   unload_modules         按配置卸载内核模块（默认 inte）
+#   export_dir             选择日志/下载输出目录
+#   export_logs            生成诊断日志文件
+#   apply_state            按 USB 状态与应用保护状态执行自动规则
+#   is_pkg_selected        判断包名是否在应用列表中
+#   any_selected_running   判断是否有已选应用进程在运行
+#   parse_pkg_from_line    从 dumpsys 输出行提取包名
+#   foreground_pkg         获取当前前台应用包名
+#   app_guard_active       判断是否命中应用保护
+#   value_is_on            判断 sysfs 文本是否表示连接/开启
+#   usb_state              判断数据线是否连接（多路径回退）
+#   watcher_pid / watcher_alive  读取/校验监听进程
+#   stop_watcher           停止监听进程
+#   cleanup_stray_watchers 清理没有 PID 记录的旧监听进程
+#   start_watcher          按配置启动监听进程
 # =========================================================
 
 # 持久化数据目录：故意放在模块目录之外，模块升级/热安装替换目录时不会丢配置。

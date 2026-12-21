@@ -2,9 +2,25 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **版本状态**：`v1.0.0` 为首个正式版（Stable）；`v0.1.0`–`v0.11.2` 为预发布版本（Pre-release）。
+> **版本状态**：`v1.0.1` 为当前正式版（Stable）；`v1.0.0` 是第一个正式版；`v0.1.0`–`v0.11.2` 为预发布版本（Pre-release）。
 
 ## 版本记录
+
+### v1.0.1（versionCode 34）— 2026-12-22 · 正式版
+
+**按仓库规则完善注释与详细说明**
+- 统一所有代码文件的文件头说明：作用、调用关系、执行时机、输入输出、依赖、注意事项。
+- `bin/common.sh` 增加函数速查表；`bin/usb_watch.sh`、`bin/ctl.sh`、`service.sh`、`hotinstall.sh`、`bin/apply.sh`、`customize.sh` 增加初学者语法解释与系统命令说明。
+- `webroot/index.html` 为主要 JS 函数补充用途、参数与执行流程注释（工具函数、国际化、配置、状态、事件绑定、更新检测等）。
+- `webroot/locales.js` 增加词典结构、字段说明与新增文案步骤注释。
+- `config.prop` 增加配置格式与手动编辑说明。
+- `README.md` 增加“代码与注释规范”章节，说明注释要求、功能开关同步点、版本号同步点、提交前检查与 Release 规则。
+
+**文档修正**
+- 修正 README 打包文件名说明为 `disable_adb_inte-vX.Y.Z.zip`，并补充 `packages/` 内置下载副本说明。
+
+**版本**
+- 版本号提升为 `v1.0.1` / `versionCode 34`，保持正式版（Stable）。
 
 ### v1.0.0（versionCode 33）— 2026-12-22 · 首个正式版
 

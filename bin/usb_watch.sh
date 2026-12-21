@@ -3,6 +3,13 @@
 # USB 数据线监听脚本
 # 每 2 秒检测一次插拔状态，只在状态或配置变化时执行设置
 # 本进程由 service.sh 或 WebUI 启动，独立常驻后台
+# 调用关系：由 common.sh 的 start_watcher 启动（service.sh / hotinstall.sh /
+#           bin/apply.sh / ctl.sh restart-watcher 都会间接调用它）。
+# 输入：$1 为模块目录（可选，不传则按脚本路径推导）；
+#       每 2 秒重新读取 config.prop 与 applist.txt。
+# 输出：无标准输出；日志追加到 state/watcher.log，PID 写入 state/watcher.pid。
+# 依赖：bin/common.sh、config.prop、applist.txt、系统 settings/ps/dumpsys/sysfs。
+# 修改注意：保持循环内的操作轻量；不要在循环里做全量 /proc 扫描或长时间阻塞。
 # =========================================================
 #
 # 【给第一次看代码的人】
