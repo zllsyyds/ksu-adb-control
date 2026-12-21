@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：正式版（Stable）**：`v1.1.0` 是首个正式版；此前的 `v0.1.0`–`v1.0.1` 均为测试/预发布版本。
+> **版本状态：正式版（Stable）**：`v1.0.0` 是首个正式版；此前的 `v0.1.0`–`v0.12.0` 均为测试/预发布版本。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v1.1.0`（versionCode 35，正式版） |
+| 当前版本 | `v1.0.0`（versionCode 35，正式版） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -196,13 +196,13 @@ python3 scripts/build_zip.py
 
 ## 历史版本
 
-> `v0.1.0`–`v1.0.1` 为预发布版本（Pre-release）；`v1.1.0` 是首个正式版（Stable）。
+> `v0.1.0`–`v0.12.0` 为预发布版本（Pre-release）；`v1.0.0` 是首个正式版（Stable）。
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
-| v1.1.0 | 首个正式版：严格遵循 KernelSU 与开源规范，完善多管理器/多设备兼容、WebUI 桥接回退与 bug 修复 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.1.0) |
-| v1.0.1 | 预发布：按仓库规则完善全部代码注释与维护文档：统一文件头说明、函数参数/返回值、初学者语法解释、注释规范与发布检查清单 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1) |
-| v1.0.0 | 预发布：完整检查与修复已知 bug，补充面向初学者的详细注释，优化首屏加载、页面切换与底栏交互 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.0) |
+| v1.0.0 | 首个正式版：严格遵循 KernelSU 与开源规范，完善多管理器/多设备兼容、WebUI 桥接回退与 bug 修复 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.0) |
+| v0.12.0 | 预发布：按仓库规则完善全部代码注释与维护文档：统一文件头说明、函数参数/返回值、初学者语法解释、注释规范与发布检查清单 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.12.0) |
+| v0.11.5 | 预发布：完整检查与修复已知 bug，补充面向初学者的详细注释，优化首屏加载、页面切换与底栏交互 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.5) |
 | v0.11.2 | 优化打开时 UI 首屏加载（延后 shell 查询、缓存状态、按需加载应用列表）；为模块脚本与 WebUI 补充详细注释；修复安全模式复核、监听清理与重启反馈等 bug | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.2) |
 | v0.11.1 | 新增主页连续返回三次退出，前两次提示剩余次数，兼容系统返回与边缘返回手势 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.1) |
 | v0.11.0 | 优化页面切换流畅度：移除平滑滚动与固定背景卡顿源，改用固定背景层，拆分液态玻璃模糊层，优化切页与设置面板过渡 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.0) |
@@ -257,7 +257,7 @@ python3 scripts/build_zip.py
 - WebUI bridge: the WebUI uses the KernelSU WebUI API (`ksu.exec`), supported by KernelSU, KSU forks, and MMRL (with advanced KernelSU API permission). Background module features still work without a WebUI bridge.
 - Open source: MIT licensed, SPDX identifiers in source files; contribution and comment rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Stable release status**: `v1.1.0` is the first stable release; versions `v0.1.0`–`v1.0.1` are pre-release builds.
+> **Stable release status**: `v1.0.0` is the first stable release; versions `v0.1.0`–`v0.12.0` are pre-release builds.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者

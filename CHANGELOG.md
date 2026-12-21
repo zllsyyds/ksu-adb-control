@@ -2,11 +2,11 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **版本状态**：`v1.1.0` 是首个正式版（Stable）；`v0.1.0`–`v1.0.1` 均为预发布版本（Pre-release）。
+> **版本状态**：`v1.0.0` 是首个正式版（Stable）；`v0.1.0`–`v0.12.0` 均为预发布版本（Pre-release）。
 
 ## 版本记录
 
-### v1.1.0（versionCode 35）— 2026-12-22 · 首个正式版
+### v1.0.0（versionCode 35）— 2026-12-22 · 首个正式版
 
 **KernelSU 与开源规范**
 - 按 KernelSU 官方模块规范复核：`module.prop` 字段与 `id` 规则、`LF` 换行、`MODDIR=${0%/*}` 路径推导、`customize.sh` sourced 脚本不 `exit`、热安装环境变量与 `hotinstall.sh` 行为。
@@ -28,10 +28,10 @@
 - 复核并保持：安全模式检测、监听进程清理、CRLF 配置读取、连续返回三次退出、底栏滑动、选择器定位与页面切换逻辑。
 
 **文档**
-- 版本号提升为 `v1.1.0` / `versionCode 35`。
+- 版本号提升为 `v1.0.0` / `versionCode 35`。
 - README 与 CHANGELOG 更新为首个正式版状态。
 
-### v1.0.1（versionCode 34）— 2026-12-22 · 预发布
+### v0.12.0（versionCode 34）— 2026-12-22 · 预发布
 
 **按仓库规则完善注释与详细说明**
 - 统一所有代码文件的文件头说明：作用、调用关系、执行时机、输入输出、依赖、注意事项。
@@ -45,10 +45,10 @@
 - 修正 README 打包文件名说明为 `disable_adb_inte-vX.Y.Z.zip`，并补充 `packages/` 内置下载副本说明。
 
 **版本**
-- 版本号提升为 `v1.0.1` / `versionCode 34`，Release 标记为预发布版本（Pre-release）。
-- 按维护者要求，将 `v1.0.0` 与 `v1.0.1` 两个 Release 均调整为预发布（Pre-release），并取消 Latest 标记。
+- 版本号提升为 `v0.12.0` / `versionCode 34`，Release 标记为预发布版本（Pre-release）。
+- 按维护者要求，将 `v0.11.5` 与 `v0.12.0` 两个 Release 均调整为预发布（Pre-release），并取消 Latest 标记。
 
-### v1.0.0（versionCode 33）— 2026-12-22 · 预发布
+### v0.11.5（versionCode 33）— 2026-12-22 · 预发布
 
 **预发布说明**
 - 完成全部功能检查与已知 bug 修复，标记为预发布版本。
@@ -65,7 +65,7 @@
 - 复核模块 ZIP 文件清单、权限位、`packages/` 内置下载副本与版本号一致性。
 
 **文档**
-- 版本号提升为 `v1.0.0` / `versionCode 33`。
+- 版本号提升为 `v0.11.5` / `versionCode 33`。
 - README 更新版本说明，并保留历史预发布版本记录。
 
 ### v0.11.2（versionCode 32）— 2026-12-22
