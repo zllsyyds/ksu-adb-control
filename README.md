@@ -33,7 +33,7 @@
 - App protection: turns off USB debugging while selected apps are in the foreground, then restores it by the cable rule after leaving.
 - Unloads `inte` at boot (system anti-cheat kernel module); the list of kernel modules to unload is configurable in the WebUI.
 - Independent buttons for enabling/disabling Developer options and quick USB debugging actions.
-- KernelSU WebUI with Home / Functions / Settings pages, a General/Appearance settings layout, language selection (all languages from CustomMyKeymint), update checks for stable and pre-release channels, built-in update download to the Download folder, and log export.
+- KernelSU WebUI with Home / Functions / Settings pages, a General/Appearance settings layout, language selection (23 languages plus follow system), update checks for stable and pre-release channels, built-in update download to the Download folder, and log export.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
 
 > **Pre-release status**: versions `v0.1.0`–`v0.7.0` are pre-release builds; no stable release has been published yet.
@@ -49,7 +49,7 @@
 - **开机清理 `inte`（系统反作弊检测）**：系统启动后尝试 `rmmod inte`；`inte` 是系统反作弊检测相关内核模块，模块不存在或被占用时静默忽略，不影响后续逻辑。可通过 `UNLOAD_MODULES`（WebUI 输入框或配置）配置要卸载的内核模块名列表，默认 `inte`。**目前仅在 OnePlus（一加）手机上实机测试过，其他机型兼容性未验证。**
 - **多品牌 / 平板兼容**：扩大 USB 状态节点与 `android_usb`/`dumpsys usb` 回退；前台应用解析兼容更多 `dumpsys` 输出格式；`ps` 增加旧版回退；`settings`/`rmmod` 兼容系统路径、busybox 与 KernelSU busybox；开机等待启动完成超时延长到 240 秒；WebUI 在宽屏/平板上自动加宽并改为四列状态卡片。
 - **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；开机卸载开关关闭后折叠模块名输入区；切换开关时先立即更新界面，再在后台同步配置，减少卡顿。
-- **底部导航与设置**：WebUI 底部导航包含「主页」「功能」「设置」；所有功能开关集中在「功能」页，主页保留状态与快捷功能；设置页提供「通用」「外观」分类，其中通用包含语言选择（完整 CMK 语言分类）、更新检测、导出日志与关于；外观包含模式（跟随系统/浅色/深色/纯黑）、Monet 颜色、强调色、色彩风格、色彩标准与界面缩放；日志保存到 Download 下载目录。
+- **底部导航与设置**：WebUI 底部导航包含「主页」「功能」「设置」；所有功能开关集中在「功能」页，主页保留状态与快捷功能；设置页提供「通用」「外观」分类，其中通用包含语言选择（完整 23 种语言分类）、更新检测、导出日志与关于；外观包含模式（跟随系统/浅色/深色/纯黑）、Monet 颜色、强调色、色彩风格、色彩标准与界面缩放；日志保存到 Download 下载目录。
 - **更新检测与内置下载**：检测到新版本后提供「内置下载」和「前往仓库下载」两个选项；内置下载通过仓库 `packages/` 中的当前版本安装包（raw/jsDelivr 回退）获取并保存到系统 Download 下载目录，然后提示保存路径。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
 - **安全模式跳过**：检测 `ro.boot.safeboot`、`persist.sys.safemode`、`ro.bootmode`，任一命中即退出，避免安全模式下误操作。
@@ -178,7 +178,7 @@ python3 scripts/build_zip.py
 - `inte` 是系统反作弊检测相关内核模块名，是模块默认卸载目标；若你的设备没有该模块，脚本会静默跳过。可通过 WebUI「开机卸载的内核模块名」或 `UNLOAD_MODULES` 修改列表。**已加入多品牌/平板兼容回退，但当前仅实机测试过 OnePlus（一加）手机，其他机型请自行测试。**
 - 应用选择器展示用户安装的应用（`pm.listPackages('user')`）；系统应用如需纳入可手动向 `applist.txt` 添加包名。
 - 修改 `/data/adb/disable_adb_inte/config.prop` 或 `applist.txt` 后，后台监听会在下一轮（约 2 秒）自动读到新值，无需重启；若自动开关关闭导致监听已停止，重新开启自动开关即可恢复。
-- 语言选择包含 CMK 的 23 种语言分类；英文与繁体中文为完整翻译，其余语言复用 CMK 的设置/外观术语，模块特有文案无对应翻译时回退英文。
+- 语言选择包含 23 种语言分类；英文与繁体中文为完整翻译，其余语言提供设置/外观术语翻译，模块特有文案无对应翻译时回退英文。
 
 ## 历史版本
 
@@ -186,7 +186,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
-| v0.7.0 | 设置通用新增语言选择（CMK 全语言分类），外观补齐 CMK 全部外观选项，移除右上角颜色按钮，README 增加英文介绍 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.7.0) |
+| v0.7.0 | 设置通用新增语言选择（完整语言分类），外观补齐全部外观选项，移除右上角颜色按钮，README 增加英文介绍 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.7.0) |
 | v0.6.0 | 设置页新增通用/外观分类与外观主题选择；更新检测新增内置下载并保存到 Download，同时保留仓库下载入口 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.6.0) |
 | v0.5.2 | 导出日志改为直接保存到 Download 下载目录 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.5.2) |
 | v0.5.1 | 底部导航新增「功能」页并迁移全部功能开关；主页保留快捷功能；设置页新增导出日志 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.5.1) |

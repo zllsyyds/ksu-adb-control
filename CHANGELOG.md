@@ -9,9 +9,9 @@
 ### v0.7.0（versionCode 19）— 2026-12-20
 
 **多语言与外观**
-- 设置「通用」新增语言选择，包含跟随系统与 CustomMyKeymint（CMK）全部 23 种语言分类：العربية、Azərbaycanca、বাংলা、Deutsch、Ελληνικά、English、Español、فارسی、Français、Bahasa Indonesia、Italiano、日本語、한국어、Português、Polski、Русский、ไทย、Filipino、Türkçe、Українська、Tiếng Việt、简体中文、繁體中文。
-- 语言选择与界面翻译即时生效并保存；支持完整英文、繁体中文界面，其余语言复用 CMK 的设置/外观术语翻译，模块特有文案无翻译时回退英文。
-- 设置「外观」补齐 CMK 外观项：
+- 设置「通用」新增语言选择，包含跟随系统与全部 23 种语言分类：العربية、Azərbaycanca、বাংলা、Deutsch、Ελληνικά、English、Español、فارسی、Français、Bahasa Indonesia、Italiano、日本語、한국어、Português、Polski、Русский、ไทย、Filipino、Türkçe、Українська、Tiếng Việt、简体中文、繁體中文。
+- 语言选择与界面翻译即时生效并保存；支持完整英文、繁体中文界面，其余语言提供设置/外观术语翻译，模块特有文案无翻译时回退英文。
+- 设置「外观」新增以下外观项：
   - 模式：跟随系统 / 浅色 / 深色 / 纯黑（AMOLED）。
   - 启用 Monet 颜色（支持读取系统主题色，失败时回退默认色；关闭后折叠配色选项）。
   - 强调色 16 色、色彩风格 6 种、色彩标准 2 种（持久化并应用）。
