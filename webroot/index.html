@@ -1211,7 +1211,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.11.1 · KernelSU 模块（热安装即生效，无需重启）
+      v0.11.2 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1669,7 +1669,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.11.1 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.11.2 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1719,7 +1719,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.11.1';
+  var CURRENT_VERSION = 'v0.11.2';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -1787,6 +1787,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var _i18nTextSources = typeof WeakMap === 'function' ? new WeakMap() : null;
   var _i18nAttrSources = typeof WeakMap === 'function' ? new WeakMap() : null;
   var _i18nObserver = null;
+  var _i18nApplied = false;
 
   function i18nDict(lang) {
     if (_i18nDicts[lang]) return _i18nDicts[lang];
@@ -1834,6 +1835,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     var core = m ? m[2] : str;
     var trail = m ? m[3] : '';
     if (core && Object.prototype.hasOwnProperty.call(dict, core)) return lead + dict[core] + trail;
+    // 纯英文/数字/符号内容不可能命中中文词典键，直接返回，避免首屏遍历大量节点时反复扫描词典
+    if (!/[\u3400-\u9fff]/.test(str)) return str;
     var out = str;
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
@@ -1923,8 +1926,15 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     _resolvedLang = resolveLanguage(pref);
     document.documentElement.lang = _resolvedLang;
     var sel = $('languageSelect');
-    if (sel) sel.value = pref;
+    if (sel) {
+      sel.value = pref;
+      if (sel._customTrigger) syncCustomSelect(sel);
+    }
+    // 默认中文 UI 本身就是中文源文本，首次加载无需遍历整棵 DOM 树；
+    // 从其它语言切回中文时必须重新遍历，以便从缓存的源文本恢复。
+    if (_resolvedLang === 'zh-CN' && !_i18nApplied) return;
     translateTree(document.body);
+    _i18nApplied = _resolvedLang !== 'zh-CN';
   }
 
   function initI18n() {
@@ -1963,6 +1973,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   var _cfg = {};
 
+  // 解析 config.prop 的 KEY=VALUE 文本，兼容单双引号与 CRLF。
+  // 与后端 load_config 的格式保持一致；不执行配置内容，只做纯文本解析。
   function parseConfig(text) {
     var obj = {};
     String(text || '').replace(/\r/g, '').split('\n').forEach(function (line) {
@@ -1982,6 +1994,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return obj;
   }
 
+  // 把 _cfg 同步到各个开关、折叠区域和模块名输入框。
   function renderConfig() {
     KEYS.forEach(function (k) {
       var el = document.querySelector('input[data-key="' + k + '"]');
@@ -2006,6 +2019,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     updateNavBadges();
   }
 
+  // 读取持久化配置；失败时回退默认值（showError=true 时弹提示）。
   async function loadConfig(showError) {
     var r = await execSafe("cat '" + CFGPATH + "' 2>/dev/null");
     if (r.errno !== 0 || !r.out) {
@@ -2021,6 +2035,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   /* ---------- 状态 ---------- */
 
+  // 解析 ctl.sh status 输出的 KEY=VALUE 状态行。
   function parseKV(text) {
     var kv = {};
     String(text || '').replace(/\r/g, '').split('\n').forEach(function (line) {
@@ -2062,14 +2077,38 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   var _refreshing = false;
   var _interacting = 0;
+  var STATUS_CACHE_KEY = 'adb_control_status_cache';
+
+  // 首屏先用上次状态占位，避免等待 shell 返回期间显示“未知”；拿到实时状态后再覆盖
+  function loadStatusCache() {
+    try {
+      var raw = localStorage.getItem(STATUS_CACHE_KEY);
+      if (!raw) return false;
+      var kv = JSON.parse(raw);
+      if (kv && typeof kv === 'object') {
+        renderStatus(kv);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function saveStatusCache(kv) {
+    try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(kv)); } catch (e) {}
+  }
 
   async function refreshStatus() {
     if (_refreshing || _interacting > 0) return;
     _refreshing = true;
     try {
       var r = await execSafe("sh '" + CTL + "' status 2>/dev/null");
-      if (r.errno === 0 && r.out) renderStatus(parseKV(r.out));
-      else renderStatus({});
+      if (r.errno === 0 && r.out) {
+        var kv = parseKV(r.out);
+        renderStatus(kv);
+        saveStatusCache(kv);
+      } else {
+        renderStatus({});
+      }
     } finally {
       _refreshing = false;
     }
@@ -2083,6 +2122,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var _appsLoaded = false;
   var _saveChain = Promise.resolve();
 
+  // 串行化配置写入，避免快速连续点击应用复选框时多个 set-apps 并发覆盖。
   function serializeSave(fn) {
     var run = _saveChain.then(fn, fn);
     _saveChain = run.then(function () {}, function () {});
@@ -2116,6 +2156,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     updateNavBadges();
   }
 
+  // 渲染应用选择列表：按搜索框过滤，并显示包名与已选状态。
   function renderApps() {
     var box = $('appList');
     if (!box) return;
@@ -2204,6 +2245,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return map;
   }
 
+  // 加载用户安装的应用列表：
+  // 优先使用 KernelSU 的 pm API（多用户友好），没有时回退到 `pm list packages -3`。
+  // 该函数由功能页按需调用，不在首屏加载阶段执行。
   async function loadUserApps(showToast) {
     if (_appsLoading) return;
     _appsLoading = true;
@@ -2239,6 +2283,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
     if (showToast) toastMsg('应用列表已刷新');
     else if (r && r.errno !== 0) toastMsg('读取应用列表失败');
+  }
+
+  // 应用列表体积大且需要额外 shell / pm 查询，延迟到首次进入功能页时再加载，
+  // 避免拖慢 WebUI 首屏。
+  function ensureUserAppsLoaded() {
+    if (_appsLoaded || _appsLoading) return;
+    loadUserApps(false);
   }
 
   function saveAppList() {
@@ -2308,14 +2359,23 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       toastMsg('操作失败：' + (r.err || ('错误 ' + r.errno)));
       return;
     }
-    toastMsg(okMsg);
+    if (action === 'restart-watcher') {
+      var out = String(r.out || '');
+      var started = out.indexOf('WATCHER=started') >= 0;
+      toastMsg(started ? okMsg : '监听未启用（自动开关或相关功能已关闭）');
+    } else {
+      toastMsg(okMsg);
+    }
     setTimeout(refreshStatus, action === 'restart-watcher' ? 1200 : 350);
   }
 
   /* ---------- 自定义选择器 ---------- */
 
+  // 当前打开的自定义选择器状态：{ select: 原生 select 元素, trigger: 触发按钮 }
   var _customSelectOpen = null;
 
+  // 创建（或复用）全页面共用的浮层菜单容器；打开时会被移动到触发按钮的
+  // .select-wrap 容器中，以便相对按钮绝对定位并自动对齐右边缘。
   function ensureSelectMenu() {
     var menu = $('customSelectMenu');
     if (!menu) {
@@ -2329,6 +2389,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return menu;
   }
 
+  // 关闭当前浮层并恢复触发按钮的 aria-expanded 状态。
   function closeCustomSelect() {
     var menu = $('customSelectMenu');
     if (menu) menu.hidden = true;
@@ -2338,6 +2399,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     _customSelectOpen = null;
   }
 
+  // 根据触发按钮在视口中的位置决定菜单向上还是向下展开，
+  // 并按上下剩余空间动态限制 max-height，避免菜单超出屏幕。
   function positionSelectMenu(menu, trigger) {
     var rect = trigger.getBoundingClientRect();
     menu.style.left = '';
@@ -2350,6 +2413,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     menu.style.maxHeight = Math.min(320, openUp ? spaceAbove : spaceBelow) + 'px';
   }
 
+  // 打开指定下拉菜单：从原生 select 的 options 动态生成按钮列表，
+  // 点击选项后回写 select.value 并派发 change 事件，复用原有业务监听。
   function openCustomSelect(select, trigger) {
     var menu = ensureSelectMenu();
     if (_customSelectOpen && _customSelectOpen.select === select) {
@@ -2393,6 +2458,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (typeof translateTree === 'function') translateTree(menu);
   }
 
+  // 将原生 select 当前选中项的文字同步到自定义触发按钮。
   function syncCustomSelect(select) {
     if (!select || !select._customTrigger) return;
     var opt = select.options[select.selectedIndex];
@@ -2400,12 +2466,15 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (valEl) valEl.textContent = opt ? opt.textContent : '';
   }
 
+  // 批量同步所有自定义选择器按钮文字（语言/外观恢复后调用）。
   function syncAllSelectTriggers() {
     document.querySelectorAll('select.select-input').forEach(function (s) {
       syncCustomSelect(s);
     });
   }
 
+  // 增强单个原生 select：隐藏原生控件，创建胶囊按钮与 .select-wrap 容器。
+  // 原生 select 仍保留在 DOM 中，确保现有 JS 读取 .value 与监听 change 不受影响。
   function enhanceSelect(select) {
     if (!select || select._customEnhanced) return;
     select._customEnhanced = true;
@@ -2437,6 +2506,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     select.addEventListener('change', function () { syncCustomSelect(select); });
   }
 
+  // 初始化所有选择器，并注册统一的关闭逻辑（点击外部、Esc、缩放、滚动）。
   function enhanceAllSelects() {
     document.querySelectorAll('select.select-input').forEach(enhanceSelect);
     document.addEventListener('click', function (e) {
@@ -3023,6 +3093,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     });
   }
 
+  // 从 localStorage 读取外观配置，并对每个字段做白名单和范围校验，
+  // 防止旧版本配置、手动修改或异常值导致样式类名错误。
   function loadAppearance() {
     var a = {
       mode: 'auto', monet: true, accent: 'default',
@@ -3079,14 +3151,17 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return a;
   }
 
+  // 保存当前外观配置（JSON 字符串）；写入失败时静默忽略（如存储空间不足）。
   function saveAppearance() {
     try { localStorage.setItem('adb_control_appearance', JSON.stringify(_appearance)); } catch (e) {}
   }
 
+  // 读取本机保存的自定义壁纸（压缩后的 JPEG data URL）。
   function loadWallpaper() {
     try { _wallpaper = localStorage.getItem('adb_control_wallpaper') || ''; } catch (e) { _wallpaper = ''; }
   }
 
+  // 同步壁纸预览图、清除按钮禁用状态等界面元素。
   function updateWallpaperUI() {
     var preview = $('wallpaperPreview');
     var img = $('wallpaperImg');
@@ -3103,6 +3178,12 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (clearBtn) clearBtn.disabled = !_wallpaper;
   }
 
+  // 应用全部外观设置：
+  // - 主题模式 / Monet 动态色 / 强调色
+  // - 界面缩放、模糊开关、Material/Miuix 风格、液态玻璃
+  // - 底栏样式/渲染/位置/缩放/模糊
+  // - 自定义壁纸与暗度
+  // 并把状态写回所有设置控件，保持 UI 与配置一致。
   function applyAppearance() {
     var a = _appearance;
     var root = document.documentElement;
@@ -3260,6 +3341,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var _navIndicatorRaf = 0;
   var _navIndicatorSquishTimer = 0;
 
+  // 把底部导航的选中胶囊对齐到当前激活按钮。
+  // animate=true 时触发一次缩放回弹动画；实际位移动画由 CSS transform 过渡完成。
+  // 优先使用 offset* 布局坐标，避免阅读器缩放 / 底栏缩放时 getBoundingClientRect 重复缩放。
   function updateNavIndicator(animate) {
     var nav = document.querySelector('.bottom-nav');
     var indicator = $('navIndicator');
@@ -3308,6 +3392,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }, 380);
   }
 
+  // 使用单个 requestAnimationFrame 合并多次更新请求，减少页面切换时的布局抖动。
   function scheduleNavIndicator(animate) {
     if (typeof requestAnimationFrame === 'function') {
       if (_navIndicatorRaf) cancelAnimationFrame(_navIndicatorRaf);
@@ -3323,6 +3408,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var _navTouch = null;
   var _navDragEndTime = 0;
 
+  // 缓存每个导航按钮的几何信息，供拖拽时连续计算胶囊位置。
   function navButtonMetrics(nav) {
     var navRect = nav.getBoundingClientRect();
     return Array.prototype.map.call(nav.querySelectorAll('.nav-btn'), function (btn) {
@@ -3343,12 +3429,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     });
   }
 
+  // 拖拽时高亮当前悬停的导航目标，其余按钮恢复普通样式。
   function highlightNavTarget(nav, target) {
     nav.querySelectorAll('.nav-btn').forEach(function (btn) {
       btn.classList.toggle('nav-drag-target', btn === target);
     });
   }
 
+  // 直接把胶囊移动到给定几何位置（拖拽期间关闭过渡，实现手指跟随）。
   function moveIndicatorToMetric(metric) {
     var indicator = $('navIndicator');
     if (!indicator || !metric) return;
@@ -3369,6 +3457,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     };
   }
 
+  // 初始化底部导航“按住滑动选择”手势：
+  // - touchstart：记录起始位置与各按钮几何信息，并进入按住反馈状态；
+  // - touchmove：超过阈值后横向拖动，胶囊连续跟随手指，高亮最近标签；
+  // - touchend：松手后切换到最近标签；拖拽后的 click 会被暂时抑制，
+  //   避免触摸释放时同时触发一次原按钮点击。
   function initNavDrag() {
     var nav = document.querySelector('.bottom-nav');
     if (!nav || nav._navDragInit) return;
@@ -3542,6 +3635,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var _exitBackTimer = 0;
   var _exitRequested = false;
 
+  // 清除“连续返回退出”计数与超时定时器；切换到其它页面或取消操作时调用。
   function resetExitBack() {
     if (_exitBackTimer) {
       clearTimeout(_exitBackTimer);
@@ -3550,6 +3644,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     _exitBackCount = 0;
   }
 
+  // 调用 KernelSU WebUI 的退出接口；按兼容性依次尝试 ksu.exit()、内联库 exit()、
+  // 最后回退到 window.close()（普通浏览器可能被安全策略拦截）。
   function exitWebUI() {
     if (_exitRequested) return;
     _exitRequested = true;
@@ -3570,6 +3666,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     setTimeout(function () { _exitRequested = false; }, 600);
   }
 
+  // 记录一次主页返回操作：1.8 秒内累计满 3 次才退出，前两次提示剩余次数。
   function registerExitBack() {
     if (_exitRequested) return;
     _exitBackCount++;
@@ -3589,6 +3686,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }, EXIT_BACK_WINDOW);
   }
 
+  // 在主页历史栈中放一个“保护状态”，让系统返回键先触发 popstate，
+  // 而不是直接退出 WebUI；已有保护状态时不重复压栈。
   function ensureHomeGuard() {
     if (!_appearance.predictiveBack) return;
     try {
@@ -3597,6 +3696,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     } catch (e) {}
   }
 
+  // 统一返回入口：设置页先回到“通用”分类，其它页面先回主页，主页累计三次退出。
   function navigateBack() {
     if (_currentPage === 'settings' && _settingsTab !== 'general') {
       resetExitBack();
@@ -3694,6 +3794,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }, { passive: true });
   }
 
+  // 页面切换时即时回到顶部。
+  // 临时关闭 scroll-behavior，避免全局平滑滚动导致切换页面时出现缓慢滚动。
   function resetPageScroll() {
     var rootEl = document.documentElement;
     var previous = rootEl.style.scrollBehavior;
@@ -3702,6 +3804,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     rootEl.style.scrollBehavior = previous;
   }
 
+  // 核心页面切换函数：
+  // 1) 切换 .page.active；2) 同步导航按钮与标题；3) 维护预测性返回历史；
+  // 4) 首次进入功能页时按需加载应用列表；5) 更新底部导航胶囊。
   function showPage(name, opts) {
     if (name !== 'home' && name !== 'functions' && name !== 'settings') name = 'home';
     var prevPage = _currentPage;
@@ -3740,6 +3845,15 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (name === 'home') ensureHomeGuard();
     closeCustomSelect();
     scheduleNavIndicator(true);
+    if (name === 'functions') {
+      if (!_appsLoaded && !_appsLoading) {
+        var appBox = $('appList');
+        if (appBox) appBox.innerHTML = '<div class="appempty">正在加载应用列表…</div>';
+      }
+      deferTask(function () {
+        if (_currentPage === 'functions') ensureUserAppsLoaded();
+      }, 600);
+    }
   }
 
   /* ---------- 更新检测 ---------- */
@@ -3936,12 +4050,41 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
   }
 
+  // 把非关键任务推迟到首屏绘制后的空闲时间执行，避免阻塞 WebUI 打开速度
+  function deferTask(fn, timeout) {
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(function () { fn(); }, { timeout: timeout || 800 });
+    } else {
+      setTimeout(fn, 0);
+    }
+  }
+
+  // 首屏绘制完成后再执行的后台任务：系统取色、读取配置、状态与应用列表
+  function initDeferredData() {
+    deferTask(refreshSystemColors, 1200);
+    loadConfig(true).then(function () {
+      refreshStatus();
+      // 应用列表文件很小，直接读取以更新已选数量与角标；耗时的包名枚举仍按需加载。
+      loadAppList();
+    });
+    startTimer();
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        stopTimer();
+      } else if (_currentPage === 'home') {
+        loadConfig(false).then(refreshStatus);
+        startTimer();
+      }
+    });
+  }
+
   function init() {
     _appearance = loadAppearance();
     loadWallpaper();
     applyAppearance();
+    loadStatusCache();
     initI18n();
-    refreshSystemColors();
     try {
       var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
       if (mq && mq.addEventListener) mq.addEventListener('change', applyAppearance);
@@ -3976,21 +4119,12 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       renderStatus({});
       return;
     }
-
-    loadConfig(true).then(function () {
-      refreshStatus();
-      loadAppList().then(function () { loadUserApps(); });
-    });
-    startTimer();
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        stopTimer();
-      } else if (_currentPage === 'home') {
-        loadConfig(false).then(refreshStatus);
-        startTimer();
-      }
-    });
+    // 让浏览器先完成首屏绘制，再发起耗时较长的 shell / 系统查询
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { setTimeout(initDeferredData, 0); });
+    } else {
+      setTimeout(initDeferredData, 0);
+    }
   }
 
   // 延迟到脚本解析完成后再初始化，兼容部分 WebView 对 window 的初始化顺序

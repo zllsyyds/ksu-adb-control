@@ -7,6 +7,7 @@
 
 MODDIR="${1:-}"
 if [ -z "$MODDIR" ]; then
+    # 未显式传入模块目录时，按脚本所在位置推导出模块根目录。
     MODDIR=$(cd "${0%/*}/.." 2>/dev/null && pwd)
 fi
 [ -n "$MODDIR" ] || exit 1
@@ -23,6 +24,7 @@ fi
 
 echo $$ > "$WATCHER_PID_FILE" 2>/dev/null
 
+# 退出清理：只有 PID 文件仍指向自己时才删除，避免误删新监听进程写入的 PID。
 cleanup() {
     cur=""
     read -r cur < "$WATCHER_PID_FILE" 2>/dev/null
@@ -32,10 +34,12 @@ cleanup() {
     exit 0
 }
 
-# 父脚本退出时不跟随退出；正常终止/中断时清理 PID 文件
+# 忽略 SIGHUP，父脚本（service.sh / WebUI）退出后仍继续常驻；
+# 收到 TERM/INT 时正常清理 PID 文件再退出。
 trap '' HUP
 trap cleanup TERM INT
 
+# 追加监听日志；文件超过 8KB 时只保留最后 30 行，防止日志无限增长。
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$WATCHER_LOG" 2>/dev/null
     sz=$(wc -c < "$WATCHER_LOG" 2>/dev/null | tr -d ' ')
@@ -54,7 +58,9 @@ prev_sig=""
 last_front=""
 
 while true; do
+    # 每轮重新读取配置，WebUI 修改开关后无需重启监听进程即可生效。
     load_config
+    # 配置签名：即使 USB 状态没变，配置变化也要触发一次重应用。
     sig="${AUTO_SWITCH}|${PLUG_ADB_ON}|${UNPLUG_ADB_OFF}|${APP_GUARD}"
 
     # 自动开关总开关关闭或没有任何自动项目时，停止监听（之后仅保留状态查看）
@@ -66,7 +72,8 @@ while true; do
     usb=$(usb_state 2>/dev/null)
     [ "$usb" = "1" ] || usb=0
 
-    # 所选应用在前台时，关闭 USB 调试
+    # 应用保护：先快速判断是否有选中应用在运行，再读取前台包名。
+    # dumpsys 偶尔失败时沿用最近一次前台包名，避免 USB 调试状态来回抖动。
     guard=0
     front=""
     if [ "$APP_GUARD" = "开启" ] && [ -s "$APP_LIST_FILE" ] && any_selected_running; then
@@ -82,6 +89,8 @@ while true; do
         fi
     fi
 
+    # 只在 USB 状态、应用保护状态或配置发生变化时执行 apply_state，
+    # 避免每 2 秒重复写入系统设置。
     if [ "$usb" != "$prev_usb" ] || [ "$guard" != "$prev_guard" ] || [ "$sig" != "$prev_sig" ]; then
         apply_state "$usb" "$guard"
         # apply_state 内部会重新加载配置，这里使用最新值记录日志

@@ -1,8 +1,12 @@
 # KernelSU 模块安装脚本（由安装器 sourced 执行）
+# 注意：本文件不是独立运行的 sh 脚本，而是由安装器加载；
+# 因此不要使用 exit，也不要在顶层覆盖安装器变量。
 SKIPUNZIP=0
 
 command -v ui_print >/dev/null 2>&1 || ui_print() { echo "$1"; }
 
+# 优先使用安装器提供的 set_perm/set_perm_recursive 设置权限与 SELinux 上下文；
+# 老版本 KernelSU 没有这些函数时退回普通 chmod。
 if command -v set_perm >/dev/null 2>&1; then
     set_perm_recursive "$MODPATH" 0 0 0755 0644
     set_perm "$MODPATH/service.sh" 0 0 0755
@@ -22,14 +26,17 @@ fi
 # 注意：webroot 目录的权限与 SELinux 上下文由 KernelSU 安装器自动设置，
 # 官方文档要求不要自行修改该目录权限。
 
-# 清理安装目录内的旧状态文件
+# 清理安装目录内的旧状态文件（真正的持久状态在 /data/adb/disable_adb_inte/state）
 rm -rf "$MODPATH/state" 2>/dev/null
 
-# 持久化数据目录（位于模块目录之外，热安装/升级替换模块目录时不丢配置）
+# 持久化数据目录（位于模块目录之外，热安装/升级替换模块目录时不丢配置）。
+# DATA_DIR 必须与 bin/common.sh 中的默认路径保持一致。
 DATA_DIR=/data/adb/disable_adb_inte
 OLD_MOD=/data/adb/modules/disable_adb_inte
 mkdir -p "$DATA_DIR/state" 2>/dev/null
 
+# 首次安装迁移：旧版模块可能把配置/应用列表放在模块目录内，优先迁移过来；
+# 已存在持久化配置时不覆盖，保护用户设置。
 if [ ! -f "$DATA_DIR/config.prop" ]; then
     if [ -f "$OLD_MOD/config.prop" ]; then
         cp "$OLD_MOD/config.prop" "$DATA_DIR/config.prop" 2>/dev/null || true
@@ -42,7 +49,7 @@ if [ ! -f "$DATA_DIR/applist.txt" ] && [ -f "$OLD_MOD/applist.txt" ]; then
 fi
 chmod 644 "$DATA_DIR/config.prop" "$DATA_DIR/applist.txt" 2>/dev/null || true
 
-ui_print "- ADB 智能控制 v0.11.1 已安装"
+ui_print "- ADB 智能控制 v0.11.2 已安装"
 ui_print "- 插线自动开启 USB 调试，拔线自动关闭"
 ui_print "- 提供自动开关 USB 调试总开关，关闭后折叠选项并停止监听"
 ui_print "- 提供开发者选项独立开启/关闭按钮"
@@ -54,6 +61,7 @@ ui_print "- 开机时可分别关闭 USB 调试/开发者选项"
 # 按 KernelSU 官方“热安装”机制请求立即应用：
 # customize.sh 成功结束后，KernelSU 会用新版本替换模块目录并执行 hotinstall.sh，
 # 不留下 update 标记，管理器不会提示重启。
+# KSU_HAS_HOT_INSTALL 不同版本可能为 true/TRUE/1，因此三种都接受。
 case "${KSU_HAS_HOT_INSTALL:-}" in
     true|TRUE|1)
         export MODULE_HOT_INSTALL_REQUEST=true

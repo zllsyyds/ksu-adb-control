@@ -35,6 +35,8 @@ cmd="${1:-status}"
 
 case "$cmd" in
     status)
+        # 一次性输出 WebUI 需要的全部状态键值，供首页状态卡片解析显示。
+        # 输出格式固定为 KEY=VALUE，每行一个：USB/ADB/DEV/WATCHER/INTE。
         usb=$(usb_state 2>/dev/null)
         [ "$usb" = "1" ] || usb=0
 
@@ -68,6 +70,8 @@ case "$cmd" in
         ;;
 
     toggle)
+        # 切换一个布尔配置项。只允许白名单 KEY，防止把任意内容写进 config.prop。
+        # 写入后立即回读确认，并同步启动/停止后台监听进程。
         key="${2:-}"
         case "$key" in
             AUTO_SWITCH|PLUG_ADB_ON|UNPLUG_ADB_OFF|APP_GUARD|BOOT_UNLOAD_INTE|BOOT_CLOSE_ADB|BOOT_CLOSE_DEV) ;;
@@ -115,6 +119,8 @@ case "$cmd" in
         ;;
 
     set-apps)
+        # WebUI 保存应用列表：从标准输入读取原始文本，逐行校验为合法包名后
+        # 排序去重并原子替换 APP_LIST_FILE，避免读写过程中出现半截文件。
         mkdir -p "$STATE_DIR" 2>/dev/null
         tmp="$STATE_DIR/applist.tmp"
         tmp_out="$STATE_DIR/applist.out"
@@ -141,6 +147,8 @@ case "$cmd" in
         ;;
 
     set-modules)
+        # 保存需要开机卸载的内核模块列表；规范化空格/逗号并校验字符集，
+        # 配置文件中使用双引号包裹，方便 load_config source 时保留空格分隔列表。
         raw="${2:-}"
         norm=$(printf '%s' "$raw" | tr ',' ' ' | tr '\t' ' ' | tr -s ' ' | sed 's/^ *//;s/ *$//')
         valid=1
@@ -171,6 +179,9 @@ case "$cmd" in
         ;;
 
     save-base64)
+        # 内置更新下载使用：WebUI 将 ZIP 切成 base64 分块逐次写入。
+        # mode=reset 表示第一块（覆盖旧临时文件），其它值为追加。
+        # 只允许安全的 .zip 文件名，防止路径穿越。
         name="${2:-}"
         mode="${3:-}"
         case "$name" in
@@ -211,6 +222,8 @@ case "$cmd" in
         ;;
 
     finish-download)
+        # 合并完成：把 STATE_DIR 下的 .part 复制到用户可见下载目录，
+        # 校验期望字节数，成功后清理临时分块文件。
         name="${2:-}"
         expected="${3:-}"
         case "$name" in
@@ -255,6 +268,7 @@ case "$cmd" in
         ;;
 
     adb-on)
+        # 手动开启 USB 调试：只改 adb_enabled，不连带开启开发者选项。
         # 只开启 USB 调试，不连带开启开发者选项
         set_adb 1
         echo "ADB=$(adb_get) DEV=$(dev_get)"
@@ -291,9 +305,15 @@ case "$cmd" in
         ;;
 
     restart-watcher)
+        # 手动重启监听：先清理残留监听进程（只在安装/升级/手动重启时扫描 /proc），
+        # 再按当前配置决定是否启动；输出实际状态，避免配置关闭时误报“已启动”。
         cleanup_stray_watchers
         start_watcher
-        echo "WATCHER=started"
+        if watcher_alive; then
+            echo "WATCHER=started"
+        else
+            echo "WATCHER=stopped"
+        fi
         ;;
 
     *)

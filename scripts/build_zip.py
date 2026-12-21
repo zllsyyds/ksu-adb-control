@@ -31,10 +31,16 @@ FILES: dict[str, int] = {
     "webroot/locales.js": 0o644,
 }
 
+# 需要在 ZIP 中显式创建的目录条目；没有这些条目时部分解压工具不会创建空目录。
 DIRS = ("bin/", "webroot/")
 
 
 def read_version(module_prop: Path) -> str:
+    """从 module.prop 读取版本号，返回去掉前缀 v 的纯数字版本字符串。
+
+    例如 module.prop 中 version=v0.11.1 时返回 "0.11.1"；
+    读取失败时返回 "unknown"，由调用方生成兜底文件名。
+    """
     for line in module_prop.read_text(encoding="utf-8").splitlines():
         if line.startswith("version="):
             return line.split("=", 1)[1].strip().lstrip("v")
@@ -42,6 +48,13 @@ def read_version(module_prop: Path) -> str:
 
 
 def build() -> Path:
+    """按固定文件清单打包模块 ZIP，并输出 dist 与 packages 两份副本。
+
+    - 不包含 README / CHANGELOG / .git 等仓库文件，保持安装包最小化。
+    - 通过 ZipInfo.external_attr 写入可执行权限，确保 service.sh 等脚本可执行。
+    - packages/disable_adb_inte-v*.zip 只保留当前版本，供 WebUI 内置更新下载。
+    """
+    # 打包前先做完整性检查，缺文件时尽早失败并指出具体文件名。
     for name in FILES:
         path = ROOT / name
         if not path.is_file():
@@ -63,13 +76,14 @@ def build() -> Path:
             info.external_attr = (stat.S_IFREG | mode) << 16
             zf.writestr(info, (ROOT / name).read_bytes())
 
-    # 额外输出固定名称的 ZIP，便于下载/CI 上传
+    # 额外输出固定名称的 ZIP，便于下载/CI 上传；内容与版本包完全一致。
     alias = OUT_DIR / "disable_adb_inte.zip"
     alias.write_bytes(out.read_bytes())
     print(f"built {out} ({out.stat().st_size} bytes)")
     print(f"built {alias} ({alias.stat().st_size} bytes)")
 
-    # 仓库内置下载源：保留当前版本包，供 WebUI 通过 raw/jsDelivr 下载
+    # 仓库内置下载源：保留当前版本包，供 WebUI 通过 raw/jsDelivr 下载。
+    # 每次打包后删除旧版本副本，避免仓库体积持续增长。
     PACKAGES_DIR.mkdir(parents=True, exist_ok=True)
     pkg = PACKAGES_DIR / out.name
     pkg.write_bytes(out.read_bytes())

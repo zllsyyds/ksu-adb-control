@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.11.1` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.11.2` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v0.11.1`（versionCode 31，预发布） |
+| 当前版本 | `v0.11.2`（versionCode 32，预发布） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -179,6 +179,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.11.2 | 优化打开时 UI 首屏加载（延后 shell 查询、缓存状态、按需加载应用列表）；为模块脚本与 WebUI 补充详细注释；修复安全模式复核、监听清理与重启反馈等 bug | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.2) |
 | v0.11.1 | 新增主页连续返回三次退出，前两次提示剩余次数，兼容系统返回与边缘返回手势 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.1) |
 | v0.11.0 | 优化页面切换流畅度：移除平滑滚动与固定背景卡顿源，改用固定背景层，拆分液态玻璃模糊层，优化切页与设置面板过渡 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.0) |
 | v0.10.7 | 底部导航新增按住缩放反馈与触感，按住滑动改为实时跟随手指的丝滑连续定位 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.7) |
@@ -229,7 +230,7 @@ python3 scripts/build_zip.py
 - Bottom bar options: bottom-bar-only blur, blur strength, bottom bar style (default / new view / compact / docked), render mode (standard / liquid glass), position (high / middle / low), scale (80%–120%), smooth page transitions, and global liquid glass effect switch.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
 
-> **Pre-release status**: versions `v0.1.0`–`v0.11.1` are pre-release builds; no stable release has been published yet.
+> **Pre-release status**: versions `v0.1.0`–`v0.11.2` are pre-release builds; no stable release has been published yet.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者

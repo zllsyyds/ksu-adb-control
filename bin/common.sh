@@ -5,13 +5,15 @@
 # 调用方必须先设置 MODDIR
 # =========================================================
 
+# 持久化数据目录：故意放在模块目录之外，模块升级/热安装替换目录时不会丢配置。
 DATA_DIR="${DISABLE_ADB_DATA_DIR:-/data/adb/disable_adb_inte}"
-CONFIG="$DATA_DIR/config.prop"
-APP_LIST_FILE="$DATA_DIR/applist.txt"
-STATE_DIR="$DATA_DIR/state"
-WATCHER="$MODDIR/bin/usb_watch.sh"
+CONFIG="$DATA_DIR/config.prop"          # 用户配置（KEY=VALUE，可被 shell source）
+APP_LIST_FILE="$DATA_DIR/applist.txt"   # WebUI 选择的包名列表，每行一个包名
+STATE_DIR="$DATA_DIR/state"             # 运行状态、监听日志、下载临时文件
+WATCHER="$MODDIR/bin/usb_watch.sh"      # 后台监听脚本绝对路径
 WATCHER_PID_FILE="$STATE_DIR/watcher.pid"
 WATCHER_LOG="$STATE_DIR/watcher.log"
+# 允许测试环境覆盖 sysfs 路径，便于在非 Android 环境做单元测试。
 USB_SYSFS_ROOT="${USB_SYSFS_ROOT:-/sys/class/power_supply}"
 
 # 兼容不同品牌/机型的 root 命令路径
@@ -20,6 +22,8 @@ export PATH
 
 # 确保持久化数据目录存在：配置与应用列表放在模块目录之外，
 # 这样模块升级或热安装替换模块目录时不会丢失用户设置。
+# 确保持久化数据目录、状态目录存在，并在首次运行时从模块自带配置复制一份。
+# 注意：只做“不存在才复制”，不会覆盖用户已经修改过的配置。
 ensure_data_dir() {
     mkdir -p "$DATA_DIR" "$STATE_DIR" 2>/dev/null
     if [ ! -f "$CONFIG" ] && [ -f "$MODDIR/config.prop" ]; then
@@ -28,7 +32,8 @@ ensure_data_dir() {
     fi
 }
 
-# 读取配置：先赋默认值，再用 config.prop 覆盖
+# 读取配置：先赋默认值，再用 config.prop 覆盖；所有布尔开关只接受“开启/关闭”。
+# 调用方应保证 MODDIR 与 DATA_DIR 已设置（由本文件顶部完成）。
 load_config() {
     ensure_data_dir
     AUTO_SWITCH=开启
@@ -70,6 +75,7 @@ watcher_needed() {
     return 1
 }
 
+# 统一调用系统 settings 命令：优先依赖 PATH，找不到时回退到 /system/bin。
 settings_cmd() {
     if command -v settings >/dev/null 2>&1; then
         settings "$@"
@@ -80,23 +86,28 @@ settings_cmd() {
     fi
 }
 
+# 读取当前 USB 调试开关状态（1/0/空字符串），去掉换行和空格便于比较。
 adb_get() {
     settings_cmd get global adb_enabled 2>/dev/null | tr -d '\r\n '
 }
 
+# 读取当前开发者选项总开关状态（1/0/空字符串）。
 dev_get() {
     settings_cmd get global development_settings_enabled 2>/dev/null | tr -d '\r\n '
 }
 
+# 写入 USB 调试开关状态；失败时静默忽略，由调用方稍后通过状态刷新确认。
 set_adb() {
     settings_cmd put global adb_enabled "$1" 2>/dev/null || true
 }
 
+# 写入开发者选项开关状态；失败时静默忽略。
 set_dev() {
     settings_cmd put global development_settings_enabled "$1" 2>/dev/null || true
 }
 
 # 按配置卸载内核模块（默认 inte），兼容不同品牌的 rmmod 路径与 busybox。
+# 模块名只允许字母、数字、下划线和连字符，避免参数注入。
 # 调用前请先 load_config。
 unload_modules() {
     [ "$BOOT_UNLOAD_INTE" = "开启" ] || return 0
@@ -132,7 +143,8 @@ export_dir() {
     fi
 }
 
-# 导出诊断日志到用户可访问目录，供 WebUI「导出日志」调用
+# 导出诊断日志到用户可访问目录，供 WebUI「导出日志」调用。
+# 输出内容包含模块版本、实时状态、配置、应用列表、最近监听日志和模块加载情况。
 export_logs() {
     ts=$(date '+%Y%m%d-%H%M%S')
     exp_dir=$(export_dir)
@@ -182,7 +194,9 @@ export_logs() {
     return 0
 }
 
-# 根据数据线状态应用自动规则
+# 根据数据线状态应用自动规则。
+# 参数：$1=usb 状态（1 已连接 / 0 未连接），$2=应用保护状态（1 命中 / 0 未命中）。
+# 规则优先级：总开关关闭 > 应用保护 > 插线开启/拔线关闭。
 apply_state() {
     state="$1"
     guarded="${2:-0}"
@@ -211,7 +225,7 @@ apply_state() {
     fi
 }
 
-# 包名是否在应用列表中
+# 判断指定包名是否存在于 APP_LIST_FILE 中；空文件名或文件不存在返回失败。
 is_pkg_selected() {
     [ -n "$1" ] || return 1
     [ -r "$APP_LIST_FILE" ] || return 1
@@ -221,7 +235,8 @@ is_pkg_selected() {
     return 1
 }
 
-# 是否有选中的应用进程正在运行（只看进程，开销低）
+# 是否有选中的应用进程正在运行（只看进程名，不调用 dumpsys，开销低）。
+# 不同 Android 版本的 ps 参数差异较大，因此依次尝试多种格式。
 any_selected_running() {
     [ -s "$APP_LIST_FILE" ] || return 1
 
@@ -285,7 +300,8 @@ foreground_pkg() {
     echo "$pkg"
 }
 
-# 一次性判断当前是否处于“所选应用前台”状态
+# 一次性判断当前是否处于“所选应用前台”状态。
+# 取不到前台包名时按“选中应用仍在运行”保守处理，避免保护短暂失效。
 app_guard_active() {
     [ "$APP_GUARD" = "开启" ] || return 1
     [ -s "$APP_LIST_FILE" ] || return 1
@@ -299,7 +315,7 @@ app_guard_active() {
     is_pkg_selected "$pkg"
 }
 
-# 判定 sysfs 状态值是否表示已连接/开启
+# 判定 sysfs 状态值是否表示已连接/开启；兼容不同厂商的字符串格式。
 value_is_on() {
     case "$(printf '%s' "$1" | tr 'A-Z' 'a-z')" in
         1|true|yes|on|connected|configured|usb_connected) return 0 ;;
@@ -307,7 +323,13 @@ value_is_on() {
     return 1
 }
 
-# 输出 1=数据线已连接，0=未连接
+# 输出 1=数据线已连接，0=未连接。
+# 检测顺序：
+#   1) 优先读取 connected 类节点（最接近物理插线状态）；
+#   1b) 扫描其它名称包含 usb/pc_port/typec/otg 的 power_supply 子目录；
+#   1c) 兼容旧版 android_usb 节点；
+#   2) 没有 connected 节点时退回 online 节点；
+#   3) 最后用 dumpsys usb 兜底。
 usb_state() {
     connected_found=0
 
@@ -413,7 +435,8 @@ watcher_pid() {
     echo "$p"
 }
 
-# 监听进程是否存活
+# 监听进程是否存活：先检查 PID，再核对 /proc/<pid>/cmdline 是否确实是 usb_watch.sh，
+# 避免 PID 被其它进程复用后误判。
 watcher_alive() {
     p=$(watcher_pid) || return 1
     kill -0 "$p" 2>/dev/null || return 1
@@ -424,6 +447,7 @@ watcher_alive() {
     return 0
 }
 
+# 停止当前记录的监听进程并清理 PID 文件；不扫描 /proc，适合频繁调用。
 stop_watcher() {
     p=$(watcher_pid)
     if [ -n "$p" ] && watcher_alive; then
@@ -450,8 +474,9 @@ cleanup_stray_watchers() {
         esac
         rest="${ocmd#* }"
         second="${rest%% *}"
+        # 只清理本模块的监听脚本，避免误杀其它模块同名的进程
         case "$second" in
-            */usb_watch.sh|usb_watch.sh)
+            "$WATCHER"|"$MODDIR/bin/usb_watch.sh"|*/disable_adb_inte/bin/usb_watch.sh)
                 kill "$opid" 2>/dev/null || true
                 kill -9 "$opid" 2>/dev/null || true
                 ;;
@@ -460,6 +485,9 @@ cleanup_stray_watchers() {
     return 0
 }
 
+# 启动后台监听进程。
+# 调用前会重新读取配置并判断 watcher_needed：不需要监听时直接停止旧进程。
+# 使用 nohup（存在时）防止父脚本退出导致监听被挂断。
 start_watcher() {
     mkdir -p "$STATE_DIR" 2>/dev/null
     load_config

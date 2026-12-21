@@ -11,12 +11,18 @@
 # 注意：本脚本执行完毕后立即 exit，不循环；监听由独立脚本负责
 # =========================================================
 
-MODDIR=${0%/*}
+# 推导模块目录：正常由 KernelSU 以绝对路径执行；兼容从模块目录内手动执行。
+case "$0" in
+    */*) MODDIR=${0%/*} ;;
+    *) MODDIR=$(pwd) ;;
+esac
 
-# 加载公共函数与配置读取
+# 加载公共函数库；common.sh 会设置 DATA_DIR / CONFIG / WATCHER 等全局路径，
+# 并提供 load_config、unload_modules、start_watcher 等基础函数。
 . "$MODDIR/bin/common.sh"
 
-# 兼容在电脑上编辑配置后留下的 CRLF 换行，统一转成 LF
+# 兼容在电脑上编辑配置后留下的 CRLF 换行，统一转成 LF。
+# 这一步必须先于 load_config，否则值末尾的 \r 会导致“开启/关闭”判断失败。
 if [ -f "$CONFIG" ]; then
     sed -i 's/\r$//' "$CONFIG" 2>/dev/null || true
 fi
@@ -33,12 +39,14 @@ fi
 load_config
 
 # ---------------------------------------------------------
-# 卸载 inte 内核模块（失败忽略）
+# 按配置卸载 inte 等内核模块（具体列表由 UNLOAD_MODULES 决定）。
+# 失败时函数内部会忽略错误，避免影响后续开机流程。
 # ---------------------------------------------------------
 unload_modules
 
 # ---------------------------------------------------------
-# 等待系统开机完成（带超时保护）
+# 等待系统开机完成（带超时保护）。
+# 部分平板/慢速设备开机较慢，最多等待 240 秒；超时后直接退出，不阻塞后续流程。
 # ---------------------------------------------------------
 count=0
 while [ "$(getprop sys.boot_completed 2>/dev/null)" != "1" ]; do
@@ -48,10 +56,11 @@ while [ "$(getprop sys.boot_completed 2>/dev/null)" != "1" ]; do
 done
 
 # ---------------------------------------------------------
-# 第二次安全模式检测（开机后复核）
+# 第二次安全模式检测（开机后复核），防止等待期间进入安全模式后继续执行自动逻辑
 # ---------------------------------------------------------
 if [ "$(getprop ro.boot.safeboot 2>/dev/null)" = "1" ] || \
-   [ "$(getprop persist.sys.safemode 2>/dev/null)" = "1" ]; then
+   [ "$(getprop persist.sys.safemode 2>/dev/null)" = "1" ] || \
+   [ "$(getprop ro.bootmode 2>/dev/null)" = "safemode" ]; then
     exit 0
 fi
 
