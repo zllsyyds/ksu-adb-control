@@ -1211,7 +1211,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.11.0 · KernelSU 模块（热安装即生效，无需重启）
+      v0.11.1 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1669,7 +1669,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.11.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.11.1 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1719,7 +1719,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.11.0';
+  var CURRENT_VERSION = 'v0.11.1';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -3536,15 +3536,79 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     } catch (e) {}
   }
 
+  var EXIT_BACK_LIMIT = 3;
+  var EXIT_BACK_WINDOW = 1800;
+  var _exitBackCount = 0;
+  var _exitBackTimer = 0;
+  var _exitRequested = false;
+
+  function resetExitBack() {
+    if (_exitBackTimer) {
+      clearTimeout(_exitBackTimer);
+      _exitBackTimer = 0;
+    }
+    _exitBackCount = 0;
+  }
+
+  function exitWebUI() {
+    if (_exitRequested) return;
+    _exitRequested = true;
+    resetExitBack();
+    try {
+      if (typeof ksu !== 'undefined' && ksu && typeof ksu.exit === 'function') {
+        ksu.exit();
+        return;
+      }
+    } catch (e) {}
+    try {
+      if (typeof __ksuLib !== 'undefined' && __ksuLib && typeof __ksuLib.exit === 'function') {
+        __ksuLib.exit();
+        return;
+      }
+    } catch (e) {}
+    try { window.close(); } catch (e) {}
+    setTimeout(function () { _exitRequested = false; }, 600);
+  }
+
+  function registerExitBack() {
+    if (_exitRequested) return;
+    _exitBackCount++;
+    if (_exitBackTimer) {
+      clearTimeout(_exitBackTimer);
+      _exitBackTimer = 0;
+    }
+    if (_exitBackCount >= EXIT_BACK_LIMIT) {
+      _exitBackCount = 0;
+      exitWebUI();
+      return;
+    }
+    toastMsg(_exitBackCount === 1 ? '再返回 2 次退出' : '再返回 1 次退出');
+    _exitBackTimer = setTimeout(function () {
+      _exitBackCount = 0;
+      _exitBackTimer = 0;
+    }, EXIT_BACK_WINDOW);
+  }
+
+  function ensureHomeGuard() {
+    if (!_appearance.predictiveBack) return;
+    try {
+      if (history.state && history.state.adbHomeGuard) return;
+      history.pushState({ adbPage: 'home', adbHomeGuard: true }, '');
+    } catch (e) {}
+  }
+
   function navigateBack() {
     if (_currentPage === 'settings' && _settingsTab !== 'general') {
+      resetExitBack();
       showSettingsTab('general');
       return;
     }
     if (_currentPage !== 'home') {
+      resetExitBack();
       showPage('home');
       return;
     }
+    registerExitBack();
   }
 
   function switchPageByStep(step) {
@@ -3642,6 +3706,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (name !== 'home' && name !== 'functions' && name !== 'settings') name = 'home';
     var prevPage = _currentPage;
     var fromHistory = !!(opts && opts.fromHistory);
+    if (name !== prevPage) resetExitBack();
     _currentPage = name;
 
     var home = $('pageHome');
@@ -3672,6 +3737,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         if (history && history.pushState) history.pushState({ adbPage: name }, '');
       } catch (e) {}
     }
+    if (name === 'home') ensureHomeGuard();
     closeCustomSelect();
     scheduleNavIndicator(true);
   }
@@ -3890,6 +3956,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       if (!_appearance.predictiveBack) return;
       var st = e.state;
       var name = st && st.adbPage ? st.adbPage : 'home';
+      if (_currentPage === name) {
+        if (name === 'home') {
+          registerExitBack();
+          if (!_exitRequested) ensureHomeGuard();
+        }
+        return;
+      }
       showPage(name, { fromHistory: true });
     });
 

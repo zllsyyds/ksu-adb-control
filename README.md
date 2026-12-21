@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.11.0` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.11.1` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v0.11.0`（versionCode 30，预发布） |
+| 当前版本 | `v0.11.1`（versionCode 31，预发布） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -42,6 +42,7 @@
 - **底部导航与设置**：WebUI 底部导航包含「主页」「功能」「设置」；所有功能开关集中在「功能」页，主页保留状态与快捷功能；设置页提供「通用」「外观」分类，其中通用包含语言选择（完整 23 种语言分类）、更新检测、导出日志与关于；外观包含模式（跟随系统/浅色/深色/纯黑）、Monet 颜色、强调色、色彩风格、色彩标准，以及「界面」「导航」设置；日志保存到 Download 下载目录。
 - **界面与导航设置**：支持底栏背景模糊与强度调节、界面缩放 80%–110%、界面风格（默认/Material/Miuix）、全局液态玻璃效果、底栏样式（默认/新视图/紧凑/贴底）、渲染模式（标准/液态玻璃）、底栏位置（靠上/适中/靠下）、悬浮底栏缩放（80%–120%）、平滑切页、导航栏角标（已选应用数与已启用功能数）、预测性返回手势（屏幕边缘拖动预览并返回）、屏幕边缘横移返回手势、页面切换手势（跨轴拦截/仅边缘/关闭）。
 - **自定义主题壁纸**：可选择本地图片作为界面背景，自动压缩后保存到本机；支持调整壁纸暗度与清除壁纸。
+- **连续返回退出**：在主页连续返回三次可退出 WebUI，前两次提示剩余次数；1.8 秒内未继续返回则重新计数，兼容系统返回与边缘返回手势。
 - **更新检测与内置下载**：检测到新版本后提供「内置下载」和「前往仓库下载」两个选项；内置下载通过仓库 `packages/` 中的当前版本安装包（raw/jsDelivr 回退）获取并保存到系统 Download 下载目录，然后提示保存路径。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
 - **安全模式跳过**：检测 `ro.boot.safeboot`、`persist.sys.safemode`、`ro.bootmode`，任一命中即退出，避免安全模式下误操作。
@@ -178,6 +179,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.11.1 | 新增主页连续返回三次退出，前两次提示剩余次数，兼容系统返回与边缘返回手势 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.1) |
 | v0.11.0 | 优化页面切换流畅度：移除平滑滚动与固定背景卡顿源，改用固定背景层，拆分液态玻璃模糊层，优化切页与设置面板过渡 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.0) |
 | v0.10.7 | 底部导航新增按住缩放反馈与触感，按住滑动改为实时跟随手指的丝滑连续定位 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.7) |
 | v0.10.6 | 底部导航支持按住横向滑动选择页面；选择器浮层锚定触发按钮并自动上下展开，修复错位 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.6) |
@@ -227,7 +229,7 @@ python3 scripts/build_zip.py
 - Bottom bar options: bottom-bar-only blur, blur strength, bottom bar style (default / new view / compact / docked), render mode (standard / liquid glass), position (high / middle / low), scale (80%–120%), smooth page transitions, and global liquid glass effect switch.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
 
-> **Pre-release status**: versions `v0.1.0`–`v0.11.0` are pre-release builds; no stable release has been published yet.
+> **Pre-release status**: versions `v0.1.0`–`v0.11.1` are pre-release builds; no stable release has been published yet.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者
