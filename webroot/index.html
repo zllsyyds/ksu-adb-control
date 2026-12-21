@@ -825,7 +825,7 @@ h2 {
   border-radius: 999px;
   background: transparent;
   transform: translate3d(0, 0, 0);
-  transition: transform .34s cubic-bezier(.22, .61, .36, 1), opacity .2s ease;
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
   pointer-events: none;
   z-index: 0;
   will-change: transform;
@@ -837,7 +837,10 @@ h2 {
   inset: 0;
   border-radius: 999px;
   background: var(--indicator-bg, var(--selected-bg));
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), background .2s ease;
 }
+.nav-holding .nav-indicator::before { transform: scale(1.05); }
+.nav-dragging .nav-indicator::before { transform: scale(1.03); }
 .nav-indicator.nav-indicator-squish::before {
   animation: nav-pill-squish .34s cubic-bezier(.22, .61, .36, 1);
 }
@@ -862,18 +865,29 @@ h2 {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: color .2s ease, background .2s ease;
+  transition: color .2s ease, background .2s ease, transform .18s cubic-bezier(.22, 1, .36, 1);
 }
 .nav-btn svg { width: 20px; height: 20px; }
 .nav-btn.active { color: var(--primary); background: transparent; }
 .nav-dragging .nav-indicator { transition: none !important; }
-.nav-btn.nav-drag-target { color: var(--primary); }
+.nav-btn.nav-pressing {
+  color: var(--primary);
+  transform: scale(1.06);
+}
+.nav-btn.nav-drag-target {
+  color: var(--primary);
+  transform: scale(1.05);
+}
+.nav-btn.nav-pressing .nav-icon,
+.nav-btn.nav-drag-target .nav-icon { transform: scale(1.08); }
 .nav-icon {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   line-height: 0;
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
 }
 .nav-badge {
   position: absolute;
@@ -1166,7 +1180,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.10.6 · KernelSU 模块（热安装即生效，无需重启）
+      v0.10.7 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1624,7 +1638,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.10.6 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.10.7 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1674,7 +1688,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.10.6';
+  var CURRENT_VERSION = 'v0.10.7';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -3328,6 +3342,50 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     var nav = document.querySelector('.bottom-nav');
     if (!nav || nav._navDragInit) return;
     nav._navDragInit = true;
+    var dragRaf = 0;
+    var dragX = 0;
+
+    function updateDragPosition(clientX) {
+      var drag = _navTouch;
+      if (!drag || !drag.moved) return;
+      var nearest = null;
+      var best = Infinity;
+      drag.metrics.forEach(function (m) {
+        var dist = Math.abs(clientX - m.center);
+        if (dist < best) {
+          best = dist;
+          nearest = m;
+        }
+      });
+      if (!nearest) return;
+      var localX = (clientX - drag.navRect.left) * drag.scale;
+      var left = localX - nearest.width / 2;
+      var maxLeft = drag.maxRight - nearest.width;
+      if (left < drag.minLeft) left = drag.minLeft;
+      if (left > maxLeft) left = maxLeft;
+      moveIndicatorToMetric({
+        left: left,
+        top: nearest.top,
+        width: nearest.width,
+        height: nearest.height
+      });
+      if (drag.lastPage !== nearest.page) {
+        drag.lastPage = nearest.page;
+        highlightNavTarget(nav, nearest.btn);
+        if (navigator.vibrate) {
+          try { navigator.vibrate(6); } catch (e) {}
+        }
+      }
+    }
+
+    function scheduleDragPosition(clientX) {
+      dragX = clientX;
+      if (dragRaf) return;
+      dragRaf = requestAnimationFrame(function () {
+        dragRaf = 0;
+        updateDragPosition(dragX);
+      });
+    }
 
     nav.addEventListener('click', function (e) {
       if (Date.now() - _navDragEndTime < 250) {
@@ -3339,12 +3397,23 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     nav.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
       var touch = e.touches[0];
+      var navRect = nav.getBoundingClientRect();
+      var metrics = navButtonMetrics(nav);
+      var scale = (navRect.width && nav.offsetWidth) ? nav.offsetWidth / navRect.width : 1;
+      var pressedBtn = e.target && e.target.closest ? e.target.closest('.nav-btn') : null;
+      nav.classList.add('nav-holding');
+      if (pressedBtn) pressedBtn.classList.add('nav-pressing');
       _navTouch = {
         startX: touch.clientX,
         startY: touch.clientY,
         moved: false,
-        metrics: navButtonMetrics(nav),
-        lastPage: _currentPage
+        metrics: metrics,
+        navRect: navRect,
+        scale: scale,
+        minLeft: metrics.length ? metrics[0].left : 0,
+        maxRight: metrics.length ? metrics[metrics.length - 1].left + metrics[metrics.length - 1].width : 0,
+        lastPage: _currentPage,
+        pressedBtn: pressedBtn
       };
     }, { passive: true });
 
@@ -3356,34 +3425,30 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       if (!_navTouch.moved) {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
         if (Math.abs(dy) > Math.abs(dx)) {
+          nav.classList.remove('nav-holding');
+          if (_navTouch.pressedBtn) _navTouch.pressedBtn.classList.remove('nav-pressing');
           _navTouch = null;
           return;
         }
         _navTouch.moved = true;
+        nav.classList.remove('nav-holding');
+        if (_navTouch.pressedBtn) _navTouch.pressedBtn.classList.remove('nav-pressing');
         nav.classList.add('nav-dragging');
       }
       if (e.cancelable) e.preventDefault();
-      var nearest = null;
-      var best = Infinity;
-      _navTouch.metrics.forEach(function (m) {
-        var dist = Math.abs(touch.clientX - m.center);
-        if (dist < best) {
-          best = dist;
-          nearest = m;
-        }
-      });
-      if (nearest) {
-        _navTouch.lastPage = nearest.page;
-        moveIndicatorToMetric(nearest);
-        highlightNavTarget(nav, nearest.btn);
-      }
+      scheduleDragPosition(touch.clientX);
     }, { passive: false });
 
     function finishNavDrag(cancelled) {
       var drag = _navTouch;
       if (!drag) return;
       _navTouch = null;
-      nav.classList.remove('nav-dragging');
+      if (dragRaf) {
+        cancelAnimationFrame(dragRaf);
+        dragRaf = 0;
+      }
+      nav.classList.remove('nav-holding', 'nav-dragging');
+      if (drag.pressedBtn) drag.pressedBtn.classList.remove('nav-pressing');
       highlightNavTarget(nav, null);
       if (!drag.moved) return;
       _navDragEndTime = Date.now();
