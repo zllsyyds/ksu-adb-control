@@ -35,6 +35,11 @@ try {
   --selected-bg: rgba(47, 111, 237, .07);
   --radius: 18px;
   --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+  --glass-bg: rgba(255, 255, 255, .58);
+  --glass-fill: rgba(255, 255, 255, .36);
+  --glass-border: rgba(255, 255, 255, .72);
+  --glass-highlight: rgba(255, 255, 255, .85);
+  --glass-shadow: 0 8px 32px rgba(31, 38, 135, .14);
 }
 :root[data-theme="dark"] {
   --bg: #17181c;
@@ -55,6 +60,11 @@ try {
   --danger-bg: rgba(233, 70, 52, .18);
   --selected-bg: rgba(77, 141, 255, .14);
   --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
+  --glass-bg: rgba(35, 37, 43, .58);
+  --glass-fill: rgba(255, 255, 255, .08);
+  --glass-border: rgba(255, 255, 255, .14);
+  --glass-highlight: rgba(255, 255, 255, .12);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, .42);
 }
 :root[data-theme="amoled"] {
   --bg: #000000;
@@ -75,6 +85,11 @@ try {
   --danger-bg: rgba(233, 70, 52, .18);
   --selected-bg: rgba(77, 141, 255, .14);
   --shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 12px 32px rgba(0, 0, 0, .6);
+  --glass-bg: rgba(18, 18, 20, .62);
+  --glass-fill: rgba(255, 255, 255, .06);
+  --glass-border: rgba(255, 255, 255, .12);
+  --glass-highlight: rgba(255, 255, 255, .08);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, .55);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="amoled"]) {
@@ -96,6 +111,11 @@ try {
     --danger-bg: rgba(233, 70, 52, .18);
     --selected-bg: rgba(77, 141, 255, .14);
     --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
+    --glass-bg: rgba(35, 37, 43, .58);
+    --glass-fill: rgba(255, 255, 255, .08);
+    --glass-border: rgba(255, 255, 255, .14);
+    --glass-highlight: rgba(255, 255, 255, .12);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, .42);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -545,28 +565,10 @@ h2 {
 .select-input:focus { border-color: var(--primary); }
 .row > .select-input { max-width: 55%; }
 .appearance-color-body.collapsed { display: none; }
-.ui-blur .topbar {
-  position: sticky;
-  top: 0;
-  z-index: 7;
-  margin: 0 -8px;
-  padding: 10px 10px 14px;
-  background: rgba(255, 255, 255, .72);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border-radius: 0 0 18px 18px;
-}
-:root[data-theme="dark"] .ui-blur .topbar { background: rgba(35, 37, 43, .72); }
-:root[data-theme="amoled"] .ui-blur .topbar { background: rgba(0, 0, 0, .72); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="amoled"]) .ui-blur .topbar {
-    background: rgba(35, 37, 43, .72);
-  }
-}
 .ui-blur .bottom-nav {
   background: rgba(255, 255, 255, .72);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(var(--nav-blur, 24px)) saturate(180%);
+  backdrop-filter: blur(var(--nav-blur, 24px)) saturate(180%);
 }
 :root[data-theme="dark"] .ui-blur .bottom-nav { background: rgba(35, 37, 43, .72); }
 :root[data-theme="amoled"] .ui-blur .bottom-nav { background: rgba(12, 12, 13, .72); }
@@ -661,7 +663,8 @@ h2 {
   position: fixed;
   left: 50%;
   bottom: calc(12px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  transform: translateX(-50%) scale(var(--nav-scale, 1));
+  transform-origin: bottom center;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -671,9 +674,23 @@ h2 {
   border-radius: 999px;
   box-shadow: var(--shadow);
   z-index: 8;
+  transition: transform .2s ease, bottom .2s ease, padding .2s ease, background .2s ease;
+}
+.nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--selected-bg);
+  transition: transform .28s cubic-bezier(.22, .61, .36, 1), width .28s cubic-bezier(.22, .61, .36, 1), opacity .2s;
+  pointer-events: none;
+  z-index: 0;
 }
 .nav-btn {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -688,9 +705,10 @@ h2 {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
+  transition: color .2s ease, background .2s ease;
 }
 .nav-btn svg { width: 20px; height: 20px; }
-.nav-btn.active { color: var(--primary); background: var(--selected-bg); }
+.nav-btn.active { color: var(--primary); background: transparent; }
 .nav-badge {
   position: absolute;
   top: 2px;
@@ -712,11 +730,18 @@ h2 {
 .nav-compact .bottom-nav { padding: 4px 8px; gap: 2px; }
 .nav-compact .nav-btn { min-width: 64px; padding: 5px 12px; font-size: 10.5px; }
 .nav-compact .nav-btn svg { width: 18px; height: 18px; }
+.nav-new .bottom-nav { padding: 8px 14px; gap: 6px; border-radius: 30px; }
+.nav-new .nav-btn { min-width: 84px; padding: 8px 18px; }
+.nav-new .nav-btn svg { width: 22px; height: 22px; }
+.nav-pos-high .bottom-nav { bottom: calc(24px + env(safe-area-inset-bottom)); }
+.nav-pos-low .bottom-nav { bottom: calc(4px + env(safe-area-inset-bottom)); }
+.nav-pos-middle .bottom-nav { bottom: calc(12px + env(safe-area-inset-bottom)); }
 .nav-docked .bottom-nav {
   left: 0;
   right: 0;
   bottom: 0;
-  transform: none;
+  transform: scale(var(--nav-scale, 1));
+  transform-origin: bottom center;
   width: 100%;
   border-left: 0;
   border-right: 0;
@@ -724,6 +749,22 @@ h2 {
   border-radius: 18px 18px 0 0;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
   justify-content: space-around;
+}
+.nav-glass .bottom-nav {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+}
+.nav-glass .nav-indicator {
+  background: rgba(255, 255, 255, .32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 10px rgba(31, 38, 135, .12);
+}
+:root[data-theme="dark"] .nav-glass .nav-indicator,
+:root[data-theme="amoled"] .nav-glass .nav-indicator {
+  background: rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 .wallpaper-actions {
   display: flex;
@@ -803,6 +844,62 @@ body.predictive-back-snap {
 .ui-miuix .applist { border-radius: 16px; }
 .ui-miuix .app-search { border-radius: 12px; }
 .ui-miuix .settings-tabs { border-radius: 999px; }
+/* 全局液态玻璃效果 */
+.ui-liquid .card,
+.ui-liquid .modal-panel,
+.ui-liquid .topbar,
+.ui-liquid .bottom-nav {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+}
+.ui-liquid .stat,
+.ui-liquid .applist,
+.ui-liquid .settings-tabs,
+.ui-liquid .select-input,
+.ui-liquid .app-search,
+.ui-liquid .btn,
+.ui-liquid .mini-btn {
+  background: var(--glass-fill) !important;
+  border: 1px solid var(--glass-border) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+.ui-liquid .btn.primary {
+  background: linear-gradient(180deg, var(--primary), var(--primary-dark)) !important;
+  border-color: transparent !important;
+}
+.ui-liquid .btn.danger {
+  background: var(--danger-bg) !important;
+  border-color: transparent !important;
+}
+.ui-liquid .switch span {
+  background: var(--glass-fill);
+  border-color: var(--glass-border);
+}
+.ui-liquid .switch input:checked + span {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.ui-liquid .nav-indicator {
+  background: rgba(255, 255, 255, .32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+:root[data-theme="dark"] .ui-liquid .nav-indicator,
+:root[data-theme="amoled"] .ui-liquid .nav-indicator {
+  background: rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+/* 平滑切页 */
+.ui-smooth-page .page.active {
+  animation: page-in .22s ease-out;
+}
+@keyframes page-in {
+  from { opacity: .35; transform: translateY(6px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
 .foot {
   margin: 2px 6px 0;
   color: var(--tx2);
@@ -889,7 +986,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.9.0 · KernelSU 模块（热安装即生效，无需重启）
+      v0.10.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1177,10 +1274,20 @@ body.predictive-back-snap {
         <div class="row">
           <div>
             <div class="row-title">模糊</div>
-            <div class="row-desc">启用顶栏和底栏的模糊效果</div>
+            <div class="row-desc">仅启用底栏的背景模糊效果</div>
           </div>
           <label class="switch">
             <input type="checkbox" id="blurToggle">
+            <span></span>
+          </label>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">全局液态玻璃</div>
+            <div class="row-desc">为整个界面启用液态玻璃视觉效果</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="liquidGlassToggle">
             <span></span>
           </label>
         </div>
@@ -1200,14 +1307,66 @@ body.predictive-back-snap {
       <section class="card" aria-label="导航">
         <div class="row">
           <div>
-            <div class="row-title">悬浮底栏</div>
+            <div class="row-title">底栏样式</div>
             <div class="row-desc">选择底部导航栏样式</div>
           </div>
-          <select id="navStyleSelect" class="select-input" aria-label="悬浮底栏">
+          <select id="navStyleSelect" class="select-input" aria-label="底栏样式">
             <option value="default">默认</option>
+            <option value="new">新视图</option>
             <option value="compact">紧凑</option>
             <option value="docked">贴底</option>
           </select>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">渲染模式</div>
+            <div class="row-desc">选择底栏渲染模式</div>
+          </div>
+          <select id="navRenderSelect" class="select-input" aria-label="渲染模式">
+            <option value="standard">标准</option>
+            <option value="glass">液态玻璃</option>
+          </select>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">底栏位置</div>
+            <div class="row-desc">选择悬浮底栏的垂直位置</div>
+          </div>
+          <select id="navPositionSelect" class="select-input" aria-label="底栏位置">
+            <option value="high">靠上</option>
+            <option value="middle">适中</option>
+            <option value="low">靠下</option>
+          </select>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">平滑切页</div>
+            <div class="row-desc">页面切换时播放平滑过渡动画</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="smoothPageToggle">
+            <span></span>
+          </label>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">悬浮底栏缩放</div>
+            <div class="row-desc">调整底栏显示比例</div>
+          </div>
+          <span id="navScaleValue" class="scale-value">100%</span>
+        </div>
+        <div class="scale-control">
+          <input id="navScale" type="range" min="80" max="120" step="5" value="100" aria-label="悬浮底栏缩放">
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">背景模糊</div>
+            <div class="row-desc">调整底栏背景模糊强度</div>
+          </div>
+          <span id="navBlurValue" class="scale-value">100%</span>
+        </div>
+        <div class="scale-control">
+          <input id="navBlur" type="range" min="0" max="100" step="5" value="100" aria-label="背景模糊">
         </div>
         <div class="row">
           <div>
@@ -1275,11 +1434,12 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.9.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.10.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
   <nav class="bottom-nav" aria-label="页面导航">
+    <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
     <button class="nav-btn active" type="button" data-page="home" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
       <span>主页</span>
@@ -1318,7 +1478,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.9.0';
+  var CURRENT_VERSION = 'v0.10.0';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -2050,7 +2210,59 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (navStyleSelect) {
       navStyleSelect.addEventListener('change', function () {
         var v = navStyleSelect.value;
-        if (v === 'default' || v === 'compact' || v === 'docked') _appearance.navStyle = v;
+        if (v === 'default' || v === 'new' || v === 'compact' || v === 'docked') _appearance.navStyle = v;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var navRenderSelect = $('navRenderSelect');
+    if (navRenderSelect) {
+      navRenderSelect.addEventListener('change', function () {
+        var v = navRenderSelect.value;
+        if (v === 'standard' || v === 'glass') _appearance.navRender = v;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var navPositionSelect = $('navPositionSelect');
+    if (navPositionSelect) {
+      navPositionSelect.addEventListener('change', function () {
+        var v = navPositionSelect.value;
+        if (v === 'high' || v === 'middle' || v === 'low') _appearance.navPosition = v;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var smoothPageToggle = $('smoothPageToggle');
+    if (smoothPageToggle) {
+      smoothPageToggle.addEventListener('change', function () {
+        _appearance.smoothPage = smoothPageToggle.checked;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var navScale = $('navScale');
+    if (navScale) {
+      navScale.addEventListener('input', function () {
+        var el = $('navScaleValue');
+        if (el) el.textContent = (Number(navScale.value) || 100) + '%';
+      });
+      navScale.addEventListener('change', function () {
+        var val = Number(navScale.value) || 100;
+        _appearance.navScale = Math.max(80, Math.min(120, Math.round(val)));
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var navBlur = $('navBlur');
+    if (navBlur) {
+      navBlur.addEventListener('input', function () {
+        var el = $('navBlurValue');
+        if (el) el.textContent = (Number(navBlur.value) || 0) + '%';
+      });
+      navBlur.addEventListener('change', function () {
+        var val = Number(navBlur.value) || 0;
+        _appearance.navBlur = Math.max(0, Math.min(100, Math.round(val)));
         saveAppearance();
         applyAppearance();
       });
@@ -2094,6 +2306,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       uiStyleSelect.addEventListener('change', function () {
         var v = uiStyleSelect.value;
         if (v === 'default' || v === 'material' || v === 'miuix') _appearance.uiStyle = v;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var liquidGlassToggle = $('liquidGlassToggle');
+    if (liquidGlassToggle) {
+      liquidGlassToggle.addEventListener('change', function () {
+        _appearance.liquidGlass = liquidGlassToggle.checked;
         saveAppearance();
         applyAppearance();
       });
@@ -2291,7 +2511,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     swipeBack: true,
     pageGesture: 'crossAxis',
     uiStyle: 'default',
-    wallpaperDim: 35
+    wallpaperDim: 35,
+    liquidGlass: false,
+    navRender: 'standard',
+    navPosition: 'middle',
+    smoothPage: true,
+    navScale: 100,
+    navBlur: 100
   };
 
   function hexToHsl(hex) {
@@ -2401,7 +2627,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       paletteStyle: 'TonalSpot', colorSpec: 'SPEC_2025', interfaceScale: 100,
       blur: true, navStyle: 'default', navBadge: true,
       predictiveBack: true, swipeBack: true, pageGesture: 'crossAxis',
-      uiStyle: 'default', wallpaperDim: 35
+      uiStyle: 'default', wallpaperDim: 35,
+      liquidGlass: false, navRender: 'standard', navPosition: 'middle',
+      smoothPage: true, navScale: 100, navBlur: 100
     };
     try {
       var raw = localStorage.getItem('adb_control_appearance');
@@ -2417,7 +2645,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
             a.interfaceScale = Math.max(80, Math.min(110, Math.round(p.interfaceScale)));
           }
           if (typeof p.blur === 'boolean') a.blur = p.blur;
-          if (p.navStyle === 'default' || p.navStyle === 'compact' || p.navStyle === 'docked') a.navStyle = p.navStyle;
+          if (p.navStyle === 'default' || p.navStyle === 'new' || p.navStyle === 'compact' || p.navStyle === 'docked') a.navStyle = p.navStyle;
           if (typeof p.navBadge === 'boolean') a.navBadge = p.navBadge;
           if (typeof p.predictiveBack === 'boolean') a.predictiveBack = p.predictiveBack;
           if (typeof p.swipeBack === 'boolean') a.swipeBack = p.swipeBack;
@@ -2425,6 +2653,16 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
           if (p.uiStyle === 'default' || p.uiStyle === 'material' || p.uiStyle === 'miuix') a.uiStyle = p.uiStyle;
           if (typeof p.wallpaperDim === 'number' && isFinite(p.wallpaperDim)) {
             a.wallpaperDim = Math.max(0, Math.min(80, Math.round(p.wallpaperDim)));
+          }
+          if (typeof p.liquidGlass === 'boolean') a.liquidGlass = p.liquidGlass;
+          if (p.navRender === 'standard' || p.navRender === 'glass') a.navRender = p.navRender;
+          if (p.navPosition === 'high' || p.navPosition === 'middle' || p.navPosition === 'low') a.navPosition = p.navPosition;
+          if (typeof p.smoothPage === 'boolean') a.smoothPage = p.smoothPage;
+          if (typeof p.navScale === 'number' && isFinite(p.navScale)) {
+            a.navScale = Math.max(80, Math.min(120, Math.round(p.navScale)));
+          }
+          if (typeof p.navBlur === 'number' && isFinite(p.navBlur)) {
+            a.navBlur = Math.max(0, Math.min(100, Math.round(p.navBlur)));
           }
         }
       } else {
@@ -2504,8 +2742,17 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     root.classList.toggle('ui-blur', !!a.blur);
     root.classList.toggle('nav-compact', a.navStyle === 'compact');
     root.classList.toggle('nav-docked', a.navStyle === 'docked');
+    root.classList.toggle('nav-new', a.navStyle === 'new');
+    root.classList.toggle('nav-glass', a.navRender === 'glass');
+    root.classList.toggle('nav-pos-high', a.navPosition === 'high');
+    root.classList.toggle('nav-pos-middle', a.navPosition === 'middle');
+    root.classList.toggle('nav-pos-low', a.navPosition === 'low');
+    root.classList.toggle('ui-smooth-page', !!a.smoothPage);
+    root.classList.toggle('ui-liquid', !!a.liquidGlass);
     root.classList.toggle('ui-material', a.uiStyle === 'material');
     root.classList.toggle('ui-miuix', a.uiStyle === 'miuix');
+    root.style.setProperty('--nav-scale', String(a.navScale / 100));
+    root.style.setProperty('--nav-blur', (a.navBlur / 100 * 24).toFixed(1) + 'px');
     if (_wallpaper) {
       root.style.setProperty('--wallpaper-image', 'url("' + _wallpaper + '")');
       root.style.setProperty('--wallpaper-dim',
@@ -2545,12 +2792,29 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (pageGesture) pageGesture.value = a.pageGesture;
     var uiStyle = $('uiStyleSelect');
     if (uiStyle) uiStyle.value = a.uiStyle;
+    var liquidGlass = $('liquidGlassToggle');
+    if (liquidGlass) liquidGlass.checked = !!a.liquidGlass;
+    var navRender = $('navRenderSelect');
+    if (navRender) navRender.value = a.navRender;
+    var navPosition = $('navPositionSelect');
+    if (navPosition) navPosition.value = a.navPosition;
+    var smoothPage = $('smoothPageToggle');
+    if (smoothPage) smoothPage.checked = !!a.smoothPage;
+    var navScale = $('navScale');
+    if (navScale) navScale.value = String(a.navScale);
+    var navScaleVal = $('navScaleValue');
+    if (navScaleVal) navScaleVal.textContent = a.navScale + '%';
+    var navBlur = $('navBlur');
+    if (navBlur) navBlur.value = String(a.navBlur);
+    var navBlurVal = $('navBlurValue');
+    if (navBlurVal) navBlurVal.textContent = a.navBlur + '%';
     var wallpaperDim = $('wallpaperDim');
     if (wallpaperDim) wallpaperDim.value = String(a.wallpaperDim);
     var wallpaperDimVal = $('wallpaperDimValue');
     if (wallpaperDimVal) wallpaperDimVal.textContent = a.wallpaperDim + '%';
     updateWallpaperUI();
     updateNavBadges();
+    updateNavIndicator();
   }
 
   function updateNavBadges() {
@@ -2579,6 +2843,26 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       funcBadge.hidden = true;
       funcBadge.textContent = '';
     }
+  }
+
+  function updateNavIndicator() {
+    var nav = document.querySelector('.bottom-nav');
+    var indicator = $('navIndicator');
+    if (!nav || !indicator) return;
+    var active = nav.querySelector('.nav-btn.active');
+    if (!active) {
+      indicator.style.opacity = '0';
+      return;
+    }
+    var navRect = nav.getBoundingClientRect();
+    var btnRect = active.getBoundingClientRect();
+    if (!btnRect.width || !navRect.width) {
+      indicator.style.opacity = '0';
+      return;
+    }
+    indicator.style.opacity = '1';
+    indicator.style.width = btnRect.width + 'px';
+    indicator.style.transform = 'translateX(' + (btnRect.left - navRect.left) + 'px)';
   }
 
   /* ---------- 页面切换 ---------- */
@@ -2746,6 +3030,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         if (history && history.pushState) history.pushState({ adbPage: name }, '');
       } catch (e) {}
     }
+    setTimeout(updateNavIndicator, 0);
   }
 
   /* ---------- 更新检测 ---------- */
@@ -2956,6 +3241,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     showPage('home');
     syncPredictiveBackState();
     initGestures();
+    window.addEventListener('resize', function () { setTimeout(updateNavIndicator, 0); });
     window.addEventListener('popstate', function (e) {
       if (!_appearance.predictiveBack) return;
       var st = e.state;

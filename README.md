@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.9.0` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.10.0` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v0.9.0`（versionCode 21，预发布） |
+| 当前版本 | `v0.10.0`（versionCode 22，预发布） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -40,7 +40,7 @@
 - **多品牌 / 平板兼容**：扩大 USB 状态节点与 `android_usb`/`dumpsys usb` 回退；前台应用解析兼容更多 `dumpsys` 输出格式；`ps` 增加旧版回退；`settings`/`rmmod` 兼容系统路径、busybox 与 KernelSU busybox；开机等待启动完成超时延长到 240 秒；WebUI 在宽屏/平板上自动加宽并改为四列状态卡片。
 - **WebUI 实时控制**：状态卡片、自动开关（含应用选择器）、开机行为、快捷操作全部在 KernelSU 管理器的 WebUI 中完成。自动开关关闭后折叠下方选项；开机卸载开关关闭后折叠模块名输入区；切换开关时先立即更新界面，再在后台同步配置，减少卡顿。
 - **底部导航与设置**：WebUI 底部导航包含「主页」「功能」「设置」；所有功能开关集中在「功能」页，主页保留状态与快捷功能；设置页提供「通用」「外观」分类，其中通用包含语言选择（完整 23 种语言分类）、更新检测、导出日志与关于；外观包含模式（跟随系统/浅色/深色/纯黑）、Monet 颜色、强调色、色彩风格、色彩标准，以及「界面」「导航」设置；日志保存到 Download 下载目录。
-- **界面与导航设置**：支持顶栏/底栏模糊、界面缩放 80%–110%、界面风格（默认/Material/Miuix）、悬浮底栏样式（默认/紧凑/贴底）、导航栏角标（已选应用数与已启用功能数）、预测性返回手势（屏幕边缘拖动预览并返回）、屏幕边缘横移返回手势、页面切换手势（跨轴拦截/仅边缘/关闭）。
+- **界面与导航设置**：支持底栏背景模糊与强度调节、界面缩放 80%–110%、界面风格（默认/Material/Miuix）、全局液态玻璃效果、底栏样式（默认/新视图/紧凑/贴底）、渲染模式（标准/液态玻璃）、底栏位置（靠上/适中/靠下）、悬浮底栏缩放（80%–120%）、平滑切页、导航栏角标（已选应用数与已启用功能数）、预测性返回手势（屏幕边缘拖动预览并返回）、屏幕边缘横移返回手势、页面切换手势（跨轴拦截/仅边缘/关闭）。
 - **自定义主题壁纸**：可选择本地图片作为界面背景，自动压缩后保存到本机；支持调整壁纸暗度与清除壁纸。
 - **更新检测与内置下载**：检测到新版本后提供「内置下载」和「前往仓库下载」两个选项；内置下载通过仓库 `packages/` 中的当前版本安装包（raw/jsDelivr 回退）获取并保存到系统 Download 下载目录，然后提示保存路径。
 - **热安装即生效**：`customize.sh` 按 KernelSU 官方热安装机制导出 `MODULE_HOT_INSTALL_REQUEST=true` 和 `MODULE_HOT_RUN_SCRIPT=hotinstall.sh`；安装成功后 KernelSU 会立即替换模块目录并执行 `hotinstall.sh`，无需重启。老版本 KernelSU 不支持热安装时会回退为重启后生效。
@@ -178,6 +178,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.10.0 | 模糊仅作用于底栏；新增底栏样式/渲染模式/位置/缩放/背景模糊/平滑切页与滑动指示器；新增全局液态玻璃效果开关 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.0) |
 | v0.9.0 | 修复预测性返回手势并增加拖动预览；新增 Material/Miuix 界面风格与自定义主题壁纸 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.9.0) |
 | v0.8.0 | 设置外观新增界面与导航分区：模糊、界面缩放、悬浮底栏样式、导航栏角标、预测性返回手势、横移返回手势与页面切换手势 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.8.0) |
 | v0.7.0 | 设置通用新增语言选择（完整语言分类），外观补齐全部外观选项，移除右上角颜色按钮，README 增加英文介绍 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.7.0) |
@@ -213,11 +214,12 @@ python3 scripts/build_zip.py
 - Unloads `inte` at boot (system anti-cheat kernel module); the list of kernel modules to unload is configurable in the WebUI.
 - Independent buttons for enabling/disabling Developer options and quick USB debugging actions.
 - KernelSU WebUI with Home / Functions / Settings pages, a General/Appearance settings layout, language selection (23 languages plus follow system), update checks for stable and pre-release channels, built-in update download to the Download folder, and log export.
-- Interface and navigation settings: top/bottom bar blur, interface scale (80%–110%), floating bottom bar style (default / compact / docked), navigation badges (selected apps and enabled features), predictive back gesture, edge swipe-back gesture, and page switch gesture (cross-axis intercept / edge only / off).
+- Interface and navigation settings: bottom-bar-only blur, interface scale (80%–110%), bottom bar style (default / new view / compact / docked), navigation badges (selected apps and enabled features), predictive back gesture, edge swipe-back gesture, and page switch gesture (cross-axis intercept / edge only / off).
 - Interface styles: Default, Material, and Miuix; custom theme wallpaper with local image picker, dimming slider, and clear option.
+- Bottom bar options: bottom-bar-only blur, blur strength, bottom bar style (default / new view / compact / docked), render mode (standard / liquid glass), position (high / middle / low), scale (80%–120%), smooth page transitions, and global liquid glass effect switch.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
 
-> **Pre-release status**: versions `v0.1.0`–`v0.9.0` are pre-release builds; no stable release has been published yet.
+> **Pre-release status**: versions `v0.1.0`–`v0.10.0` are pre-release builds; no stable release has been published yet.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者
