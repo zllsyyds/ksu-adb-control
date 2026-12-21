@@ -540,6 +540,36 @@ h2 {
 .select-input:focus { border-color: var(--primary); }
 .row > .select-input { max-width: 55%; }
 .appearance-color-body.collapsed { display: none; }
+.ui-blur .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 7;
+  margin: 0 -8px;
+  padding: 10px 10px 14px;
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-radius: 0 0 18px 18px;
+}
+:root[data-theme="dark"] .ui-blur .topbar { background: rgba(35, 37, 43, .72); }
+:root[data-theme="amoled"] .ui-blur .topbar { background: rgba(0, 0, 0, .72); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="amoled"]) .ui-blur .topbar {
+    background: rgba(35, 37, 43, .72);
+  }
+}
+.ui-blur .bottom-nav {
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+:root[data-theme="dark"] .ui-blur .bottom-nav { background: rgba(35, 37, 43, .72); }
+:root[data-theme="amoled"] .ui-blur .bottom-nav { background: rgba(12, 12, 13, .72); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="amoled"]) .ui-blur .bottom-nav {
+    background: rgba(35, 37, 43, .72);
+  }
+}
 .scale-control {
   padding: 0 0 14px;
 }
@@ -638,6 +668,7 @@ h2 {
   z-index: 8;
 }
 .nav-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -655,6 +686,40 @@ h2 {
 }
 .nav-btn svg { width: 20px; height: 20px; }
 .nav-btn.active { color: var(--primary); background: var(--selected-bg); }
+.nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.nav-badge[hidden] { display: none; }
+.nav-compact .bottom-nav { padding: 4px 8px; gap: 2px; }
+.nav-compact .nav-btn { min-width: 64px; padding: 5px 12px; font-size: 10.5px; }
+.nav-compact .nav-btn svg { width: 18px; height: 18px; }
+.nav-docked .bottom-nav {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: 100%;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  justify-content: space-around;
+}
 .foot {
   margin: 2px 6px 0;
   color: var(--tx2);
@@ -741,7 +806,7 @@ h2 {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.7.0 · KernelSU 模块（热安装即生效，无需重启）
+      v0.8.0 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -987,6 +1052,20 @@ h2 {
             </select>
           </div>
         </div>
+      </section>
+
+      <h2>界面</h2>
+      <section class="card" aria-label="界面">
+        <div class="row">
+          <div>
+            <div class="row-title">模糊</div>
+            <div class="row-desc">启用顶栏和底栏的模糊效果</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="blurToggle">
+            <span></span>
+          </label>
+        </div>
         <div class="row">
           <div>
             <div class="row-title">界面缩放</div>
@@ -996,6 +1075,62 @@ h2 {
         </div>
         <div class="scale-control">
           <input id="interfaceScale" type="range" min="80" max="110" step="5" value="100" aria-label="界面缩放">
+        </div>
+      </section>
+
+      <h2>导航</h2>
+      <section class="card" aria-label="导航">
+        <div class="row">
+          <div>
+            <div class="row-title">悬浮底栏</div>
+            <div class="row-desc">选择底部导航栏样式</div>
+          </div>
+          <select id="navStyleSelect" class="select-input" aria-label="悬浮底栏">
+            <option value="default">默认</option>
+            <option value="compact">紧凑</option>
+            <option value="docked">贴底</option>
+          </select>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">导航栏角标</div>
+            <div class="row-desc">在导航栏显示已选应用和已启用功能数量</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="navBadgeToggle">
+            <span></span>
+          </label>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">预测性返回手势</div>
+            <div class="row-desc">启用对预测性返回手势的支持</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="predictiveBackToggle">
+            <span></span>
+          </label>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">横移返回手势</div>
+            <div class="row-desc">从屏幕边缘横移返回上一页</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="swipeBackToggle">
+            <span></span>
+          </label>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">页面切换手势</div>
+            <div class="row-desc">左右滑动切换主页、功能与设置</div>
+          </div>
+          <select id="pageGestureSelect" class="select-input" aria-label="页面切换手势">
+            <option value="crossAxis">跨轴拦截</option>
+            <option value="edge">仅边缘</option>
+            <option value="off">关闭</option>
+          </select>
         </div>
       </section>
     </div>
@@ -1022,7 +1157,7 @@ h2 {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.7.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.8.0 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1030,10 +1165,12 @@ h2 {
     <button class="nav-btn active" type="button" data-page="home" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
       <span>主页</span>
+      <span class="nav-badge" id="badgeHome" hidden></span>
     </button>
     <button class="nav-btn" type="button" data-page="functions">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="2"/></svg>
       <span>功能</span>
+      <span class="nav-badge" id="badgeFunctions" hidden></span>
     </button>
     <button class="nav-btn" type="button" data-page="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1063,7 +1200,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.7.0';
+  var CURRENT_VERSION = 'v0.8.0';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -1347,6 +1484,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
     var modInput = $('unloadModules');
     if (modInput && document.activeElement !== modInput) modInput.value = _cfg.UNLOAD_MODULES || 'inte';
+    updateNavBadges();
   }
 
   async function loadConfig(showError) {
@@ -1456,6 +1594,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   function updateAppCount() {
     var el = $('appCount');
     if (el) el.textContent = '已选 ' + _selected.size + ' 个应用';
+    updateNavBadges();
   }
 
   function renderApps() {
@@ -1781,6 +1920,57 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         applyAppearance();
       });
     }
+    var blurToggle = $('blurToggle');
+    if (blurToggle) {
+      blurToggle.addEventListener('change', function () {
+        _appearance.blur = blurToggle.checked;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var navStyleSelect = $('navStyleSelect');
+    if (navStyleSelect) {
+      navStyleSelect.addEventListener('change', function () {
+        var v = navStyleSelect.value;
+        if (v === 'default' || v === 'compact' || v === 'docked') _appearance.navStyle = v;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var navBadgeToggle = $('navBadgeToggle');
+    if (navBadgeToggle) {
+      navBadgeToggle.addEventListener('change', function () {
+        _appearance.navBadge = navBadgeToggle.checked;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var predictiveBackToggle = $('predictiveBackToggle');
+    if (predictiveBackToggle) {
+      predictiveBackToggle.addEventListener('change', function () {
+        _appearance.predictiveBack = predictiveBackToggle.checked;
+        saveAppearance();
+        applyAppearance();
+        syncPredictiveBackState();
+      });
+    }
+    var swipeBackToggle = $('swipeBackToggle');
+    if (swipeBackToggle) {
+      swipeBackToggle.addEventListener('change', function () {
+        _appearance.swipeBack = swipeBackToggle.checked;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var pageGestureSelect = $('pageGestureSelect');
+    if (pageGestureSelect) {
+      pageGestureSelect.addEventListener('change', function () {
+        var v = pageGestureSelect.value;
+        if (v === 'crossAxis' || v === 'edge' || v === 'off') _appearance.pageGesture = v;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
 
     var checkUpdateBtn = $('btnCheckUpdate');
     if (checkUpdateBtn) checkUpdateBtn.addEventListener('click', checkUpdate);
@@ -1893,7 +2083,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     accent: 'default',
     paletteStyle: 'TonalSpot',
     colorSpec: 'SPEC_2025',
-    interfaceScale: 100
+    interfaceScale: 100,
+    blur: true,
+    navStyle: 'default',
+    navBadge: true,
+    predictiveBack: false,
+    swipeBack: true,
+    pageGesture: 'crossAxis'
   };
 
   function hexToHsl(hex) {
@@ -2000,7 +2196,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   function loadAppearance() {
     var a = {
       mode: 'auto', monet: true, accent: 'default',
-      paletteStyle: 'TonalSpot', colorSpec: 'SPEC_2025', interfaceScale: 100
+      paletteStyle: 'TonalSpot', colorSpec: 'SPEC_2025', interfaceScale: 100,
+      blur: true, navStyle: 'default', navBadge: true,
+      predictiveBack: false, swipeBack: true, pageGesture: 'crossAxis'
     };
     try {
       var raw = localStorage.getItem('adb_control_appearance');
@@ -2015,6 +2213,12 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
           if (typeof p.interfaceScale === 'number' && isFinite(p.interfaceScale)) {
             a.interfaceScale = Math.max(80, Math.min(110, Math.round(p.interfaceScale)));
           }
+          if (typeof p.blur === 'boolean') a.blur = p.blur;
+          if (p.navStyle === 'default' || p.navStyle === 'compact' || p.navStyle === 'docked') a.navStyle = p.navStyle;
+          if (typeof p.navBadge === 'boolean') a.navBadge = p.navBadge;
+          if (typeof p.predictiveBack === 'boolean') a.predictiveBack = p.predictiveBack;
+          if (typeof p.swipeBack === 'boolean') a.swipeBack = p.swipeBack;
+          if (p.pageGesture === 'crossAxis' || p.pageGesture === 'edge' || p.pageGesture === 'off') a.pageGesture = p.pageGesture;
         }
       } else {
         var old = localStorage.getItem('adb_control_theme');
@@ -2070,6 +2274,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       root.style.removeProperty('--primary-dark');
     }
     root.style.zoom = String(a.interfaceScale / 100);
+    root.classList.toggle('ui-blur', !!a.blur);
+    root.classList.toggle('nav-compact', a.navStyle === 'compact');
+    root.classList.toggle('nav-docked', a.navStyle === 'docked');
 
     var modeSel = $('appearanceMode');
     if (modeSel) modeSel.value = a.mode;
@@ -2087,6 +2294,47 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (scale) scale.value = String(a.interfaceScale);
     var scaleVal = $('interfaceScaleValue');
     if (scaleVal) scaleVal.textContent = a.interfaceScale + '%';
+    var blur = $('blurToggle');
+    if (blur) blur.checked = !!a.blur;
+    var navStyle = $('navStyleSelect');
+    if (navStyle) navStyle.value = a.navStyle;
+    var navBadge = $('navBadgeToggle');
+    if (navBadge) navBadge.checked = !!a.navBadge;
+    var predictive = $('predictiveBackToggle');
+    if (predictive) predictive.checked = !!a.predictiveBack;
+    var swipeBack = $('swipeBackToggle');
+    if (swipeBack) swipeBack.checked = !!a.swipeBack;
+    var pageGesture = $('pageGestureSelect');
+    if (pageGesture) pageGesture.value = a.pageGesture;
+    updateNavBadges();
+  }
+
+  function updateNavBadges() {
+    var homeBadge = $('badgeHome');
+    var funcBadge = $('badgeFunctions');
+    if (!homeBadge || !funcBadge) return;
+    var show = !!(typeof _appearance !== 'undefined' && _appearance && _appearance.navBadge);
+    var enabled = 0;
+    if (typeof _cfg !== 'undefined' && _cfg) {
+      KEYS.forEach(function (k) {
+        if (_cfg[k] === '开启') enabled++;
+      });
+    }
+    if (show && enabled > 0) {
+      homeBadge.hidden = false;
+      homeBadge.textContent = String(enabled);
+    } else {
+      homeBadge.hidden = true;
+      homeBadge.textContent = '';
+    }
+    var apps = (typeof _selected !== 'undefined' && _selected) ? _selected.size : 0;
+    if (show && apps > 0) {
+      funcBadge.hidden = false;
+      funcBadge.textContent = String(apps);
+    } else {
+      funcBadge.hidden = true;
+      funcBadge.textContent = '';
+    }
   }
 
   /* ---------- 页面切换 ---------- */
@@ -2116,8 +2364,76 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     });
   }
 
-  function showPage(name) {
+  var _pageOrder = ['home', 'functions', 'settings'];
+
+  function syncPredictiveBackState() {
+    try {
+      if (typeof history === 'undefined' || !history.replaceState) return;
+      if (_appearance.predictiveBack && (!history.state || !history.state.adbPage)) {
+        history.replaceState({ adbPage: _currentPage }, '');
+      }
+    } catch (e) {}
+  }
+
+  function navigateBack() {
+    if (_currentPage === 'settings' && _settingsTab !== 'general') {
+      showSettingsTab('general');
+      return;
+    }
+    if (_currentPage !== 'home') {
+      showPage('home');
+      return;
+    }
+  }
+
+  function switchPageByStep(step) {
+    var idx = _pageOrder.indexOf(_currentPage);
+    var next = idx + step;
+    if (next < 0 || next >= _pageOrder.length) return;
+    showPage(_pageOrder[next]);
+  }
+
+  function isInteractiveTarget(t) {
+    if (!t || !t.closest) return false;
+    return !!t.closest('input, select, textarea, button, a, label, .applist, .scale-control, .modal-panel');
+  }
+
+  function initGestures() {
+    var g = { active: false, x: 0, y: 0, target: null };
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { g.active = false; return; }
+      var t = e.touches[0];
+      g.active = true;
+      g.x = t.clientX;
+      g.y = t.clientY;
+      g.target = e.target;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!g.active) return;
+      g.active = false;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var dx = t.clientX - g.x;
+      var dy = t.clientY - g.y;
+      if (Math.abs(dx) < 70 || Math.abs(dy) > 70) return;
+      if (_appearance.swipeBack && g.x <= 32 && dx > 70) {
+        navigateBack();
+        return;
+      }
+      var mode = _appearance.pageGesture;
+      if (!mode || mode === 'off') return;
+      if (isInteractiveTarget(g.target)) return;
+      if (mode === 'edge' && !(g.x <= 28 || g.x >= (window.innerWidth - 28))) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (dx < 0) switchPageByStep(1);
+      else switchPageByStep(-1);
+    }, { passive: true });
+  }
+
+  function showPage(name, opts) {
     if (name !== 'home' && name !== 'functions' && name !== 'settings') name = 'home';
+    var prevPage = _currentPage;
+    var fromHistory = !!(opts && opts.fromHistory);
     _currentPage = name;
 
     var home = $('pageHome');
@@ -2143,6 +2459,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (name === 'home' && hasBridge()) startTimer();
     else stopTimer();
     try { window.scrollTo(0, 0); } catch (e) {}
+    if (_appearance.predictiveBack && !fromHistory && name !== prevPage) {
+      try {
+        if (history && history.pushState) history.pushState({ adbPage: name }, '');
+      } catch (e) {}
+    }
   }
 
   /* ---------- 更新检测 ---------- */
@@ -2350,6 +2671,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     } catch (e) {}
     bindEvents();
     showPage('home');
+    syncPredictiveBackState();
+    initGestures();
+    window.addEventListener('popstate', function (e) {
+      if (!_appearance.predictiveBack) return;
+      var st = e.state;
+      var name = st && st.adbPage ? st.adbPage : 'home';
+      showPage(name, { fromHistory: true });
+    });
 
     if (!hasBridge()) {
       toastMsg('无 root 桥接，请在 KernelSU 管理器 WebUI 中打开');
