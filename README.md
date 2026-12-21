@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.10.5` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.10.6` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v0.10.5`（versionCode 27，预发布） |
+| 当前版本 | `v0.10.6`（versionCode 28，预发布） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -178,6 +178,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.10.6 | 底部导航支持按住横向滑动选择页面；选择器浮层锚定触发按钮并自动上下展开，修复错位 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.6) |
 | v0.10.5 | 重写导航栏滑动动画为轻量 transform 过渡并修复卡顿；恢复简单切页过渡；优化液态玻璃性能 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.5) |
 | v0.10.4 | 导航栏新增收缩-滑动-展开的选择胶囊动画与页面横向滑动过渡；修复导航栏角标位置 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.4) |
 | v0.10.3 | 修复底部导航指示器错位；所有下拉选择框改为圆角浮层菜单并带选中勾选 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.3) |
@@ -224,7 +225,7 @@ python3 scripts/build_zip.py
 - Bottom bar options: bottom-bar-only blur, blur strength, bottom bar style (default / new view / compact / docked), render mode (standard / liquid glass), position (high / middle / low), scale (80%–120%), smooth page transitions, and global liquid glass effect switch.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
 
-> **Pre-release status**: versions `v0.1.0`–`v0.10.5` are pre-release builds; no stable release has been published yet.
+> **Pre-release status**: versions `v0.1.0`–`v0.10.6` are pre-release builds; no stable release has been published yet.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者

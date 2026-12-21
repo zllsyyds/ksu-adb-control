@@ -592,6 +592,12 @@ h2 {
 .select-input:focus { border-color: var(--primary); }
 .row > .select-input { max-width: 55%; }
 .select-native { display: none !important; }
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  max-width: 58%;
+}
 .select-trigger {
   display: inline-flex;
   align-items: center;
@@ -610,6 +616,7 @@ h2 {
   cursor: pointer;
   transition: border-color .2s ease, background .2s ease, transform .12s ease;
 }
+.select-wrap .select-trigger { max-width: 100%; }
 .select-trigger:active { transform: scale(.98); }
 .select-trigger .select-value {
   overflow: hidden;
@@ -625,9 +632,12 @@ h2 {
 }
 .select-trigger[aria-expanded="true"] .select-chevron { transform: rotate(180deg); }
 .select-menu {
-  position: fixed;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
   z-index: 50;
-  min-width: 170px;
+  min-width: 180px;
+  width: max-content;
   max-width: min(280px, calc(100vw - 24px));
   max-height: min(320px, 60vh);
   overflow-y: auto;
@@ -638,10 +648,21 @@ h2 {
   border-radius: 22px;
   box-shadow: 0 14px 40px rgba(15, 23, 42, .18), 0 2px 8px rgba(15, 23, 42, .08);
   animation: select-menu-in .16s ease-out;
+  transform-origin: top right;
+}
+.select-menu.select-menu-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+  animation-name: select-menu-in-up;
+  transform-origin: bottom right;
 }
 .select-menu[hidden] { display: none; }
 @keyframes select-menu-in {
   from { opacity: 0; transform: translateY(-4px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes select-menu-in-up {
+  from { opacity: 0; transform: translateY(4px) scale(.97); }
   to { opacity: 1; transform: none; }
 }
 .select-option {
@@ -790,6 +811,10 @@ h2 {
   box-shadow: var(--shadow);
   z-index: 8;
   transition: transform .2s ease, bottom .2s ease, padding .2s ease, background .2s ease;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .nav-indicator {
   position: absolute;
@@ -841,6 +866,8 @@ h2 {
 }
 .nav-btn svg { width: 20px; height: 20px; }
 .nav-btn.active { color: var(--primary); background: transparent; }
+.nav-dragging .nav-indicator { transition: none !important; }
+.nav-btn.nav-drag-target { color: var(--primary); }
 .nav-icon {
   position: relative;
   display: inline-flex;
@@ -1139,7 +1166,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.10.5 · KernelSU 模块（热安装即生效，无需重启）
+      v0.10.6 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1597,7 +1624,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.10.5 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.10.6 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1647,7 +1674,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.10.5';
+  var CURRENT_VERSION = 'v0.10.6';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -2268,16 +2295,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   function positionSelectMenu(menu, trigger) {
     var rect = trigger.getBoundingClientRect();
-    var width = Math.min(280, Math.max(170, rect.width + 40));
-    menu.style.width = width + 'px';
-    var left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.right - width));
-    menu.style.left = left + 'px';
-    var menuH = menu.offsetHeight || 220;
-    var spaceBelow = window.innerHeight - rect.bottom - 12;
-    var top;
-    if (spaceBelow >= menuH || spaceBelow >= rect.top) top = rect.bottom + 6;
-    else top = Math.max(12, rect.top - menuH - 6);
-    menu.style.top = Math.max(12, Math.min(window.innerHeight - menuH - 12, top)) + 'px';
+    menu.style.left = '';
+    menu.style.top = '';
+    menu.style.width = '';
+    var openUp = rect.top > window.innerHeight * 0.55;
+    menu.classList.toggle('select-menu-up', openUp);
+    var spaceAbove = Math.max(120, rect.top - 16);
+    var spaceBelow = Math.max(120, window.innerHeight - rect.bottom - 16);
+    menu.style.maxHeight = Math.min(320, openUp ? spaceAbove : spaceBelow) + 'px';
   }
 
   function openCustomSelect(select, trigger) {
@@ -2313,6 +2338,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       });
       menu.appendChild(btn);
     });
+    var wrap = trigger.closest ? trigger.closest('.select-wrap') : null;
+    if (wrap) wrap.appendChild(menu);
+    else document.body.appendChild(menu);
     menu.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
     _customSelectOpen = { select: select, trigger: trigger };
@@ -2351,7 +2379,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     chev.setAttribute('aria-hidden', 'true');
     chev.innerHTML = '<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
     trigger.appendChild(chev);
-    select.parentNode.insertBefore(trigger, select.nextSibling);
+    var wrap = document.createElement('div');
+    wrap.className = 'select-wrap';
+    select.parentNode.insertBefore(wrap, select.nextSibling);
+    wrap.appendChild(trigger);
     select._customTrigger = trigger;
     syncCustomSelect(select);
     trigger.addEventListener('click', function (e) {
@@ -2444,6 +2475,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         showPage(btn.getAttribute('data-page'));
       });
     });
+    initNavDrag();
     document.querySelectorAll('.settings-tab').forEach(function (tab) {
       tab.addEventListener('click', function () {
         showSettingsTab(tab.getAttribute('data-settings-tab'));
@@ -3243,6 +3275,133 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     updateNavIndicator(animate);
   }
 
+  var _navTouch = null;
+  var _navDragEndTime = 0;
+
+  function navButtonMetrics(nav) {
+    var navRect = nav.getBoundingClientRect();
+    return Array.prototype.map.call(nav.querySelectorAll('.nav-btn'), function (btn) {
+      var rect = btn.getBoundingClientRect();
+      var width = btn.offsetWidth || rect.width;
+      var height = btn.offsetHeight || rect.height;
+      var left = btn.offsetWidth ? btn.offsetLeft : rect.left - navRect.left;
+      var top = btn.offsetHeight ? btn.offsetTop : rect.top - navRect.top;
+      return {
+        btn: btn,
+        page: btn.getAttribute('data-page'),
+        left: left,
+        top: top,
+        width: width,
+        height: height,
+        center: rect.left + rect.width / 2
+      };
+    });
+  }
+
+  function highlightNavTarget(nav, target) {
+    nav.querySelectorAll('.nav-btn').forEach(function (btn) {
+      btn.classList.toggle('nav-drag-target', btn === target);
+    });
+  }
+
+  function moveIndicatorToMetric(metric) {
+    var indicator = $('navIndicator');
+    if (!indicator || !metric) return;
+    if (_navIndicatorRaf) {
+      cancelAnimationFrame(_navIndicatorRaf);
+      _navIndicatorRaf = 0;
+    }
+    indicator.style.opacity = '1';
+    indicator.style.width = metric.width + 'px';
+    indicator.style.height = metric.height + 'px';
+    indicator.style.top = metric.top + 'px';
+    indicator.style.transform = 'translate3d(' + metric.left + 'px, 0, 0)';
+    _navIndicatorState = {
+      width: metric.width,
+      height: metric.height,
+      left: metric.left,
+      top: metric.top
+    };
+  }
+
+  function initNavDrag() {
+    var nav = document.querySelector('.bottom-nav');
+    if (!nav || nav._navDragInit) return;
+    nav._navDragInit = true;
+
+    nav.addEventListener('click', function (e) {
+      if (Date.now() - _navDragEndTime < 250) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    nav.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      var touch = e.touches[0];
+      _navTouch = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        moved: false,
+        metrics: navButtonMetrics(nav),
+        lastPage: _currentPage
+      };
+    }, { passive: true });
+
+    nav.addEventListener('touchmove', function (e) {
+      if (!_navTouch) return;
+      var touch = e.touches[0];
+      var dx = touch.clientX - _navTouch.startX;
+      var dy = touch.clientY - _navTouch.startY;
+      if (!_navTouch.moved) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          _navTouch = null;
+          return;
+        }
+        _navTouch.moved = true;
+        nav.classList.add('nav-dragging');
+      }
+      if (e.cancelable) e.preventDefault();
+      var nearest = null;
+      var best = Infinity;
+      _navTouch.metrics.forEach(function (m) {
+        var dist = Math.abs(touch.clientX - m.center);
+        if (dist < best) {
+          best = dist;
+          nearest = m;
+        }
+      });
+      if (nearest) {
+        _navTouch.lastPage = nearest.page;
+        moveIndicatorToMetric(nearest);
+        highlightNavTarget(nav, nearest.btn);
+      }
+    }, { passive: false });
+
+    function finishNavDrag(cancelled) {
+      var drag = _navTouch;
+      if (!drag) return;
+      _navTouch = null;
+      nav.classList.remove('nav-dragging');
+      highlightNavTarget(nav, null);
+      if (!drag.moved) return;
+      _navDragEndTime = Date.now();
+      if (cancelled) {
+        scheduleNavIndicator(true);
+        return;
+      }
+      if (drag.lastPage && drag.lastPage !== _currentPage) {
+        showPage(drag.lastPage);
+      } else {
+        scheduleNavIndicator(true);
+      }
+    }
+
+    nav.addEventListener('touchend', function () { finishNavDrag(false); }, { passive: true });
+    nav.addEventListener('touchcancel', function () { finishNavDrag(true); }, { passive: true });
+  }
+
   /* ---------- 页面切换 ---------- */
 
   var _currentPage = 'home';
@@ -3301,7 +3460,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   function isInteractiveTarget(t) {
     if (!t || !t.closest) return false;
-    return !!t.closest('input, select, textarea, button, a, label, .applist, .scale-control, .modal-panel');
+    return !!t.closest('input, select, textarea, button, a, label, .applist, .scale-control, .modal-panel, .bottom-nav');
   }
 
   function initGestures() {
@@ -3316,6 +3475,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     document.addEventListener('touchstart', function (e) {
       resetPredictive();
       if (e.touches.length !== 1) { g.active = false; return; }
+      if (e.target && e.target.closest && e.target.closest('.bottom-nav')) { g.active = false; return; }
       var t = e.touches[0];
       g.active = true;
       g.x = t.clientX;
