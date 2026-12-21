@@ -780,8 +780,8 @@ h2 {
 }
 .nav-glass .bottom-nav {
   background: var(--glass-bg) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--ui-blur, 24px)) saturate(190%);
+  backdrop-filter: blur(var(--ui-blur, 24px)) saturate(190%);
   border: 1px solid var(--glass-border) !important;
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
 }
@@ -880,8 +880,8 @@ body.predictive-back-snap {
 .ui-liquid .topbar,
 .ui-liquid .bottom-nav {
   background: var(--glass-bg) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--ui-blur, 22px)) saturate(180%);
+  backdrop-filter: blur(var(--ui-blur, 22px)) saturate(180%);
   border: 1px solid var(--glass-border) !important;
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
 }
@@ -894,8 +894,8 @@ body.predictive-back-snap {
 .ui-liquid .mini-btn {
   background: var(--glass-fill) !important;
   border: 1px solid var(--glass-border) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(var(--ui-blur, 22px) * .55)) saturate(160%);
+  backdrop-filter: blur(calc(var(--ui-blur, 22px) * .55)) saturate(160%);
 }
 .ui-liquid .btn.primary {
   background: linear-gradient(180deg, var(--primary), var(--primary-dark)) !important;
@@ -1017,7 +1017,7 @@ body.predictive-back-snap {
     <p class="foot">
       监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v0.10.1 · KernelSU 模块（热安装即生效，无需重启）
+      v0.10.2 · KernelSU 模块（热安装即生效，无需重启）
     </p>
   </main>
 
@@ -1324,6 +1324,16 @@ body.predictive-back-snap {
         </div>
         <div class="row">
           <div>
+            <div class="row-title">UI 模糊程度</div>
+            <div class="row-desc">调整外观 UI 与液态玻璃的模糊强度</div>
+          </div>
+          <span id="uiBlurValue" class="scale-value">100%</span>
+        </div>
+        <div class="scale-control">
+          <input id="uiBlur" type="range" min="0" max="100" step="5" value="100" aria-label="UI 模糊程度">
+        </div>
+        <div class="row">
+          <div>
             <div class="row-title">界面缩放</div>
             <div class="row-desc">调整全局显示比例</div>
           </div>
@@ -1465,7 +1475,7 @@ body.predictive-back-snap {
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v0.10.1 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v0.10.2 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
     </div>
   </div>
 
@@ -1509,7 +1519,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v0.10.1';
+  var CURRENT_VERSION = 'v0.10.2';
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
   var KEYS = [
@@ -2349,6 +2359,19 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         applyAppearance();
       });
     }
+    var uiBlur = $('uiBlur');
+    if (uiBlur) {
+      uiBlur.addEventListener('input', function () {
+        var el = $('uiBlurValue');
+        if (el) el.textContent = (Number(uiBlur.value) || 0) + '%';
+      });
+      uiBlur.addEventListener('change', function () {
+        var val = Number(uiBlur.value) || 0;
+        _appearance.uiBlur = Math.max(0, Math.min(100, Math.round(val)));
+        saveAppearance();
+        applyAppearance();
+      });
+    }
     var wallpaperDim = $('wallpaperDim');
     if (wallpaperDim) {
       wallpaperDim.addEventListener('input', function () {
@@ -2548,7 +2571,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     navPosition: 'middle',
     smoothPage: true,
     navScale: 100,
-    navBlur: 100
+    navBlur: 100,
+    uiBlur: 100
   };
 
   function hexToHsl(hex) {
@@ -2660,7 +2684,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       predictiveBack: true, swipeBack: true, pageGesture: 'crossAxis',
       uiStyle: 'default', wallpaperDim: 35,
       liquidGlass: false, navRender: 'standard', navPosition: 'middle',
-      smoothPage: true, navScale: 100, navBlur: 100
+      smoothPage: true, navScale: 100, navBlur: 100, uiBlur: 100
     };
     try {
       var raw = localStorage.getItem('adb_control_appearance');
@@ -2694,6 +2718,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
           }
           if (typeof p.navBlur === 'number' && isFinite(p.navBlur)) {
             a.navBlur = Math.max(0, Math.min(100, Math.round(p.navBlur)));
+          }
+          if (typeof p.uiBlur === 'number' && isFinite(p.uiBlur)) {
+            a.uiBlur = Math.max(0, Math.min(100, Math.round(p.uiBlur)));
           }
         }
       } else {
@@ -2784,6 +2811,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     root.classList.toggle('ui-miuix', a.uiStyle === 'miuix');
     root.style.setProperty('--nav-scale', String(a.navScale / 100));
     root.style.setProperty('--nav-blur', (a.navBlur / 100 * 24).toFixed(1) + 'px');
+    root.style.setProperty('--ui-blur', (a.uiBlur / 100 * 24).toFixed(1) + 'px');
     if (_wallpaper) {
       root.style.setProperty('--wallpaper-image', 'url("' + _wallpaper + '")');
       root.style.setProperty('--wallpaper-dim',
@@ -2839,6 +2867,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (navBlur) navBlur.value = String(a.navBlur);
     var navBlurVal = $('navBlurValue');
     if (navBlurVal) navBlurVal.textContent = a.navBlur + '%';
+    var uiBlur = $('uiBlur');
+    if (uiBlur) uiBlur.value = String(a.uiBlur);
+    var uiBlurVal = $('uiBlurValue');
+    if (uiBlurVal) uiBlurVal.textContent = a.uiBlur + '%';
     var wallpaperDim = $('wallpaperDim');
     if (wallpaperDim) wallpaperDim.value = String(a.wallpaperDim);
     var wallpaperDimVal = $('wallpaperDimValue');
