@@ -1,5 +1,9 @@
 # ksu-adb-control
 
+<p align="right">
+  介绍语言：<strong>简体中文</strong>（默认） · <a href="#english">English</a>
+</p>
+
 **ADB 智能控制** —— 一个按 [KernelSU 官方文档](https://kernelsu.org/) 规范开发的 KernelSU 模块，让 USB 调试只在需要时开启。
 
 - 插上数据线自动开启 USB 调试，拔下自动关闭
@@ -24,20 +28,6 @@
 | 下载 | [Releases](https://github.com/zllsyyds/ksu-adb-control/releases) |
 | 更新记录 | [CHANGELOG.md](CHANGELOG.md) |
 | 问题反馈 | [Issues](https://github.com/zllsyyds/ksu-adb-control/issues) |
-
-## English
-
-**ADB Smart Control** is a KernelSU module that automatically manages USB debugging, Developer options and the `inte` system anti-cheat kernel module only when needed.
-
-- Automatically turns on USB debugging when a USB cable is connected (USB debugging only, without enabling Developer options) and turns it off when unplugged.
-- App protection: turns off USB debugging while selected apps are in the foreground, then restores it by the cable rule after leaving.
-- Unloads `inte` at boot (system anti-cheat kernel module); the list of kernel modules to unload is configurable in the WebUI.
-- Independent buttons for enabling/disabling Developer options and quick USB debugging actions.
-- KernelSU WebUI with Home / Functions / Settings pages, a General/Appearance settings layout, language selection (23 languages plus follow system), update checks for stable and pre-release channels, built-in update download to the Download folder, and log export.
-- KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
-
-> **Pre-release status**: versions `v0.1.0`–`v0.7.0` are pre-release builds; no stable release has been published yet.
-> **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 功能特性
 
@@ -205,6 +195,24 @@ python3 scripts/build_zip.py
 | v0.2.1 | 新增应用选择器，所选应用在前台时关闭 USB 调试 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.1) |
 | v0.2.0 | 新增插线自动开启 ADB、拔线关闭、WebUI 与后台 USB 监听 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.0) |
 | v0.1.0 | 初始版本：开机卸载 inte，系统启动完成后关闭 ADB 与开发者选项 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.1.0) |
+
+## English
+
+<p align="right">
+  Language: <a href="#ksu-adb-control">简体中文</a> · <strong>English</strong>
+</p>
+
+**ADB Smart Control** is a KernelSU module that automatically manages USB debugging, Developer options and the `inte` system anti-cheat kernel module only when needed.
+
+- Automatically turns on USB debugging when a USB cable is connected (USB debugging only, without enabling Developer options) and turns it off when unplugged.
+- App protection: turns off USB debugging while selected apps are in the foreground, then restores it by the cable rule after leaving.
+- Unloads `inte` at boot (system anti-cheat kernel module); the list of kernel modules to unload is configurable in the WebUI.
+- Independent buttons for enabling/disabling Developer options and quick USB debugging actions.
+- KernelSU WebUI with Home / Functions / Settings pages, a General/Appearance settings layout, language selection (23 languages plus follow system), update checks for stable and pre-release channels, built-in update download to the Download folder, and log export.
+- KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
+
+> **Pre-release status**: versions `v0.1.0`–`v0.7.0` are pre-release builds; no stable release has been published yet.
+> **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者
 
