@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：正式版（Stable）**：`v1.0.1` 是当前正式版；`v1.0.0` 是第一个正式版；此前的 `v0.1.0`–`v0.11.2` 均为测试/预发布版本。
+> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v1.0.1` 目前均为测试/预发布版本，尚未发布正式版；其中 `v1.0.0` 与 `v1.0.1` 已调整为预发布状态。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v1.0.1`（versionCode 34，正式版） |
+| 当前版本 | `v1.0.1`（versionCode 34，预发布） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -192,12 +192,12 @@ python3 scripts/build_zip.py
 
 ## 历史版本
 
-> `v0.1.0`–`v0.11.2` 为预发布版本（Pre-release）；`v1.0.0` 是第一个正式版，当前正式版为 `v1.0.1`。
+> `v0.1.0`–`v1.0.1` 均为预发布版本（Pre-release），尚未发布正式版。
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
-| v1.0.1 | 按仓库规则完善全部代码注释与维护文档：统一文件头说明、函数参数/返回值、初学者语法解释、注释规范与发布检查清单 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1) |
-| v1.0.0 | 首个正式版：完整检查与修复已知 bug，补充面向初学者的详细注释，优化首屏加载、页面切换与底栏交互 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.0) |
+| v1.0.1 | 预发布：按仓库规则完善全部代码注释与维护文档：统一文件头说明、函数参数/返回值、初学者语法解释、注释规范与发布检查清单 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1) |
+| v1.0.0 | 预发布：完整检查与修复已知 bug，补充面向初学者的详细注释，优化首屏加载、页面切换与底栏交互 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.0) |
 | v0.11.2 | 优化打开时 UI 首屏加载（延后 shell 查询、缓存状态、按需加载应用列表）；为模块脚本与 WebUI 补充详细注释；修复安全模式复核、监听清理与重启反馈等 bug | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.2) |
 | v0.11.1 | 新增主页连续返回三次退出，前两次提示剩余次数，兼容系统返回与边缘返回手势 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.1) |
 | v0.11.0 | 优化页面切换流畅度：移除平滑滚动与固定背景卡顿源，改用固定背景层，拆分液态玻璃模糊层，优化切页与设置面板过渡 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.0) |
@@ -249,7 +249,7 @@ python3 scripts/build_zip.py
 - Bottom bar options: bottom-bar-only blur, blur strength, bottom bar style (default / new view / compact / docked), render mode (standard / liquid glass), position (high / middle / low), scale (80%–120%), smooth page transitions, and global liquid glass effect switch.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
 
-> **Stable release status**: `v1.0.1` is the current stable release; `v1.0.0` was the first stable release; versions `v0.1.0`–`v0.11.2` are pre-release builds.
+> **Pre-release status**: versions `v0.1.0`–`v1.0.1` are pre-release builds; no stable release has been published yet.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者
