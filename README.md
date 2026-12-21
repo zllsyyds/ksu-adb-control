@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：正式版（Stable）**：`v1.0.0` 是首个正式版；此前的 `v0.1.0`–`v0.12.0` 均为测试/预发布版本。
+> **版本状态：正式版（Stable）**：`v1.0.1` 是当前正式版；`v1.0.0` 是首个正式版；此前的 `v0.1.0`–`v0.12.0` 均为测试/预发布版本。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v1.0.0`（versionCode 35，正式版） |
+| 当前版本 | `v1.0.1`（versionCode 36，正式版） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -54,6 +54,7 @@
 ```text
 ksu-adb-control/
 ├── module.prop                 # 模块元数据（KernelSU 官方格式）
+├── module.yaml                 # KernelSU Modules 官方模块目录展示元数据
 ├── config.prop                 # 模块配置文件（开关项）
 ├── customize.sh                # 安装脚本（sourced），设置权限、迁移配置、请求热安装
 ├── hotinstall.sh               # KernelSU 热安装完成后执行：卸载 inte、应用规则、启动监听
@@ -68,6 +69,10 @@ ksu-adb-control/
 │   └── locales.js              # 多语言词典（界面翻译与语言列表）
 ├── scripts/
 │   └── build_zip.py            # 本地/CI 打包脚本
+├── docs/
+│   └── description.md          # KernelSU Modules 模块详情页文档
+├── assets/
+│   └── icon.png                # KernelSU Modules 模块图标
 ├── packages/
 │   └── disable_adb_inte-vX.Y.Z.zip  # 内置下载源（当前版本安装包副本）
 ├── .gitignore
@@ -77,7 +82,7 @@ ksu-adb-control/
 └── README.md
 ```
 
-> 说明：`module.prop` 与 `webroot/index.html` 的位置符合 KernelSU 官方模块规范；`webroot` 的权限与 SELinux 上下文由 KernelSU 安装器自动设置，模块安装脚本不会手动修改它。
+> 说明：`module.prop` 与 `webroot/index.html` 的位置符合 KernelSU 官方模块规范；`webroot` 的权限与 SELinux 上下文由 KernelSU 安装器自动设置，模块安装脚本不会手动修改它。`module.yaml`、`docs/description.md` 与 `assets/icon.png` 用于 [KernelSU 官方模块目录](https://developers.kernelsu.org/) 展示，不会被打包进安装 ZIP。
 
 ## 工作原理
 
@@ -182,6 +187,16 @@ python3 scripts/build_zip.py
 - 提交前至少运行：`sh -n` 检查全部 shell 脚本、`node --check` 检查 WebUI 脚本与 `webroot/locales.js`、`python3 -m py_compile scripts/build_zip.py`，并重新执行 `python3 scripts/build_zip.py` 校验 ZIP。
 - Release 规则：正式版不加 `--prerelease` 并设置为 Latest；预发布版使用 `--prerelease` 且不设为 Latest。发布说明由 `CHANGELOG.md` 对应版本整理。
 
+## KernelSU 官方模块目录
+
+仓库已按 [KernelSU Modules 开发者文档](https://developers.kernelsu.org/docs/) 准备目录展示所需文件：
+
+- `module.yaml`：模块展示名称、简介、许可证、作者、标签、兼容性与 `release.assetPattern`；
+- `docs/description.md`：模块详情页文档；
+- `assets/icon.png`：模块图标。
+
+提交到官方目录需要在 [KernelSU Developer Portal](https://developers.kernelsu.org/) 使用 GitHub 登录并安装 KernelSU Modules GitHub App，同时在仓库设置中开启 **Settings → General → Releases → Enable release immutability**。开启不可变 Release 后发布带 `disable_adb_inte-v*.zip` 的新版本 Release，再在 Portal 中执行 Precheck 并 Submit。
+
 ## 已知说明
 
 - **兼容范围**：模块文件遵循 KernelSU 与 Magisk 通用模块规范，可用于 KernelSU、KernelSU 分支、Magisk、APatch 等支持 Magisk 模块格式的管理器；脚本对 `/data/adb/ksu/bin/busybox`、`/data/adb/magisk/busybox`、`/data/adb/ap/bin/busybox` 等 busybox 路径做了回退，并兼容多种 `settings`/`rmmod`/`ps`/`dumpsys`/sysfs 输出格式。
@@ -196,10 +211,11 @@ python3 scripts/build_zip.py
 
 ## 历史版本
 
-> `v0.1.0`–`v0.12.0` 为预发布版本（Pre-release）；`v1.0.0` 是首个正式版（Stable）。
+> `v0.1.0`–`v0.12.0` 为预发布版本（Pre-release）；`v1.0.0` 是首个正式版，`v1.0.1` 是当前正式版（Stable）。
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v1.0.1 | 当前正式版：新增 KernelSU Modules 官方目录元数据（module.yaml、详情文档、图标），准备不可变 Release 与官方提交 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1) |
 | v1.0.0 | 首个正式版：严格遵循 KernelSU 与开源规范，完善多管理器/多设备兼容、WebUI 桥接回退与 bug 修复 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.0) |
 | v0.12.0 | 预发布：按仓库规则完善全部代码注释与维护文档：统一文件头说明、函数参数/返回值、初学者语法解释、注释规范与发布检查清单 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.12.0) |
 | v0.11.5 | 预发布：完整检查与修复已知 bug，补充面向初学者的详细注释，优化首屏加载、页面切换与底栏交互 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.5) |
@@ -257,7 +273,7 @@ python3 scripts/build_zip.py
 - WebUI bridge: the WebUI uses the KernelSU WebUI API (`ksu.exec`), supported by KernelSU, KSU forks, and MMRL (with advanced KernelSU API permission). Background module features still work without a WebUI bridge.
 - Open source: MIT licensed, SPDX identifiers in source files; contribution and comment rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Stable release status**: `v1.0.0` is the first stable release; versions `v0.1.0`–`v0.12.0` are pre-release builds.
+> **Stable release status**: `v1.0.1` is the current stable release; `v1.0.0` was the first stable release; versions `v0.1.0`–`v0.12.0` are pre-release builds.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者

@@ -2,9 +2,19 @@
 
 本文记录 `ksu-adb-control`（模块 ID `disable_adb_inte`）各版本的变更内容，以及仓库发布过程中的主要操作。
 
-> **版本状态**：`v1.0.0` 是首个正式版（Stable）；`v0.1.0`–`v0.12.0` 均为预发布版本（Pre-release）。
+> **版本状态**：`v1.0.1` 是当前正式版（Stable）；`v1.0.0` 是首个正式版；`v0.1.0`–`v0.12.0` 均为预发布版本（Pre-release）。
 
 ## 版本记录
+
+### v1.0.1（versionCode 36）— 2026-12-22 · 正式版
+
+**KernelSU 官方模块目录准备**
+- 新增 `module.yaml`：按 KernelSU Modules 官方 schema 填写 `id`、名称、简介、详情文档、许可证、作者、标签、图标、兼容性与 `release.assetPattern`。
+- 新增 `docs/description.md`：单语言模块详情文档，说明功能、安装、WebUI、兼容性与链接。
+- 新增 `assets/icon.png`：512×512 模块图标。
+- 新增 `release.assetPattern: "disable_adb_inte-v*.zip"`，使同时附带通用文件名 ZIP 的 Release 仍只匹配一个模块包。
+- README 增加 KernelSU 官方模块目录说明与提交步骤；模块结构补充 `module.yaml`、`docs/description.md`、`assets/icon.png`。
+- 版本号提升为 `v1.0.1` / `versionCode 36`，用于开启 Release 不可变性后的新正式版发布。
 
 ### v1.0.0（versionCode 35）— 2026-12-22 · 首个正式版
 

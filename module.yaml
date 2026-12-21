@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
+schemaVersion: 1
+id: disable_adb_inte
+name: ADB 智能控制
+summary: 插线自动开启 USB 调试、拔线自动关闭，支持应用保护、开机卸载内核模块与主题化 WebUI。
+description: docs/description.md
+license: MIT
+homepage: https://github.com/zllsyyds/ksu-adb-control
+support: https://github.com/zllsyyds/ksu-adb-control/issues
+tags: [adb, usb, debugging, automation, system, tools]
+icon: assets/icon.png
+metamodule: false
+authors:
+  - name: zllsyyds
+    url: https://github.com/zllsyyds
+  - name: deepseekv4.1Flash
+compatibility:
+  androidMinApi: 23
+  architectures: [arm64-v8a, armeabi-v7a, x86, x86_64, riscv64]
+release:
+  assetPattern: "disable_adb_inte-v*.zip"
