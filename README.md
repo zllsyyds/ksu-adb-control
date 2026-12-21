@@ -13,14 +13,14 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.10.2` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
+> **版本状态：预发布（Pre-release）**：`v0.1.0`–`v0.10.3` 均为测试/预发布版本，尚未发布正式版；功能、配置格式与安装方式可能继续调整，请勿将其视为稳定版。
 
 ## 基本信息
 
 | 项目 | 内容 |
 | --- | --- |
 | 模块 ID | `disable_adb_inte` |
-| 当前版本 | `v0.10.2`（versionCode 24，预发布） |
+| 当前版本 | `v0.10.3`（versionCode 25，预发布） |
 | 开发者 | `zllsyyds` |
 | 贡献者 | `deepseekv4.1Flash` |
 | 许可 | [MIT](LICENSE) |
@@ -178,6 +178,7 @@ python3 scripts/build_zip.py
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| v0.10.3 | 修复底部导航指示器错位；所有下拉选择框改为圆角浮层菜单并带选中勾选 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.3) |
 | v0.10.2 | 外观界面新增 UI 模糊程度 0–100 滑条，可调节液态玻璃与底栏玻璃渲染的模糊强度 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.2) |
 | v0.10.1 | 优化整体 UI 圆角与过渡效果，重点重做顶部标题卡片、卡片、按钮、输入框与开关样式 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.1) |
 | v0.10.0 | 模糊仅作用于底栏；新增底栏样式/渲染模式/位置/缩放/背景模糊/平滑切页与滑动指示器；新增全局液态玻璃效果开关 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.0) |
@@ -221,7 +222,7 @@ python3 scripts/build_zip.py
 - Bottom bar options: bottom-bar-only blur, blur strength, bottom bar style (default / new view / compact / docked), render mode (standard / liquid glass), position (high / middle / low), scale (80%–120%), smooth page transitions, and global liquid glass effect switch.
 - KernelSU official hot-install support (takes effect immediately without reboot), safe-mode skip, and cross-brand / tablet compatibility fallbacks.
 
-> **Pre-release status**: versions `v0.1.0`–`v0.10.2` are pre-release builds; no stable release has been published yet.
+> **Pre-release status**: versions `v0.1.0`–`v0.10.3` are pre-release builds; no stable release has been published yet.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者
