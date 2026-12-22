@@ -31,7 +31,7 @@ It enables USB debugging automatically when a USB cable is connected and turns i
 
 ## Download
 
-Stable packages are distributed through GitHub Releases; CI and pre-release builds are published in the Telegram channel:
+Stable packages are distributed through GitHub Releases and automatically synced to the Telegram channel; CI and pre-release builds are also available in the channel:
 
 - Current stable release: [v1.0.1](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1)
 - Versioned package: `disable_adb_inte-v1.0.1.zip`
@@ -39,7 +39,7 @@ Stable packages are distributed through GitHub Releases; CI and pre-release buil
 - All stable releases: [Releases](https://github.com/zllsyyds/ksu-adb-control/releases)
 - **CI / pre-release builds**: [Telegram channel @ksuadb](https://t.me/ksuadb)
 
-Historical pre-release releases have been removed from GitHub Releases and Git tags and archived in the [Telegram channel @ksuadb](https://t.me/ksuadb), where CI builds can be downloaded directly. No pre-release or stable release is created automatically; a release is created only when the maintainer explicitly requests it.
+Historical pre-release releases have been removed from GitHub Releases and Git tags and archived in the [Telegram channel @ksuadb](https://t.me/ksuadb), where CI builds can be downloaded directly. No pre-release or stable release is created automatically; a release is created only when the maintainer explicitly requests it. After a release is published, GitHub Actions automatically posts the package and concise release notes to the Telegram channel for both pre-releases and stable releases.
 
 ## Installation
 
@@ -177,7 +177,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and comment rules, [docs
 
 - Current stable release: `v1.0.1` (`v1.0.0` was the first stable release)
 - Repository source version: `v1.0.1`
-- Release policy: no pre-release or stable release is created automatically; a release is created only when the maintainer explicitly requests it
+- Release policy: no pre-release or stable release is created automatically; a release is created only when the maintainer explicitly requests it; published releases are synced to the Telegram channel automatically
 - Historical pre-release releases have been removed from Releases and Git tags
 
 ## Credits

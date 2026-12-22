@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT
+# 发布 GitHub Release 后，自动把安装包与精简更新说明发送到 Telegram 频道 @ksuadb。
+name: Telegram Release Publisher
+
+on:
+  release:
+    # GitHub 在正式版和预发布版本发布时都会触发 published。
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要补发的 Release tag，例如 v1.2.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requests
+        run: python -m pip install --quiet requests
+
+      - name: Send release to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: python3 scripts/tg_release.py

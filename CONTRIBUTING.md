@@ -54,5 +54,8 @@ WebUI 修改还需检查 `webroot/index.html` 中脚本语法与 `webroot/locale
 - 提交信息使用 `<type>: <说明>`，例如 `fix: 修复...`、`feat: 新增...`、`docs: 更新...`。
 - 不自动创建预发布版或正式版 Release；只有维护者明确要求发布时才创建 Release。未经明确指示不要打标签或发布。
 - 每个 Release 必须附带 `dist/disable_adb_inte-vX.Y.Z.zip` 与 `dist/disable_adb_inte.zip`。
+- Release 发布后由 `.github/workflows/telegram-release.yml` 自动调用 `scripts/tg_release.py`，把版本化安装包和精简更新说明发送到 Telegram 频道 `@ksuadb`；预发布版和正式版都会触发。
+- 仓库 Secrets 需要配置 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID`，不得把 Token 写入仓库、工作流或日志。
+- 需要补发时，可在 GitHub Actions 手动运行 **Telegram Release Publisher** 并填写 Release tag。
 
 感谢你的贡献！

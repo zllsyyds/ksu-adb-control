@@ -31,7 +31,7 @@
 
 ## 下载
 
-正式版安装包通过 GitHub Releases 发布；CI 版与历史预发布版本通过 Telegram 频道发布：
+正式版安装包通过 GitHub Releases 发布，并自动同步到 Telegram 频道；CI 版与历史预发布版本也可在频道下载：
 
 - 当前正式版：[v1.0.1](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1)
 - 版本化安装包：`disable_adb_inte-v1.0.1.zip`
@@ -39,7 +39,7 @@
 - 全部正式版：[Releases](https://github.com/zllsyyds/ksu-adb-control/releases)
 - **CI / 预发布版本**：[Telegram 频道 @ksuadb](https://t.me/ksuadb)
 
-历史预发布版本已从 GitHub Releases 和 Git 标签中清理，并归档到 [Telegram 频道 @ksuadb](https://t.me/ksuadb)，可在频道内直接下载 CI 版。项目不再自动发布预发布版或正式版，只有维护者明确要求时才创建 Release。
+历史预发布版本已从 GitHub Releases 和 Git 标签中清理，并归档到 [Telegram 频道 @ksuadb](https://t.me/ksuadb)，可在频道内直接下载 CI 版。项目不再自动创建预发布版或正式版；只有维护者明确要求时才创建 Release。创建 Release 后，GitHub Actions 会自动把安装包与精简更新说明发送到 Telegram 频道（预发布和正式版均支持）。
 
 ## 安装
 
@@ -177,7 +177,7 @@ python3 scripts/build_zip.py
 
 - 当前正式版：`v1.0.1`（`v1.0.0` 为首个正式版）
 - 仓库源码版本：`v1.0.1`
-- 发布策略：不自动创建预发布版或正式版 Release；只有维护者明确要求时才发布
+- 发布策略：不自动创建预发布版或正式版 Release；只有维护者明确要求时才发布；Release 发布后自动同步到 Telegram 频道
 - 历史预发布版本已从 Releases 和 Git 标签中清理
 
 ## 贡献者
