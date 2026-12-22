@@ -6,13 +6,22 @@
 
 ---
 
+<table>
+  <tr>
+    <td valign="top">
+      <strong>ADB Smart Control</strong> is a root module following the KernelSU / Magisk universal module format. It turns USB debugging on only when needed.
+    </td>
+    <td valign="top" align="right" width="230">
+      <img src="assets/readme-logo.svg" width="220" alt="ADB Smart Control logo">
+    </td>
+  </tr>
+</table>
+
 ![Version](https://img.shields.io/badge/version-v1.0.1-2f6fed?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-6.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)
 ![Root](https://img.shields.io/badge/Root-KernelSU%20%7C%20Magisk%20%7C%20APatch-ff7a45?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 ![Release](https://img.shields.io/github/v/release/zllsyyds/ksu-adb-control?style=flat-square&label=release)
-
-**ADB Smart Control** is a root module following the KernelSU / Magisk universal module format. It turns USB debugging on only when needed.
 
 It enables USB debugging automatically when a USB cable is connected and turns it off when unplugged. It also turns off USB debugging while selected apps are in the foreground and restores it by the cable rule after leaving them. At boot, it can unload the `inte` kernel module used by system anti-cheat checks.
 
