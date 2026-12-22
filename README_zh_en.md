@@ -11,12 +11,13 @@
 ![Root](https://img.shields.io/badge/Root-KernelSU%20%7C%20Magisk%20%7C%20APatch-ff7a45?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 ![Release](https://img.shields.io/github/v/release/zllsyyds/ksu-adb-control?style=flat-square&label=release)
+[![Telegram](https://img.shields.io/badge/Telegram-@ksuadb-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/ksuadb)
 
 **ADB Smart Control** is a root module following the KernelSU / Magisk universal module format. It turns USB debugging on only when needed.
 
 It enables USB debugging automatically when a USB cable is connected and turns it off when unplugged. It also turns off USB debugging while selected apps are in the foreground and restores it by the cable rule after leaving them. At boot, it can unload the `inte` kernel module used by system anti-cheat checks.
 
-> **Current stable release: `v1.0.1`** (versionCode 36). The repository source version is also `v1.0.1`. Download only from GitHub Releases. Historical pre-release versions have been removed.
+> **Current stable release: `v1.0.1`** (versionCode 36). The repository source version is also `v1.0.1`. Stable releases are downloaded from GitHub Releases; CI builds and historical pre-release versions can be downloaded from the [Telegram channel @ksuadb](https://t.me/ksuadb).
 
 ## Compatibility
 
@@ -30,14 +31,15 @@ It enables USB debugging automatically when a USB cable is connected and turns i
 
 ## Download
 
-Official packages are distributed through GitHub Releases only:
+Stable packages are distributed through GitHub Releases; CI and pre-release builds are published in the Telegram channel:
 
 - Current stable release: [v1.0.1](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1)
 - Versioned package: `disable_adb_inte-v1.0.1.zip`
 - Fixed-name package: `disable_adb_inte.zip`
-- All releases: [Releases](https://github.com/zllsyyds/ksu-adb-control/releases)
+- All stable releases: [Releases](https://github.com/zllsyyds/ksu-adb-control/releases)
+- **CI / pre-release builds**: [Telegram channel @ksuadb](https://t.me/ksuadb)
 
-Historical pre-release releases have been removed from Releases and Git tags. No pre-release or stable release is created automatically; a release is created only when the maintainer explicitly requests it.
+Historical pre-release releases have been removed from GitHub Releases and Git tags and archived in the [Telegram channel @ksuadb](https://t.me/ksuadb), where CI builds can be downloaded directly. No pre-release or stable release is created automatically; a release is created only when the maintainer explicitly requests it.
 
 ## Installation
 

@@ -46,6 +46,7 @@ WebUI 的 root 执行需要 `ksu.exec` 桥接。KernelSU、KernelSU 分支以及
 - 源码与问题反馈：https://github.com/zllsyyds/ksu-adb-control
 - 发布版本：https://github.com/zllsyyds/ksu-adb-control/releases
 - 更新记录：https://github.com/zllsyyds/ksu-adb-control/blob/main/CHANGELOG.md
+- CI 版 / Telegram 频道：https://t.me/ksuadb
 
 ## 许可证
 

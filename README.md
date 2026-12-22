@@ -11,12 +11,13 @@
 ![Root](https://img.shields.io/badge/Root-KernelSU%20%7C%20Magisk%20%7C%20APatch-ff7a45?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 ![Release](https://img.shields.io/github/v/release/zllsyyds/ksu-adb-control?style=flat-square&label=release)
+[![Telegram](https://img.shields.io/badge/Telegram-@ksuadb-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/ksuadb)
 
 **ADB 智能控制** 是一个遵循 KernelSU / Magisk 通用模块格式的 root 模块，让 USB 调试只在需要时开启。
 
 它会在插入数据线时自动开启 USB 调试，拔线时自动关闭；当指定应用进入前台时关闭 USB 调试，离开后按插线规则恢复；并可在开机时清理 `inte` 内核模块（系统反作弊检测）。
 
-> **当前正式版：`v1.0.1`**（versionCode 36）。仓库源码版本同为 `v1.0.1`。仅从 GitHub Releases 下载；历史预发布版本已清理。
+> **当前正式版：`v1.0.1`**（versionCode 36）。仓库源码版本同为 `v1.0.1`。正式版从 GitHub Releases 下载；CI 版与历史预发布版本可在 [Telegram 频道 @ksuadb](https://t.me/ksuadb) 下载。
 
 ## 兼容性
 
@@ -30,14 +31,15 @@
 
 ## 下载
 
-官方安装包仅通过 GitHub Releases 发布：
+正式版安装包通过 GitHub Releases 发布；CI 版与历史预发布版本通过 Telegram 频道发布：
 
 - 当前正式版：[v1.0.1](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1)
 - 版本化安装包：`disable_adb_inte-v1.0.1.zip`
 - 固定文件名安装包：`disable_adb_inte.zip`
-- 全部版本：[Releases](https://github.com/zllsyyds/ksu-adb-control/releases)
+- 全部正式版：[Releases](https://github.com/zllsyyds/ksu-adb-control/releases)
+- **CI / 预发布版本**：[Telegram 频道 @ksuadb](https://t.me/ksuadb)
 
-历史预发布版本已从 Releases 和 Git 标签中清理。项目不再自动发布预发布版或正式版，只有维护者明确要求时才创建 Release。
+历史预发布版本已从 GitHub Releases 和 Git 标签中清理，并归档到 [Telegram 频道 @ksuadb](https://t.me/ksuadb)，可在频道内直接下载 CI 版。项目不再自动发布预发布版或正式版，只有维护者明确要求时才创建 Release。
 
 ## 安装
 
