@@ -13,7 +13,7 @@
 - KernelSU 官方热安装，安装后立即生效，无需重启
 - 已加入多品牌手机 / 平板兼容回退
 
-> **版本状态：正式版（Stable）**：`v1.0.1` 是当前正式版；`v1.0.0` 是首个正式版；此前的 `v0.1.0`–`v0.12.0` 均为测试/预发布版本。
+> **发布状态**：当前正式版为 `v1.0.1`（`v1.0.0` 为首个正式版），仓库源码版本同为 `v1.0.1`。项目不再自动发布预发布版或正式版，只有维护者明确要求时才创建 Release。历史预发布版本已从 Releases 和 Git 标签清理。
 
 ## 基本信息
 
@@ -185,7 +185,7 @@ python3 scripts/build_zip.py
 - 新增或修改功能开关时，要同步检查 `config.prop`（默认值）、`bin/common.sh`（读取与规则）、`bin/ctl.sh`（控制命令）、`webroot/index.html`（界面与配置解析）四处。
 - 修改版本号时，要同步 `module.prop`、`customize.sh` 安装提示、WebUI 页脚/关于弹窗/`CURRENT_VERSION`、`README.md` 与 `CHANGELOG.md`。
 - 提交前至少运行：`sh -n` 检查全部 shell 脚本、`node --check` 检查 WebUI 脚本与 `webroot/locales.js`、`python3 -m py_compile scripts/build_zip.py`，并重新执行 `python3 scripts/build_zip.py` 校验 ZIP。
-- Release 规则：正式版不加 `--prerelease` 并设置为 Latest；预发布版使用 `--prerelease` 且不设为 Latest。发布说明由 `CHANGELOG.md` 对应版本整理。
+- Release 规则：不自动创建预发布版或正式版 Release；只有维护者明确要求发布时才创建 Release。发布前需确认版本号、`CHANGELOG.md` 与安装包。
 
 ## KernelSU 官方模块目录
 
@@ -209,48 +209,14 @@ python3 scripts/build_zip.py
 - 修改 `/data/adb/disable_adb_inte/config.prop` 或 `applist.txt` 后，后台监听会在下一轮（约 2 秒）自动读到新值，无需重启；若自动开关关闭导致监听已停止，重新开启自动开关即可恢复。
 - 语言选择包含 23 种语言分类；英文与繁体中文为完整翻译，其余语言提供设置/外观术语翻译，模块特有文案无对应翻译时回退英文。
 
-## 历史版本
+## 已发布版本
 
-> `v0.1.0`–`v0.12.0` 为预发布版本（Pre-release）；`v1.0.0` 是首个正式版，`v1.0.1` 是当前正式版（Stable）。
+> 当前 GitHub 仅保留两个正式版 Release：`v1.0.1`（当前正式版）和 `v1.0.0`（首个正式版）。历史预发布版本已从 Releases 和 Git 标签中清理，不再提供下载链接；历史变更记录仍保存在 [CHANGELOG.md](CHANGELOG.md)。
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
-| v1.0.1 | 当前正式版：新增 KernelSU Modules 官方目录元数据（module.yaml、详情文档、图标），准备不可变 Release 与官方提交 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1) |
+| v1.0.1 | 当前正式版：新增 KernelSU Modules 官方目录元数据（`module.yaml`、详情文档、图标），完善不可变 Release 与官方目录准备 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.1) |
 | v1.0.0 | 首个正式版：严格遵循 KernelSU 与开源规范，完善多管理器/多设备兼容、WebUI 桥接回退与 bug 修复 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v1.0.0) |
-| v0.12.0 | 预发布：按仓库规则完善全部代码注释与维护文档：统一文件头说明、函数参数/返回值、初学者语法解释、注释规范与发布检查清单 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.12.0) |
-| v0.11.5 | 预发布：完整检查与修复已知 bug，补充面向初学者的详细注释，优化首屏加载、页面切换与底栏交互 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.5) |
-| v0.11.2 | 优化打开时 UI 首屏加载（延后 shell 查询、缓存状态、按需加载应用列表）；为模块脚本与 WebUI 补充详细注释；修复安全模式复核、监听清理与重启反馈等 bug | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.2) |
-| v0.11.1 | 新增主页连续返回三次退出，前两次提示剩余次数，兼容系统返回与边缘返回手势 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.1) |
-| v0.11.0 | 优化页面切换流畅度：移除平滑滚动与固定背景卡顿源，改用固定背景层，拆分液态玻璃模糊层，优化切页与设置面板过渡 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.11.0) |
-| v0.10.7 | 底部导航新增按住缩放反馈与触感，按住滑动改为实时跟随手指的丝滑连续定位 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.7) |
-| v0.10.6 | 底部导航支持按住横向滑动选择页面；选择器浮层锚定触发按钮并自动上下展开，修复错位 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.6) |
-| v0.10.5 | 重写导航栏滑动动画为轻量 transform 过渡并修复卡顿；恢复简单切页过渡；优化液态玻璃性能 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.5) |
-| v0.10.4 | 导航栏新增收缩-滑动-展开的选择胶囊动画与页面横向滑动过渡；修复导航栏角标位置 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.4) |
-| v0.10.3 | 修复底部导航指示器错位；所有下拉选择框改为圆角浮层菜单并带选中勾选 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.3) |
-| v0.10.2 | 外观界面新增 UI 模糊程度 0–100 滑条，可调节液态玻璃与底栏玻璃渲染的模糊强度 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.2) |
-| v0.10.1 | 优化整体 UI 圆角与过渡效果，重点重做顶部标题卡片、卡片、按钮、输入框与开关样式 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.1) |
-| v0.10.0 | 模糊仅作用于底栏；新增底栏样式/渲染模式/位置/缩放/背景模糊/平滑切页与滑动指示器；新增全局液态玻璃效果开关 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.10.0) |
-| v0.9.0 | 修复预测性返回手势并增加拖动预览；新增 Material/Miuix 界面风格与自定义主题壁纸 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.9.0) |
-| v0.8.0 | 设置外观新增界面与导航分区：模糊、界面缩放、悬浮底栏样式、导航栏角标、预测性返回手势、横移返回手势与页面切换手势 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.8.0) |
-| v0.7.0 | 设置通用新增语言选择（完整语言分类），外观补齐全部外观选项，移除右上角颜色按钮，README 增加英文介绍 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.7.0) |
-| v0.6.0 | 设置页新增通用/外观分类与外观主题选择；更新检测新增内置下载并保存到 Download，同时保留仓库下载入口 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.6.0) |
-| v0.5.2 | 导出日志改为直接保存到 Download 下载目录 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.5.2) |
-| v0.5.1 | 底部导航新增「功能」页并迁移全部功能开关；主页保留快捷功能；设置页新增导出日志 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.5.1) |
-| v0.5.0 | 新增底部导航（主页/设置）；关于移入设置；设置新增检测更新，支持正式版与预发布版检测 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.5.0) |
-| v0.4.1 | 开机卸载内核模块开关关闭后折叠模块名输入区 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.4.1) |
-| v0.4.0 | 多品牌/平板兼容增强：扩展 USB 检测节点与回退、前台应用解析与 ps 回退、命令路径与 rmmod busybox 回退、可配置卸载模块列表、开机等待 240 秒、平板宽屏布局 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.4.0) |
-| v0.3.5 | 明确 `inte` 为系统反作弊检测内核模块，并标注目前仅在一加手机上测试过 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.5) |
-| v0.3.4 | 右上角新增「关于」入口，可查看开发者信息、贡献者信息与仓库地址 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.4) |
-| v0.3.3 | 修复开关切换卡顿：移除切换路径中的 /proc 全量扫描，改为乐观更新界面后后台同步 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.3) |
-| v0.3.2 | 优化 WebUI 开关响应；自动开关仅针对 USB 调试；应用保护合并到自动开关；移除无数据线时关闭开发者选项；关闭自动开关后折叠界面 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.2) |
-| v0.3.1 | 自动开关与应用保护都关闭时监听服务自动停止，仅保留状态查看；重新开启自动恢复监听 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.1) |
-| v0.3.0 | 新增自动开关全局开关；插线仅开启 USB 调试；开发者选项独立开启/关闭按钮 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.3.0) |
-| v0.2.4 | 使用 KernelSU 官方热安装机制，无需重启；用户配置/应用列表迁移到持久化目录并自动清理旧监听 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.4) |
-| v0.2.3 | 安装后立即加载，无需重启；新增应用保护与完整 WebUI | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.3) |
-| v0.2.2 | 按 KernelSU 官方规范改造：官方 WebUI 库、webroot、customize.sh 规范 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.2) |
-| v0.2.1 | 新增应用选择器，所选应用在前台时关闭 USB 调试 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.1) |
-| v0.2.0 | 新增插线自动开启 ADB、拔线关闭、WebUI 与后台 USB 监听 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.2.0) |
-| v0.1.0 | 初始版本：开机卸载 inte，系统启动完成后关闭 ADB 与开发者选项 | [Release](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v0.1.0) |
 
 ## English
 
@@ -273,7 +239,7 @@ python3 scripts/build_zip.py
 - WebUI bridge: the WebUI uses the KernelSU WebUI API (`ksu.exec`), supported by KernelSU, KSU forks, and MMRL (with advanced KernelSU API permission). Background module features still work without a WebUI bridge.
 - Open source: MIT licensed, SPDX identifiers in source files; contribution and comment rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Stable release status**: `v1.0.1` is the current stable release; `v1.0.0` was the first stable release; versions `v0.1.0`–`v0.12.0` are pre-release builds.
+> **Release status**: Stable `v1.0.1` is the current release; `v1.0.0` was the first stable release. The repository source is also `v1.0.1`. No pre-release or stable release is created automatically; a release is created only when the maintainer explicitly requests it. Historical pre-release releases have been removed.
 > **Testing**: physically verified on OnePlus phones only; other brands and tablets use compatibility fallbacks and are not verified per model.
 
 ## 贡献者

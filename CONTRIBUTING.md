@@ -52,8 +52,7 @@ WebUI 修改还需检查 `webroot/index.html` 中脚本语法与 `webroot/locale
 
 - 修改版本号时同步更新：`module.prop`、`customize.sh` 安装提示、WebUI 页脚/关于弹窗/`CURRENT_VERSION`、`README.md`、`CHANGELOG.md`。
 - 提交信息使用 `<type>: <说明>`，例如 `fix: 修复...`、`feat: 新增...`、`docs: 更新...`。
-- 正式版：`gh release create ... --latest`，不加 `--prerelease`。
-- 预发布版：`gh release create ... --prerelease`，不设置 Latest。
+- 不自动创建预发布版或正式版 Release；只有维护者明确要求发布时才创建 Release。未经明确指示不要打标签或发布。
 - 每个 Release 必须附带 `dist/disable_adb_inte-vX.Y.Z.zip` 与 `dist/disable_adb_inte.zip`。
 
 感谢你的贡献！
