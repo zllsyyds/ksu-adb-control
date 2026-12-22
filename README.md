@@ -6,22 +6,13 @@
 
 ---
 
-<table>
-  <tr>
-    <td valign="top">
-      <strong>ADB 智能控制</strong> 是一个遵循 KernelSU / Magisk 通用模块格式的 root 模块，让 USB 调试只在需要时开启。
-    </td>
-    <td valign="top" align="right" width="230">
-      <img src="assets/readme-logo.svg" width="220" alt="ADB 智能控制标志">
-    </td>
-  </tr>
-</table>
-
 ![Version](https://img.shields.io/badge/version-v1.0.1-2f6fed?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-6.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white)
 ![Root](https://img.shields.io/badge/Root-KernelSU%20%7C%20Magisk%20%7C%20APatch-ff7a45?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 ![Release](https://img.shields.io/github/v/release/zllsyyds/ksu-adb-control?style=flat-square&label=release)
+
+**ADB 智能控制** 是一个遵循 KernelSU / Magisk 通用模块格式的 root 模块，让 USB 调试只在需要时开启。
 
 它会在插入数据线时自动开启 USB 调试，拔线时自动关闭；当指定应用进入前台时关闭 USB 调试，离开后按插线规则恢复；并可在开机时清理 `inte` 内核模块（系统反作弊检测）。
 
