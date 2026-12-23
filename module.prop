@@ -1,6 +1,6 @@
 id=disable_adb_inte
 name=ADB智能控制
-version=v1.0.1
-versionCode=36
+version=v2.0.0
+versionCode=62
 author=zllsyyds
-description=自动开关USB调试（含应用保护）；插线仅开启USB调试，拔线关闭；开发者选项独立开关；开机卸载inte系统反作弊检测模块；多品牌与平板兼容；多语言、Material/Miuix界面风格、液态玻璃、自定义壁纸与底栏手势设置；支持内置更新下载；KernelSU热安装即生效
+description=自动管理 USB 调试，支持插拔、锁屏、应用保护、定时和连接条件。提供临时调试、使用统计、配置备份及恢复。可配置开机关闭调试及卸载 inte 内核模块。通过管理器 WebUI 设置。

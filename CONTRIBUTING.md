@@ -13,7 +13,7 @@
 - 每个源码文件开头必须说明：文件作用、调用关系、执行时机、输入输出、依赖、修改注意事项。
 - 每个函数/命令分支应说明用途、参数、返回值或副作用；关键变量要有解释。
 - 禁止在注释或文档中写入与项目无关的第三方项目名称、广告或误导性说明。
-- WebUI 保持单文件内联 CSS/JS，不引用外部 CDN 资源，确保离线可用。
+- WebUI 脚本与样式放在 webroot 内，新增文件同步加入 scripts/build_zip.py，不引用外部 CDN 资源，确保离线可用。
 
 ## 修改功能的同步检查点
 
@@ -39,7 +39,7 @@
 
 ```sh
 # 检查所有 shell 脚本语法
-for f in service.sh customize.sh hotinstall.sh bin/*.sh; do sh -n "$f"; done
+for f in service.sh customize.sh hotinstall.sh action.sh bin/*.sh; do sh -n "$f"; done
 # 检查 Python 打包脚本
 python3 -m py_compile scripts/build_zip.py
 # 打包并检查 ZIP
@@ -54,7 +54,7 @@ WebUI 修改还需检查 `webroot/index.html` 中脚本语法与 `webroot/locale
 - 提交信息使用 `<type>: <说明>`，例如 `fix: 修复...`、`feat: 新增...`、`docs: 更新...`。
 - 不自动创建预发布版或正式版 Release；只有维护者明确要求发布时才创建 Release。未经明确指示不要打标签或发布。
 - 每个 Release 必须附带 `dist/disable_adb_inte-vX.Y.Z.zip` 与 `dist/disable_adb_inte.zip`。
-- Release 发布后由 `.github/workflows/telegram-release.yml` 自动调用 `scripts/tg_release.py`，把版本化安装包和精简更新说明发送到 Telegram 频道 `@ksuadb`；预发布版和正式版都会触发。
+- Release 发布后由 `.github/workflows/telegram-release.yml` 自动调用 `scripts/tg_release.py`，把版本化安装包和精简更新说明发送到 Telegram 频道 `@ksuadb`；v2.0.0 跳过自动同步。
 - 仓库 Secrets 需要配置 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID`，不得把 Token 写入仓库、工作流或日志。
 - 需要补发时，可在 GitHub Actions 手动运行 **Telegram Release Publisher** 并填写 Release tag。
 

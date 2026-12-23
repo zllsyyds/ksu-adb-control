@@ -25,10 +25,17 @@
 # 本文件函数速查（按出现顺序）：
 #   ensure_data_dir        创建数据/状态目录，首次运行时复制默认配置
 #   load_config            读取 config.prop 到全局变量并校验取值
-#   watcher_needed         判断当前配置是否需要后台监听
+#   watcher_needed         判断总开关是否需要后台监听
 #   settings_cmd           调用系统 settings 命令（带路径回退）
 #   adb_get / dev_get      读取 USB 调试 / 开发者选项状态
 #   set_adb / set_dev      修改 USB 调试 / 开发者选项状态
+#   usb_functions_get      读取当前 USB 功能模式（如 mtp、mtp,adb）
+#   apply_usb_mode         按 USB_MODE 配置尝试切换 USB 模式
+#   usb_apply_named_mode   按指定模式切换 USB，并记录切换方案
+#   usb_restore_mode       恢复切换前的 USB 功能
+#   screen_locked          判断当前是否处于锁屏/熄屏状态
+#   stay_awake_enable/restore  插线保持屏幕常亮与恢复原设置
+#   usb_method_record/get  记录/读取最近一次 USB 切换方案
 #   unload_modules         按配置卸载内核模块（默认 inte）
 #   decode_base64_file     base64 解码（系统 base64 与各管理器 busybox 回退）
 #   export_dir             选择日志/下载输出目录
@@ -41,7 +48,7 @@
 #   app_guard_active       判断是否命中应用保护
 #   value_is_on            判断 sysfs 文本是否表示连接/开启
 #   usb_state              判断数据线是否连接（多路径回退）
-#   watcher_pid / watcher_alive  读取/校验监听进程
+#   watcher_pid / watcher_alive / watcher_find_pid  读取/校验/查找监听进程
 #   stop_watcher           停止监听进程
 #   cleanup_stray_watchers 清理没有 PID 记录的旧监听进程
 #   start_watcher          按配置启动监听进程
@@ -49,12 +56,16 @@
 
 # 持久化数据目录：故意放在模块目录之外，模块升级/热安装替换目录时不会丢配置。
 DATA_DIR="${DISABLE_ADB_DATA_DIR:-/data/adb/disable_adb_inte}"
-CONFIG="$DATA_DIR/config.prop"          # 用户配置（KEY=VALUE，可被 shell source）
+CONFIG="$DATA_DIR/config.prop"          # 用户配置（KEY=VALUE，按数据读取）
 APP_LIST_FILE="$DATA_DIR/applist.txt"   # WebUI 选择的包名列表，每行一个包名
 STATE_DIR="$DATA_DIR/state"             # 运行状态、监听日志、下载临时文件
 WATCHER="$MODDIR/bin/usb_watch.sh"      # 后台监听脚本绝对路径
 WATCHER_PID_FILE="$STATE_DIR/watcher.pid"
 WATCHER_LOG="$STATE_DIR/watcher.log"
+USB_PREV_FILE="$STATE_DIR/usb_prev_functions"   # 自动切换前保存的 USB 功能列表
+USB_METHOD_FILE="$STATE_DIR/usb_mode.method"    # 最近一次 USB 模式切换使用的方案
+USB_FUNCS_CACHE_FILE="$STATE_DIR/usb_functions.cache"  # 最近一次读取到的 USB 功能缓存
+STAY_ON_PREV_FILE="$STATE_DIR/stay_on_prev"     # 插线常亮前的 stay_on 设置值
 # 允许测试环境覆盖 sysfs 路径，便于在非 Android 环境做单元测试。
 USB_SYSFS_ROOT="${USB_SYSFS_ROOT:-/sys/class/power_supply}"
 
@@ -74,7 +85,10 @@ CR=$(printf '\r')
 # 返回：无（目录创建失败时静默忽略，后面读取配置会走默认值）
 ensure_data_dir() {
     mkdir -p "$DATA_DIR" "$STATE_DIR" 2>/dev/null
-    if [ ! -f "$CONFIG" ] && [ -f "$MODDIR/config.prop" ]; then
+    if [ ! -s "$CONFIG" ] && [ -s "$DATA_DIR/upgrade.last/config.prop" ] && grep -q '^AUTO_SWITCH=' "$DATA_DIR/upgrade.last/config.prop";then
+        (umask 077; cp "$DATA_DIR/upgrade.last/config.prop" "$CONFIG.restore.$$" && mv -f "$CONFIG.restore.$$" "$CONFIG") || true
+    fi
+    if [ ! -s "$CONFIG" ] && [ -f "$MODDIR/config.prop" ]; then
         cp "$MODDIR/config.prop" "$CONFIG" 2>/dev/null || true
         chmod 644 "$CONFIG" 2>/dev/null || true
     fi
@@ -91,13 +105,57 @@ load_config() {
     PLUG_ADB_ON=开启
     UNPLUG_ADB_OFF=开启
     APP_GUARD=开启
+    USB_MODE=keep
+    RESTORE_USB_MODE=关闭
+    APP_GUARD_MODE=blacklist
+    APP_GUARD_USB_MODE=keep
+    LOCK_CLOSE_ADB=关闭
+    ADB_TIMEOUT=0
+    PLUG_KEEP_AWAKE=关闭
+    UNPLUG_DELAY=0
     BOOT_UNLOAD_INTE=开启
     BOOT_CLOSE_ADB=开启
     BOOT_CLOSE_DEV=开启
     UNLOAD_MODULES=inte
 
+    # 清空 v1.0.2/v1.0.3 的旧 USB 模式布尔变量，避免多次 load_config 时残留旧值。
+    AUTO_MTP= AUTO_PTP= AUTO_RNDIS= AUTO_NCM= AUTO_MIDI= AUTO_AUDIO= AUTO_UVC=
+
     if [ -f "$CONFIG" ]; then
-        . "$CONFIG" 2>/dev/null
+        while IFS= read -r cfg_line || [ -n "$cfg_line" ]; do
+            cfg_line=${cfg_line%"$CR"}
+            case "$cfg_line" in ''|\#*) continue;; *=*) ;; *) continue;; esac
+            cfg_key=${cfg_line%%=*};cfg_val=${cfg_line#*=}
+            case "$cfg_val" in
+                \"*\") cfg_val=${cfg_val#\"};cfg_val=${cfg_val%\"};;
+                \'*\') cfg_val=${cfg_val#\'};cfg_val=${cfg_val%\'};;
+            esac
+            case "$cfg_key" in
+                AUTO_SWITCH) AUTO_SWITCH="$cfg_val";;
+                PLUG_ADB_ON) PLUG_ADB_ON="$cfg_val";;
+                UNPLUG_ADB_OFF) UNPLUG_ADB_OFF="$cfg_val";;
+                USB_MODE) USB_MODE="$cfg_val";;
+                RESTORE_USB_MODE) RESTORE_USB_MODE="$cfg_val";;
+                APP_GUARD) APP_GUARD="$cfg_val";;
+                APP_GUARD_MODE) APP_GUARD_MODE="$cfg_val";;
+                APP_GUARD_USB_MODE) APP_GUARD_USB_MODE="$cfg_val";;
+                LOCK_CLOSE_ADB) LOCK_CLOSE_ADB="$cfg_val";;
+                ADB_TIMEOUT) ADB_TIMEOUT="$cfg_val";;
+                PLUG_KEEP_AWAKE) PLUG_KEEP_AWAKE="$cfg_val";;
+                UNPLUG_DELAY) UNPLUG_DELAY="$cfg_val";;
+                BOOT_UNLOAD_INTE) BOOT_UNLOAD_INTE="$cfg_val";;
+                UNLOAD_MODULES) UNLOAD_MODULES="$cfg_val";;
+                BOOT_CLOSE_ADB) BOOT_CLOSE_ADB="$cfg_val";;
+                BOOT_CLOSE_DEV) BOOT_CLOSE_DEV="$cfg_val";;
+                AUTO_MTP) AUTO_MTP="$cfg_val";;
+                AUTO_PTP) AUTO_PTP="$cfg_val";;
+                AUTO_RNDIS) AUTO_RNDIS="$cfg_val";;
+                AUTO_NCM) AUTO_NCM="$cfg_val";;
+                AUTO_MIDI) AUTO_MIDI="$cfg_val";;
+                AUTO_AUDIO) AUTO_AUDIO="$cfg_val";;
+                AUTO_UVC) AUTO_UVC="$cfg_val";;
+            esac
+        done < "$CONFIG"
     fi
 
     # 去掉配置值末尾可能存在的回车符（CRLF 文件兼容），保证开关判断稳定。
@@ -105,6 +163,21 @@ load_config() {
     PLUG_ADB_ON=${PLUG_ADB_ON%"$CR"}
     UNPLUG_ADB_OFF=${UNPLUG_ADB_OFF%"$CR"}
     APP_GUARD=${APP_GUARD%"$CR"}
+    USB_MODE=${USB_MODE%"$CR"}
+    RESTORE_USB_MODE=${RESTORE_USB_MODE%"$CR"}
+    APP_GUARD_MODE=${APP_GUARD_MODE%"$CR"}
+    APP_GUARD_USB_MODE=${APP_GUARD_USB_MODE%"$CR"}
+    LOCK_CLOSE_ADB=${LOCK_CLOSE_ADB%"$CR"}
+    ADB_TIMEOUT=${ADB_TIMEOUT%"$CR"}
+    PLUG_KEEP_AWAKE=${PLUG_KEEP_AWAKE%"$CR"}
+    UNPLUG_DELAY=${UNPLUG_DELAY%"$CR"}
+    AUTO_MTP=${AUTO_MTP%"$CR"}
+    AUTO_PTP=${AUTO_PTP%"$CR"}
+    AUTO_RNDIS=${AUTO_RNDIS%"$CR"}
+    AUTO_NCM=${AUTO_NCM%"$CR"}
+    AUTO_MIDI=${AUTO_MIDI%"$CR"}
+    AUTO_AUDIO=${AUTO_AUDIO%"$CR"}
+    AUTO_UVC=${AUTO_UVC%"$CR"}
     BOOT_UNLOAD_INTE=${BOOT_UNLOAD_INTE%"$CR"}
     BOOT_CLOSE_ADB=${BOOT_CLOSE_ADB%"$CR"}
     BOOT_CLOSE_DEV=${BOOT_CLOSE_DEV%"$CR"}
@@ -115,9 +188,48 @@ load_config() {
     case "$PLUG_ADB_ON" in 开启|关闭) ;; *) PLUG_ADB_ON=开启 ;; esac
     case "$UNPLUG_ADB_OFF" in 开启|关闭) ;; *) UNPLUG_ADB_OFF=开启 ;; esac
     case "$APP_GUARD" in 开启|关闭) ;; *) APP_GUARD=开启 ;; esac
+    case "$USB_MODE" in
+        keep|mtp|ptp|rndis|ncm|midi|audio_source|uvc) ;;
+        *) USB_MODE=keep ;;
+    esac
+    case "$RESTORE_USB_MODE" in 开启|关闭) ;; *) RESTORE_USB_MODE=关闭 ;; esac
+    case "$APP_GUARD_MODE" in blacklist|whitelist) ;; *) APP_GUARD_MODE=blacklist ;; esac
+    case "$APP_GUARD_USB_MODE" in
+        keep|mtp|ptp|rndis|ncm|midi|audio_source|uvc) ;;
+        *) APP_GUARD_USB_MODE=keep ;;
+    esac
+    case "$LOCK_CLOSE_ADB" in 开启|关闭) ;; *) LOCK_CLOSE_ADB=关闭 ;; esac
+    case "$PLUG_KEEP_AWAKE" in 开启|关闭) ;; *) PLUG_KEEP_AWAKE=关闭 ;; esac
+    case "$ADB_TIMEOUT" in 0?*) ADB_TIMEOUT=$(printf '%s' "$ADB_TIMEOUT" | sed 's/^0*//');; esac
+    case "$ADB_TIMEOUT" in
+        ''|*[!0-9]*) ADB_TIMEOUT=0 ;;
+        *) [ "$ADB_TIMEOUT" -le 1440 ] || ADB_TIMEOUT=1440 ;;
+    esac
+    case "$UNPLUG_DELAY" in 0?*) UNPLUG_DELAY=$(printf '%s' "$UNPLUG_DELAY" | sed 's/^0*//');; esac
+    case "$UNPLUG_DELAY" in
+        ''|*[!0-9]*) UNPLUG_DELAY=0 ;;
+        *) [ "$UNPLUG_DELAY" -le 300 ] || UNPLUG_DELAY=300 ;;
+    esac
     case "$BOOT_UNLOAD_INTE" in 开启|关闭) ;; *) BOOT_UNLOAD_INTE=开启 ;; esac
     case "$BOOT_CLOSE_ADB" in 开启|关闭) ;; *) BOOT_CLOSE_ADB=开启 ;; esac
     case "$BOOT_CLOSE_DEV" in 开启|关闭) ;; *) BOOT_CLOSE_DEV=开启 ;; esac
+
+    # 兼容旧配置：如果 config.prop 没有 USB_MODE 行，但旧版本开启了某个模式开关，
+    # 就把它迁移为新的 USB_MODE 值，并写回配置文件一次（后续 WebUI 也能读到）。
+    if [ -f "$CONFIG" ] && ! grep -q '^USB_MODE=' "$CONFIG" 2>/dev/null; then
+        legacy=keep
+        [ "$AUTO_MTP" = "开启" ] && legacy=mtp
+        [ "$legacy" = "keep" ] && [ "$AUTO_PTP" = "开启" ] && legacy=ptp
+        [ "$legacy" = "keep" ] && [ "$AUTO_RNDIS" = "开启" ] && legacy=rndis
+        [ "$legacy" = "keep" ] && [ "$AUTO_NCM" = "开启" ] && legacy=ncm
+        [ "$legacy" = "keep" ] && [ "$AUTO_MIDI" = "开启" ] && legacy=midi
+        [ "$legacy" = "keep" ] && [ "$AUTO_AUDIO" = "开启" ] && legacy=audio_source
+        [ "$legacy" = "keep" ] && [ "$AUTO_UVC" = "开启" ] && legacy=uvc
+        if [ "$legacy" != "keep" ]; then
+            USB_MODE="$legacy"
+            printf '\nUSB_MODE=%s\n' "$legacy" >> "$CONFIG" 2>/dev/null || true
+        fi
+    fi
 
     # 开机卸载的内核模块名列表：默认 inte，支持空格/逗号分隔
     [ -n "$UNLOAD_MODULES" ] || UNLOAD_MODULES=inte
@@ -126,15 +238,12 @@ load_config() {
 
 # 是否还需要后台监听进程：
 # 自动开关总开关开启，且插拔线或应用保护至少有一项开启时才需要监听。
-# 自动开关关闭时不再启动监听，仅保留 WebUI 状态查看。
-# 注意：调用前需先 load_config。
-# 返回：0 表示“需要监听”，1 表示“不需要监听”。
+# AUTO_SWITCH 是总开关：关闭后监听服务必须停止，所有自动功能暂停；
+# 重新开启后由 service.sh / WebUI / ctl.sh 自动恢复监听。
+# 返回：0 表示需要监听，1 表示不需要。
 watcher_needed() {
     [ "$AUTO_SWITCH" = "开启" ] || return 1
-    if [ "$APP_GUARD" = "开启" ] || [ "$PLUG_ADB_ON" = "开启" ] || [ "$UNPLUG_ADB_OFF" = "开启" ]; then
-        return 0
-    fi
-    return 1
+    return 0
 }
 
 # 统一调用系统 settings 命令：优先依赖 PATH，找不到时回退到 /system/bin。
@@ -176,6 +285,276 @@ set_adb() {
 # 返回：无。
 set_dev() {
     settings_cmd put global development_settings_enabled "$1" 2>/dev/null || true
+}
+
+# 读取当前 USB 功能模式（支持 svc usb getFunctions 与 sys.usb.state/config 回退）。
+# 注意：AOSP 的 svc usb getFunctions 把结果写到 stderr，所以必须合并 stderr/stdout。
+# 参数：无
+# 返回：通过标准输出打印当前模式（如 mtp、mtp,adb）；读取失败时输出空字符串。
+usb_functions_get() {
+    out=""
+    if command -v svc >/dev/null 2>&1; then
+        out=$(svc usb getFunctions 2>&1 | tr -d '\r\n ')
+    elif [ -x /system/bin/svc ]; then
+        out=$(/system/bin/svc usb getFunctions 2>&1 | tr -d '\r\n ')
+    fi
+    case "$out" in ''|*[!a-z_,]*) out="" ;; esac
+
+    # 旧版 Android 或部分厂商不提供 svc usb getFunctions，回退读取 sys.usb.state/config。
+    if [ -z "$out" ]; then
+        for prop in sys.usb.state sys.usb.config; do
+            if command -v getprop >/dev/null 2>&1; then
+                out=$(getprop "$prop" 2>/dev/null | tr -d '\r\n ')
+            elif [ -x /system/bin/getprop ]; then
+                out=$(/system/bin/getprop "$prop" 2>/dev/null | tr -d '\r\n ')
+            fi
+            case "$out" in ''|*[!a-z_,]*) out="" ;; esac
+            [ -n "$out" ] && break
+        done
+    fi
+    printf '%s' "$out"
+}
+
+# 判断当前 USB 功能列表是否已经满足目标模式与 ADB 状态。
+# 参数：$1=当前功能列表，$2=目标模式（mtp/ptp/rndis/ncm/midi/audio_source/uvc），
+#       $3=是否要求包含 adb（1 要求，0 不要求）。
+# 返回：0 表示已满足，1 表示需要切换。
+usb_functions_match() {
+    current="$1"
+    mode="$2"
+    adb_want="$3"
+    has_mode=0
+    has_adb=0
+    case ",$current," in *",$mode,"*) has_mode=1 ;; esac
+    case ",$current," in *,adb,*) has_adb=1 ;; esac
+    [ "$has_mode" = "1" ] || return 1
+    if [ "$adb_want" = "1" ] && [ "$has_adb" != "1" ]; then
+        return 1
+    fi
+    return 0
+}
+
+# 方案 1：Android 官方 svc usb setFunctions（Android 8+ 标准方式）。
+usb_run_svc() {
+    if command -v svc >/dev/null 2>&1; then
+        svc usb setFunctions "$1" >/dev/null 2>&1
+    elif [ -x /system/bin/svc ]; then
+        /system/bin/svc usb setFunctions "$1" >/dev/null 2>&1
+    else
+        return 127
+    fi
+}
+
+# 方案 2：部分 ROM 提供的 cmd usb setFunctions。
+usb_run_cmd() {
+    if command -v cmd >/dev/null 2>&1; then
+        cmd usb setFunctions "$1" >/dev/null 2>&1
+    elif [ -x /system/bin/cmd ]; then
+        /system/bin/cmd usb setFunctions "$1" >/dev/null 2>&1
+    else
+        return 127
+    fi
+}
+
+# 方案 3：锁屏时设置解锁后应用的 USB 功能（Android 8+ 部分机型）。
+usb_run_unlocked() {
+    if command -v svc >/dev/null 2>&1; then
+        svc usb setScreenUnlockedFunctions "$1" >/dev/null 2>&1
+    elif [ -x /system/bin/svc ]; then
+        /system/bin/svc usb setScreenUnlockedFunctions "$1" >/dev/null 2>&1
+    else
+        return 127
+    fi
+}
+
+# 方案 4：旧版 Android / 部分厂商使用 sys.usb.config 属性切换。
+usb_run_setprop() {
+    if command -v setprop >/dev/null 2>&1; then
+        setprop sys.usb.config "$1" >/dev/null 2>&1
+    elif [ -x /system/bin/setprop ]; then
+        /system/bin/setprop sys.usb.config "$1" >/dev/null 2>&1
+    else
+        return 127
+    fi
+}
+
+# 记录最近一次 USB 模式切换使用的方法（供诊断面板读取）。
+usb_method_record() {
+    printf '%s' "$1" > "$USB_METHOD_FILE" 2>/dev/null || true
+}
+
+# 读取最近一次 USB 模式切换方法；没有记录时输出空字符串。
+usb_method_get() {
+    [ -f "$USB_METHOD_FILE" ] || return 0
+    tr -d '\r\n ' < "$USB_METHOD_FILE" 2>/dev/null
+}
+
+# 写入最近一次读取到的 USB 功能缓存，供快速状态查询使用（避免每次刷新都调用 svc）。
+# 参数：$1=USB 功能列表，例如 mtp,adb；非法值会被忽略。
+usb_functions_cache_write() {
+    val="$1"
+    [ -n "$val" ] || return 0
+    case "$val" in
+        unknown|*[!a-z_,]*) return 0 ;;
+    esac
+    printf '%s' "$val" > "$USB_FUNCS_CACHE_FILE" 2>/dev/null || true
+}
+
+# 恢复自动切换前保存的 USB 功能列表；只有保存过原始值时才执行。
+# 参数：无；返回：始终返回 0。
+usb_restore_mode() {
+    [ -f "$USB_PREV_FILE" ] || return 0
+    prev=$(tr -d '\r\n ' < "$USB_PREV_FILE" 2>/dev/null)
+    case "$prev" in
+        ''|*[!a-z_,]*) rm -f "$USB_PREV_FILE" 2>/dev/null; return 0 ;;
+    esac
+    current=$(usb_functions_get)
+    if [ "$current" = "$prev" ]; then
+        rm -f "$USB_PREV_FILE" 2>/dev/null
+        usb_method_record restore
+        usb_functions_cache_write "$current"
+        return 0
+    fi
+    usb_run_svc "$prev" || true
+    current=$(usb_functions_get)
+    if [ "$current" != "$prev" ]; then
+        sleep 1 2>/dev/null || true
+        current=$(usb_functions_get)
+    fi
+    if [ "$current" != "$prev" ]; then
+        usb_run_cmd "$prev" || true
+        usb_run_unlocked "$prev" || true
+        usb_run_setprop "$prev" || true
+    fi
+    current=$(usb_functions_get)
+    if [ "$current" = "$prev" ]; then
+        rm -f "$USB_PREV_FILE" 2>/dev/null
+        usb_method_record restore
+        usb_functions_cache_write "$current"
+    fi
+    return 0
+}
+
+# 按指定 USB 模式切换；记录使用的方案，并在开启恢复功能时保存原始功能列表。
+# 参数：$1=目标 USB 模式（mtp/ptp/rndis/ncm/midi/audio_source/uvc/keep）。
+# 返回：始终返回 0，失败时记录 failed 并静默忽略。
+usb_apply_named_mode() {
+    mode="$1"
+    [ "$mode" != "keep" ] || return 0
+    adb_state=$(adb_get)
+    if [ "$adb_state" = "1" ]; then
+        adb_want=1
+        target="$mode,adb"
+    else
+        adb_want=0
+        target="$mode"
+    fi
+
+    # 第一次自动切换前保存原始 USB 功能，后续切换保留最早的原值。
+    if [ "$RESTORE_USB_MODE" = "开启" ] && [ ! -f "$USB_PREV_FILE" ]; then
+        prev_now=$(usb_functions_get)
+        case "$prev_now" in
+            ''|*[!a-z_,]*) ;;
+            *) printf '%s' "$prev_now" > "$USB_PREV_FILE" 2>/dev/null || true ;;
+        esac
+    fi
+
+    current=$(usb_functions_get)
+    if usb_functions_match "$current" "$mode" "$adb_want"; then
+        usb_method_record already
+        usb_functions_cache_write "$current"
+        return 0
+    fi
+
+    # 方案 1：标准 svc，等待 1 秒兼容异步生效。
+    usb_run_svc "$target" || true
+    current=$(usb_functions_get)
+    if usb_functions_match "$current" "$mode" "$adb_want"; then usb_method_record svc; usb_functions_cache_write "$current"; return 0; fi
+    sleep 1 2>/dev/null || true
+    current=$(usb_functions_get)
+    if usb_functions_match "$current" "$mode" "$adb_want"; then usb_method_record svc; usb_functions_cache_write "$current"; return 0; fi
+
+    # 方案 2：cmd usb。
+    usb_run_cmd "$target" || true
+    current=$(usb_functions_get)
+    if usb_functions_match "$current" "$mode" "$adb_want"; then usb_method_record cmd; usb_functions_cache_write "$current"; return 0; fi
+
+    # 方案 3：锁屏解锁后应用；方案 4：旧版 sys.usb.config 属性。
+    usb_run_unlocked "$target" || true
+    usb_run_setprop "$target" || true
+    current=$(usb_functions_get)
+    if usb_functions_match "$current" "$mode" "$adb_want"; then usb_method_record setprop; usb_functions_cache_write "$current"; return 0; fi
+
+    # 方案 5：RNDIS / NCM 互为备选。
+    case "$mode" in
+        rndis) alt="ncm" ;;
+        ncm) alt="rndis" ;;
+        *) alt="" ;;
+    esac
+    if [ -n "$alt" ]; then
+        if [ "$adb_want" = "1" ]; then alt_target="$alt,adb"; else alt_target="$alt"; fi
+        usb_run_svc "$alt_target" || true
+        current=$(usb_functions_get)
+        if usb_functions_match "$current" "$alt" "$adb_want"; then usb_method_record "alt-$alt"; usb_functions_cache_write "$current"; return 0; fi
+        usb_run_cmd "$alt_target" || true
+        usb_run_unlocked "$alt_target" || true
+        usb_run_setprop "$alt_target" || true
+        current=$(usb_functions_get)
+        if usb_functions_match "$current" "$alt" "$adb_want"; then usb_method_record "alt-$alt"; usb_functions_cache_write "$current"; return 0; fi
+    fi
+    usb_method_record failed; usb_functions_cache_write "$current"
+    return 0
+}
+
+# 按 USB_MODE 配置尝试切换 USB 模式；USB_MODE=keep 时不修改用户/系统设置。
+apply_usb_mode() {
+    usb_apply_named_mode "$USB_MODE"
+}
+
+# 判断当前是否处于锁屏或熄屏状态（多 Android 版本回退）。
+# 返回：0 表示锁定/熄屏，1 表示已解锁且亮屏，无法判断时返回 1（不误关 ADB）。
+screen_locked() {
+    out=$(dumpsys window policy 2>/dev/null | head -n 200)
+    case "$out" in
+        *mShowingLockscreen=true*|*isStatusBarKeyguard=true*|*mKeyguardShowing=true*) return 0 ;;
+    esac
+    out=$(dumpsys window 2>/dev/null | head -n 200)
+    case "$out" in
+        *mDreamingLockscreen=true*|*mShowingLockscreen=true*|*mKeyguardShowing=true*) return 0 ;;
+    esac
+    wake=$(dumpsys power 2>/dev/null | sed -n 's/.*mWakefulness=\([A-Za-z]*\).*/\1/p' | head -n 1)
+    case "$wake" in
+        Awake) return 1 ;;
+        Asleep|Dozing) return 0 ;;
+    esac
+    return 1
+}
+
+# 插线保持屏幕常亮：保存原 stay_on_while_plugged_in 值，再添加 USB 常亮位。
+# Android 位掩码：AC=1，USB=2，Wireless=4。
+stay_awake_enable() {
+    [ -f "$STAY_ON_PREV_FILE" ] && return 0
+    prev=$(settings_cmd get global stay_on_while_plugged_in 2>/dev/null | tr -d '\r\n ')
+    # 读取失败时不修改系统设置，避免无法恢复原值。
+    [ -n "$prev" ] || return 0
+    printf '%s' "$prev" > "$STAY_ON_PREV_FILE" 2>/dev/null || true
+    case "$prev" in ''|null|*[!0-9]*) prev=0 ;; esac
+    new=$((prev | 2))
+    settings_cmd put global stay_on_while_plugged_in "$new" 2>/dev/null || true
+    return 0
+}
+
+# 恢复插线常亮前的 stay_on_while_plugged_in 设置。
+stay_awake_restore() {
+    [ -f "$STAY_ON_PREV_FILE" ] || return 0
+    prev=$(tr -d '\r\n ' < "$STAY_ON_PREV_FILE" 2>/dev/null)
+    rm -f "$STAY_ON_PREV_FILE" 2>/dev/null
+    if [ -z "$prev" ] || [ "$prev" = "null" ]; then
+        settings_cmd delete global stay_on_while_plugged_in 2>/dev/null || true
+    else
+        settings_cmd put global stay_on_while_plugged_in "$prev" 2>/dev/null || true
+    fi
+    return 0
 }
 
 # 按配置卸载内核模块（默认 inte），兼容不同品牌的 rmmod 路径与 busybox。
@@ -309,35 +688,80 @@ export_logs() {
 }
 
 # 根据数据线状态应用自动规则。
-# 参数：$1=usb 状态（1 已连接 / 0 未连接），$2=应用保护状态（1 命中 / 0 未命中）。
-# 规则优先级：总开关关闭 > 应用保护 > 插线开启/拔线关闭。
-# 返回：无；只负责按规则调用 set_adb 修改系统设置。
-# 例子：数据线插着且 PLUG_ADB_ON=开启 -> 把 adb_enabled 设成 1；
-#       数据线拔掉且 UNPLUG_ADB_OFF=开启 -> 把 adb_enabled 设成 0。
+# 参数：
+#   $1=usb 状态（1 已连接 / 0 未连接）
+#   $2=应用保护状态（1 命中 / 0 未命中）
+#   $3=锁屏状态（可选，1 锁定 / 0 解锁；不传且开启锁屏关闭时自动检测）
+#   $4=超时关闭标记（可选，1 表示本次插线已因超时关闭 ADB，不再自动开启）
+#   $5=拔线延迟关闭标记（可选，1 表示正在等待延迟，不立即关闭 ADB）
+# ADB 规则优先级：锁屏关闭 > 总开关关闭 > 应用保护 > 插线开启/拔线关闭。
+# USB 模式独立处理，应用保护触发时可选使用 APP_GUARD_USB_MODE 覆盖。
+# 返回：无；按规则修改系统设置与 USB 模式。
 apply_state() {
     state="$1"
     guarded="${2:-0}"
+    locked="${3:-}"
+    timeout_block="${4:-0}"
+    delay_pending="${5:-0}"
     load_config
 
-    # 自动开关总开关关闭时，所有自动切换均不执行
-    if [ "$AUTO_SWITCH" = "关闭" ]; then
+    # 总开关关闭时不应用任何自动规则（锁屏/超时/常亮/USB 模式也暂停）。
+    if [ "$AUTO_SWITCH" != "开启" ]; then
         return 0
     fi
 
-    # 所选应用在前台运行时，优先关闭 USB 调试
-    if [ "$guarded" = "1" ] && [ "$APP_GUARD" = "开启" ]; then
+    # 未传入锁屏状态时，如果开启了锁屏关闭，再自行检测一次。
+    if [ -z "$locked" ] && [ "$LOCK_CLOSE_ADB" = "开启" ]; then
+        if screen_locked; then locked=1; else locked=0; fi
+    fi
+    [ -n "$locked" ] || locked=0
+
+    # 1) 锁屏关闭优先于所有 ADB 自动规则。
+    if [ "$LOCK_CLOSE_ADB" = "开启" ] && [ "$locked" = "1" ]; then
         [ "$(adb_get)" = "0" ] || set_adb 0
-        return 0
+    elif [ "$guarded" = 1 ] && [ "$APP_GUARD" = 开启 ]; then
+        [ "$(adb_get)" = 0 ] || set_adb 0
+    elif [ -n "${6:-}" ]; then
+        # 监听器统一裁决；keep 表示不改动当前调试开关。
+        case "$6" in 0|1) [ "$(adb_get)" = "$6" ] || set_adb "$6";; esac
+    elif [ -s "$DATA_DIR/automation.v1" ] || [ -s "$STATE_DIR/connection.v1" ]; then
+        # 启动/热安装入口无完整计时上下文，交给监听器，避免提前开启。
+        if [ "$state" = 0 ] && [ "$UNPLUG_ADB_OFF" = 开启 ]; then set_adb 0; fi
+    else
+        if [ "$state" = "1" ]; then
+            # 3) 插线自动开启 ADB；超时关闭后不重复开启。
+            if [ "$PLUG_ADB_ON" = "开启" ] && [ "$timeout_block" != "1" ]; then
+                [ "$(adb_get)" = "1" ] || set_adb 1
+            fi
+        else
+            # 4) 拔线自动关闭 ADB；处于用户配置的拔线延迟中时暂不关闭。
+            if [ "$UNPLUG_ADB_OFF" = "开启" ] && [ "$delay_pending" != "1" ]; then
+                [ "$(adb_get)" = "0" ] || set_adb 0
+            fi
+        fi
     fi
 
+    # 插线保持屏幕常亮；拔线、关闭功能或离开插线状态时恢复原设置。
+    if [ "$state" = "1" ] && [ "$PLUG_KEEP_AWAKE" = "开启" ]; then
+        stay_awake_enable
+    else
+        stay_awake_restore
+    fi
+
+    # USB 模式自动切换/恢复。
+    desired="$USB_MODE"
+    if [ "$guarded" = "1" ] && [ "$APP_GUARD" = "开启" ] && [ "$APP_GUARD_USB_MODE" != "keep" ]; then
+        desired="$APP_GUARD_USB_MODE"
+    fi
     if [ "$state" = "1" ]; then
-        if [ "$PLUG_ADB_ON" = "开启" ]; then
-            # 仅开启 USB 调试，不再连带开启开发者选项
-            [ "$(adb_get)" = "1" ] || set_adb 1
+        if [ "$desired" != "keep" ]; then
+            usb_apply_named_mode "$desired"
+        elif [ "$RESTORE_USB_MODE" = "开启" ]; then
+            usb_restore_mode
         fi
     else
-        if [ "$UNPLUG_ADB_OFF" = "开启" ]; then
-            [ "$(adb_get)" = "0" ] || set_adb 0
+        if [ "$RESTORE_USB_MODE" = "开启" ]; then
+            usb_restore_mode
         fi
     fi
 }
@@ -436,8 +860,15 @@ foreground_pkg() {
 app_guard_active() {
     [ "$APP_GUARD" = "开启" ] || return 1
     [ -s "$APP_LIST_FILE" ] || return 1
+    if [ "$APP_GUARD_MODE" = "whitelist" ]; then
+        # 白名单模式：只有所选应用在前台时保持 ADB 开启，其它应用触发保护。
+        pkg=$(foreground_pkg)
+        [ -n "$pkg" ] || return 1
+        is_pkg_selected "$pkg" && return 1
+        return 0
+    fi
+    # 黑名单模式：所选应用在前台时触发保护。
     any_selected_running || return 1
-
     pkg=$(foreground_pkg)
     if [ -z "$pkg" ]; then
         # 取不到前台包名时，按“选中应用仍在运行”保守处理
@@ -467,6 +898,39 @@ value_is_on() {
 # 返回：通过标准输出打印 1（已连接）或 0（未连接）。
 # 说明：/sys/class/power_supply 是 Linux 内核提供的“电源状态文本文件”，
 # 手机厂商给节点的命名不完全一样，所以这里按顺序尝试多种可能路径。
+# 检查 power_supply 的 online 状态，用于补充 connected 节点不准确的机型。
+# 返回：0 表示存在任意 online=1 的 USB/PC/Type-C/OTG 电源节点。
+usb_online_any() {
+    for f in \
+        "$USB_SYSFS_ROOT/usb/online" \
+        "$USB_SYSFS_ROOT/pc_port/online" \
+        "$USB_SYSFS_ROOT/usb/typec_online" \
+        "$USB_SYSFS_ROOT/pc_port/typec_online"
+    do
+        [ -r "$f" ] || continue
+        v=""
+        read -r v < "$f" 2>/dev/null || true
+        value_is_on "$v" && return 0
+    done
+    for d in "$USB_SYSFS_ROOT"/*; do
+        [ -d "$d" ] || continue
+        base="${d##*/}"
+        case "$base" in
+            *usb*|*pc_port*|*typec*|*otg*) ;;
+            *) continue ;;
+        esac
+        f="$d/online"
+        [ -r "$f" ] || continue
+        v=""
+        read -r v < "$f" 2>/dev/null || true
+        value_is_on "$v" && return 0
+    done
+    return 1
+}
+
+# 判断数据线是否连接。
+# 优先 connected 节点；部分机型在充电/数据连接时 connected 仍为 0，
+# 但 power_supply 的 online 为 1，此时用 online 兜底，避免显示“未连接”。
 usb_state() {
     connected_found=0
 
@@ -526,50 +990,19 @@ usb_state() {
         fi
     done
 
-    # 有可读的 connected 状态但都不是开启值 → 未连接
+    # 1d. 有 connected 节点但都显示 0：用 online 兜底（兼容充电/部分厂商节点）。
     if [ "$connected_found" = "1" ]; then
-        echo 0
+        if usb_online_any; then
+            echo 1
+        else
+            echo 0
+        fi
         return 0
     fi
 
     # 2. 没有 connected 节点时退回 online（部分老机型/平板只有 online）
-    online_found=0
-    # 2a. 先扫描所有名称包含 usb/pc_port/typec/otg 的电源节点目录中的 online 文件，
-    #     兼容厂商自定义节点名（例如部分平板/折叠屏）。
-    for d in "$USB_SYSFS_ROOT"/*; do
-        [ -d "$d" ] || continue
-        base="${d##*/}"
-        case "$base" in
-            *usb*|*pc_port*|*typec*|*otg*) ;;
-            *) continue ;;
-        esac
-        f="$d/online"
-        [ -r "$f" ] || continue
-        v=""
-        read -r v < "$f" 2>/dev/null || true
-        online_found=1
-        if value_is_on "$v"; then
-            echo 1
-            return 0
-        fi
-    done
-    # 2b. 再检查常见固定路径（保持对老机型的兼容）
-    for f in \
-        "$USB_SYSFS_ROOT/usb/online" \
-        "$USB_SYSFS_ROOT/pc_port/online" \
-        "$USB_SYSFS_ROOT/usb/typec_online"
-    do
-        [ -r "$f" ] || continue
-        v=""
-        read -r v < "$f" 2>/dev/null || true
-        online_found=1
-        if value_is_on "$v"; then
-            echo 1
-            return 0
-        fi
-    done
-    if [ "$online_found" = "1" ]; then
-        echo 0
+    if usb_online_any; then
+        echo 1
         return 0
     fi
 
@@ -589,23 +1022,99 @@ watcher_pid() {
     p=""
     read -r p < "$WATCHER_PID_FILE" 2>/dev/null
     case "$p" in
-        ''|*[!0-9]*) return 1 ;;
+        ''|0*|1|*[!0-9]*) return 1 ;;
     esac
+    [ "${#p}" -le 7 ] || return 1
     echo "$p"
 }
 
-# 监听进程是否存活：先检查 PID，再核对 /proc/<pid>/cmdline 是否确实是 usb_watch.sh，
-# 避免 PID 被其它进程复用后误判。
-# 参数：无
-# 返回：0 表示存活且确实是监听脚本，1 表示没有运行。
-watcher_alive() {
-    p=$(watcher_pid) || return 1
-    kill -0 "$p" 2>/dev/null || return 1
-    # 尽量确认该 PID 确实是我们的监听脚本
-    if [ -r "/proc/$p/cmdline" ]; then
-        (tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'usb_watch.sh') 2>/dev/null || return 1
+# 扫描当前实际运行的监听脚本 PID（仅在 PID 文件缺失/失效时调用）。
+# 优先单次 ps；失败时用一次 grep -l 扫描 /proc。
+# 返回：通过标准输出打印找到的 PID；没有则输出空。
+watcher_find_pid() {
+    out=$(ps -A -o PID,ARGS 2>/dev/null)
+    if [ -n "$out" ]; then
+        printf '%s\n' "$out" | while IFS= read -r line; do
+            set -- $line
+            opid="$1"
+            shift
+            first="${1:-}"
+            second="${2:-}"
+            case "$opid" in
+                ''|*[!0-9]*) continue ;;
+            esac
+            [ "$opid" = "$$" ] && continue
+            case "$first" in
+                sh|*/sh) ;;
+                *) continue ;;
+            esac
+            case "$second" in
+                "$WATCHER"|"$MODDIR/bin/usb_watch.sh"|*/disable_adb_inte/bin/usb_watch.sh)
+                    echo "$opid"
+                    break
+                    ;;
+            esac
+        done
+        return 0
     fi
+
+    grep -l 'usb_watch[.]sh' /proc/[0-9]*/cmdline 2>/dev/null | while IFS= read -r f; do
+        opid="${f#/proc/}"
+        opid="${opid%/cmdline}"
+        case "$opid" in
+            ''|*[!0-9]*) continue ;;
+        esac
+        [ "$opid" = "$$" ] && continue
+        ocmd=$( (tr '\0' ' ' < "/proc/$opid/cmdline") 2>/dev/null )
+        first="${ocmd%% *}"
+        rest="${ocmd#* }"
+        second="${rest%% *}"
+        case "$first" in
+            sh|*/sh) ;;
+            *) continue ;;
+        esac
+        case "$second" in
+            "$WATCHER"|"$MODDIR/bin/usb_watch.sh"|*/disable_adb_inte/bin/usb_watch.sh)
+                echo "$opid"
+                break
+                ;;
+        esac
+    done
     return 0
+}
+
+# 监听进程是否存活：先检查 PID 文件并核对 /proc/<pid>/cmdline，
+# PID 文件缺失或失效时扫描真实进程并回写 PID 文件。
+# 参数：$1 可选，0 表示只检查 PID 文件、不做进程扫描（用于快速状态）。
+# 返回：0 表示存活且确实是监听脚本，1 表示没有运行。
+watcher_matches() {
+    case "$1" in ''|0*|1|*[!0-9]*) return 1;; esac
+    [ "${#1}" -le 7 ] && [ "$1" != "$$" ] && [ -r "/proc/$1/cmdline" ] || return 1
+    cmd_args=$(tr '\000' '\n' 2>/dev/null < "/proc/$1/cmdline") || return 1
+    {
+        IFS= read -r cmd_sh || return 1
+        IFS= read -r cmd_path || return 1
+    } <<ARGS
+$cmd_args
+ARGS
+    case "$cmd_sh" in sh|*/sh) ;; *) return 1;; esac
+    case "$cmd_path" in "$WATCHER"|"$MODDIR/bin/usb_watch.sh") return 0;; *) return 1;;esac
+}
+
+watcher_alive() {
+    allow_scan="${1:-1}"
+    p=$(watcher_pid) || p=""
+    if [ -n "$p" ] && watcher_matches "$p"; then return 0;fi
+
+    [ "$allow_scan" = "0" ] && return 1
+
+    # PID 文件不存在、进程已退出或 PID 被复用时，尝试找回正在运行的监听进程。
+    p=$(watcher_find_pid)
+    if [ -n "$p" ] && watcher_matches "$p"; then
+        echo "$p" > "$WATCHER_PID_FILE" 2>/dev/null || true
+        return 0
+    fi
+    return 1
 }
 
 # 停止当前记录的监听进程并清理 PID 文件；不扫描 /proc，适合频繁调用。
@@ -613,9 +1122,14 @@ watcher_alive() {
 # 返回：始终返回 0（即使本来就没有监听进程）。
 stop_watcher() {
     p=$(watcher_pid)
-    if [ -n "$p" ] && watcher_alive; then
-        kill "$p" 2>/dev/null || true
-        kill -9 "$p" 2>/dev/null || true
+    if [ -n "$p" ] && watcher_alive 0; then
+        # stop_watcher 可能强制结束监听，不能只依赖退出信号清理临时授权。
+        if [ -r "$STATE_DIR/connection.v1" ] && read -r owner session_kind rest < "$STATE_DIR/connection.v1" && [ "$owner" = "$p" ]; then
+            case "$session_kind" in timer|plug) set_adb 0;; esac
+            rm -f "$STATE_DIR/connection.v1"
+        fi
+        watcher_matches "$p" && kill "$p" 2>/dev/null || true
+        watcher_matches "$p" && kill -9 "$p" 2>/dev/null || true
     fi
     rm -f "$WATCHER_PID_FILE" 2>/dev/null
     return 0
@@ -627,24 +1141,55 @@ stop_watcher() {
 # 返回：始终返回 0。
 # /proc/[0-9]* 是系统中每个正在运行的进程目录；cmdline 是该进程的启动命令。
 cleanup_stray_watchers() {
-    for d in /proc/[0-9]*; do
-        [ -d "$d" ] || continue
-        opid="${d#/proc/}"
+    # 优先用 ps 一次性列出进程，避免遍历 /proc 对每个进程启动 tr/grep 造成卡顿。
+    out=$(ps -A -o PID,ARGS 2>/dev/null)
+    if [ -n "$out" ]; then
+        printf '%s\n' "$out" | while IFS= read -r line; do
+            set -- $line
+            opid="$1"
+            shift
+            first="${1:-}"
+            second="${2:-}"
+            case "$opid" in
+                ''|*[!0-9]*) continue ;;
+            esac
+            [ "$opid" = "$$" ] && continue
+            # 只匹配 `sh .../usb_watch.sh ...`，避免误杀命令行里恰好包含该路径的父 shell。
+            case "$first" in
+                sh|*/sh) ;;
+                *) continue ;;
+            esac
+            case "$second" in
+                "$WATCHER"|"$MODDIR/bin/usb_watch.sh"|*/disable_adb_inte/bin/usb_watch.sh)
+                    watcher_matches "$opid" && kill "$opid" 2>/dev/null || true
+                    watcher_matches "$opid" && kill -9 "$opid" 2>/dev/null || true
+                    ;;
+            esac
+        done
+        return 0
+    fi
+
+    # ps 不可用时才回退到 /proc 扫描；用一次 grep -l 找出候选，避免逐个进程 fork。
+    # 用 [.] 避免 grep 匹配到自己的命令行。
+    grep -l 'usb_watch[.]sh' /proc/[0-9]*/cmdline 2>/dev/null | while IFS= read -r f; do
+        opid="${f#/proc/}"
+        opid="${opid%/cmdline}"
+        case "$opid" in
+            ''|*[!0-9]*) continue ;;
+        esac
         [ "$opid" = "$$" ] && continue
-        [ -r "$d/cmdline" ] || continue
-        ocmd=$( (tr '\0' ' ' < "$d/cmdline") 2>/dev/null )
+        ocmd=$( (tr '\0' ' ' < "/proc/$opid/cmdline") 2>/dev/null )
         first="${ocmd%% *}"
+        rest="${ocmd#* }"
+        second="${rest%% *}"
         case "$first" in
             sh|*/sh) ;;
             *) continue ;;
         esac
-        rest="${ocmd#* }"
-        second="${rest%% *}"
-        # 只清理本模块的监听脚本，避免误杀其它模块同名的进程
         case "$second" in
             "$WATCHER"|"$MODDIR/bin/usb_watch.sh"|*/disable_adb_inte/bin/usb_watch.sh)
-                kill "$opid" 2>/dev/null || true
-                kill -9 "$opid" 2>/dev/null || true
+                watcher_matches "$opid" && kill "$opid" 2>/dev/null || true
+                watcher_matches "$opid" && kill -9 "$opid" 2>/dev/null || true
                 ;;
         esac
     done
@@ -653,23 +1198,34 @@ cleanup_stray_watchers() {
 
 # 启动后台监听进程。
 # 调用前会重新读取配置并判断 watcher_needed：不需要监听时直接停止旧进程。
-# 使用 nohup（存在时）防止父脚本退出导致监听被挂断。
+# 优先 setsid 脱离当前进程组/会话，再用 nohup 忽略挂断信号；
+# 不等待 PID 写入，避免 WebUI 点击“重启监听/刷新状态”时长时间卡顿。
 # 参数：无
-# 返回：始终返回 0；监听是否真正运行可用 watcher_alive 检查。
+# 返回：0 表示已发出启动请求（或不需要监听）。
 start_watcher() {
     mkdir -p "$STATE_DIR" 2>/dev/null
     load_config
-    # 自动开关总开关关闭或没有任何自动项目时，不启动监听进程
+    # 自动开关总开关关闭且没有任何自动项目时，不启动监听进程
     if ! watcher_needed; then
         stop_watcher
         return 0
     fi
     stop_watcher
 
-    if command -v nohup >/dev/null 2>&1; then
-        nohup sh "$WATCHER" "$MODDIR" </dev/null >/dev/null 2>&1 &
+    # 启动日志：stderr 也写入日志，便于诊断启动失败（例如 shell 语法/环境问题）。
+    echo "$(date '+%Y-%m-%d %H:%M:%S') starting watcher" >> "$WATCHER_LOG" 2>/dev/null || true
+    SH_BIN=/system/bin/sh
+    [ -x "$SH_BIN" ] || SH_BIN=sh
+    if command -v setsid >/dev/null 2>&1 && setsid true 2>/dev/null; then
+        if command -v nohup >/dev/null 2>&1; then
+            nohup setsid "$SH_BIN" "$WATCHER" "$MODDIR" </dev/null >>"$WATCHER_LOG" 2>&1 &
+        else
+            setsid "$SH_BIN" "$WATCHER" "$MODDIR" </dev/null >>"$WATCHER_LOG" 2>&1 &
+        fi
+    elif command -v nohup >/dev/null 2>&1; then
+        nohup "$SH_BIN" "$WATCHER" "$MODDIR" </dev/null >>"$WATCHER_LOG" 2>&1 &
     else
-        sh "$WATCHER" "$MODDIR" </dev/null >/dev/null 2>&1 &
+        "$SH_BIN" "$WATCHER" "$MODDIR" </dev/null >>"$WATCHER_LOG" 2>&1 &
     fi
     return 0
 }

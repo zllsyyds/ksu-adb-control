@@ -45,10 +45,21 @@
 <!-- 提前恢复已保存的主题，避免打开页面时先闪一下白色再变暗色 -->
 <script>
 try {
-  var t = localStorage.getItem('adb_control_theme') || 'system';
-  if (t === 'light' || t === 'dark') {
-    document.documentElement.setAttribute('data-theme', t);
-    document.documentElement.style.colorScheme = t;
+  var mode = '';
+  var saved = localStorage.getItem('adb_control_appearance');
+  if (saved) {
+    try {
+      var appearance = JSON.parse(saved);
+      if (appearance && typeof appearance.mode === 'string') mode = appearance.mode;
+    } catch (e) {}
+  }
+  if (!mode) {
+    var legacy = localStorage.getItem('adb_control_theme') || 'system';
+    if (legacy === 'light' || legacy === 'dark') mode = legacy;
+  }
+  if (mode === 'light' || mode === 'dark' || mode === 'amoled') {
+    document.documentElement.setAttribute('data-theme', mode);
+    document.documentElement.style.colorScheme = mode === 'light' ? 'light' : 'dark';
   }
 } catch (e) {}
 </script>
@@ -56,39 +67,46 @@ try {
 /* :root 代表整个网页的根元素；下面的 --xxx 是 CSS 变量（可以理解成“全局颜色/圆角设置”）。
    后续样式写 var(--primary) 就能取到这里的颜色，改主题时只改这些变量即可。 */
 :root {
-  --bg: #f4f6fa;
+  --bg: #f5f7fb;
   --card: #ffffff;
-  --fill: #f1f3f7;
-  --tx: #0b0d12;
-  --tx2: #5f677a;
-  --line: #e6e9f0;
+  --fill: #eff2f7;
+  --tx: #0f172a;
+  --tx2: #4b5563;
+  --line: #e4e8f0;
   --primary: #2f6fed;
   --primary-dark: #245fd4;
-  --ok: #188a4a;
+  --on-primary: #fff;
+  --accent-text: var(--primary);
+  --ok: #137a40;
   --ok-bg: #e6f6ec;
-  --off: #667085;
+  --off: #5d6679;
   --off-bg: #eef0f4;
-  --warn: #a86400;
+  --warn: #985a00;
   --warn-bg: #fff2dc;
   --danger: #c4372a;
   --danger-bg: #fdecea;
   --selected-bg: rgba(47, 111, 237, .07);
   --radius: 18px;
-  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .06);
+  --shadow: 0 1px 2px rgba(15, 23, 42, .03), 0 4px 14px rgba(15, 23, 42, .04);
   --glass-bg: rgba(255, 255, 255, .58);
   --glass-fill: rgba(255, 255, 255, .36);
   --glass-border: rgba(255, 255, 255, .72);
   --glass-highlight: rgba(255, 255, 255, .85);
   --glass-shadow: 0 8px 32px rgba(31, 38, 135, .14);
+  /* 边到边沉浸：优先使用 KernelSU 注入的安全区变量，普通浏览器回退 env() */
+  --inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --inset-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --inset-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
 }
 /* 深色主题：只覆盖颜色变量，其它布局样式保持不变 */
 :root[data-theme="dark"] {
-  --bg: #17181c;
-  --card: #23252b;
-  --fill: #1c1e23;
+  --bg: #101216;
+  --card: #1b1e25;
+  --fill: #15181e;
   --tx: rgba(255, 255, 255, .93);
-  --tx2: rgba(255, 255, 255, .6);
-  --line: #343740;
+  --tx2: rgba(255, 255, 255, .68);
+  --line: #2f333d;
   --primary: #4d8dff;
   --primary-dark: #3b7ef5;
   --ok: #57d389;
@@ -100,8 +118,8 @@ try {
   --danger: #ff7568;
   --danger-bg: rgba(233, 70, 52, .18);
   --selected-bg: rgba(77, 141, 255, .14);
-  --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
-  --glass-bg: rgba(35, 37, 43, .58);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px rgba(0, 0, 0, .30);
+  --glass-bg: rgba(27, 30, 37, .58);
   --glass-fill: rgba(255, 255, 255, .08);
   --glass-border: rgba(255, 255, 255, .14);
   --glass-highlight: rgba(255, 255, 255, .12);
@@ -110,10 +128,10 @@ try {
 /* 纯黑主题（AMOLED 屏幕省电）：背景接近纯黑 */
 :root[data-theme="amoled"] {
   --bg: #000000;
-  --card: #0c0c0d;
-  --fill: #141416;
+  --card: #0d0e10;
+  --fill: #16171a;
   --tx: rgba(255, 255, 255, .93);
-  --tx2: rgba(255, 255, 255, .58);
+  --tx2: rgba(255, 255, 255, .66);
   --line: #27272a;
   --primary: #4d8dff;
   --primary-dark: #3b7ef5;
@@ -126,8 +144,8 @@ try {
   --danger: #ff7568;
   --danger-bg: rgba(233, 70, 52, .18);
   --selected-bg: rgba(77, 141, 255, .14);
-  --shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 12px 32px rgba(0, 0, 0, .6);
-  --glass-bg: rgba(18, 18, 20, .62);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 8px 22px rgba(0, 0, 0, .45);
+  --glass-bg: rgba(13, 14, 16, .62);
   --glass-fill: rgba(255, 255, 255, .06);
   --glass-border: rgba(255, 255, 255, .12);
   --glass-highlight: rgba(255, 255, 255, .08);
@@ -135,12 +153,12 @@ try {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="amoled"]) {
-    --bg: #17181c;
-    --card: #23252b;
-    --fill: #1c1e23;
+    --bg: #101216;
+    --card: #1b1e25;
+    --fill: #15181e;
     --tx: rgba(255, 255, 255, .93);
-    --tx2: rgba(255, 255, 255, .6);
-    --line: #343740;
+    --tx2: rgba(255, 255, 255, .68);
+    --line: #2f333d;
     --primary: #4d8dff;
     --primary-dark: #3b7ef5;
     --ok: #57d389;
@@ -152,8 +170,8 @@ try {
     --danger: #ff7568;
     --danger-bg: rgba(233, 70, 52, .18);
     --selected-bg: rgba(77, 141, 255, .14);
-    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
-    --glass-bg: rgba(35, 37, 43, .58);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 22px rgba(0, 0, 0, .30);
+    --glass-bg: rgba(27, 30, 37, .58);
     --glass-fill: rgba(255, 255, 255, .08);
     --glass-border: rgba(255, 255, 255, .14);
     --glass-highlight: rgba(255, 255, 255, .12);
@@ -162,20 +180,19 @@ try {
 }
 /* box-sizing: border-box 让“宽度”包含内边距和边框，布局更容易计算。
    -webkit-tap-highlight-color: transparent 去掉安卓点击时默认的蓝色高亮块。 */
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; -ms-overflow-style: none; }
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
 }
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
 /* 页面主体：限制最大宽度 560px，手机上居中显示。
    body::before 是固定在最底层的背景层（壁纸 + 渐变），不会随页面滚动重绘。 */
 body {
   position: relative;
   z-index: 0;
   margin: 0;
-  padding: calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+  padding: calc(14px + var(--inset-top)) 16px calc(112px + var(--inset-bottom));
   color: var(--tx);
   background-color: transparent;
   font: 15px/1.5 "MiSans", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -204,12 +221,12 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 18px 20px;
-  margin: 2px 0 16px;
+  gap: 10px;
+  padding: 12px 16px;
+  margin: 2px 0 10px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 26px;
+  border-radius: 22px;
   box-shadow: var(--shadow);
   overflow: hidden;
 }
@@ -345,7 +362,7 @@ h1 .grad {
   line-height: 1.55;
 }
 .about-link {
-  color: var(--primary);
+  color: var(--accent-text);
   font-size: 13px;
   line-height: 1.5;
   text-decoration: none;
@@ -368,21 +385,21 @@ body.modal-open { overflow: hidden; }
   margin-bottom: 14px;
   transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, border-radius .25s ease;
 }
-.status-card { padding: 16px 18px 12px; }
+.status-card { padding: 12px 14px 10px; }
 .status-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px 12px;
+  gap: 8px;
 }
 .stat {
   background: var(--fill);
-  border-radius: 16px;
-  padding: 11px 13px;
-  min-height: 66px;
+  border-radius: 14px;
+  padding: 9px 11px;
+  min-height: 56px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   transition: background .2s ease, transform .2s ease;
 }
 .stat-label { color: var(--tx2); font-size: 12px; }
@@ -393,8 +410,8 @@ body.modal-open { overflow: hidden; }
   gap: 5px;
   width: fit-content;
   border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 12.5px;
+  padding: 3px 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   white-space: nowrap;
@@ -411,16 +428,35 @@ body.modal-open { overflow: hidden; }
 .pill.off { color: var(--off); background: var(--off-bg); }
 .pill.warn { color: var(--warn); background: var(--warn-bg); }
 .pill.bad { color: var(--danger); background: var(--danger-bg); }
-.extra-row {
+.status-meta {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.status-meta-item {
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
-  padding: 9px 3px 2px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
+  gap: 8px;
+  font-size: 12px;
   color: var(--tx2);
+}
+.status-card .pill, #stMaster {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.status-card .pill::before, #stMaster::before { flex: none; }
+.status-meta-item > span:first-child { flex: 1 0 40%; }
+.status-meta-item .pill { min-width: 0; }
+@media (min-width: 600px) {
+  .status-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
 }
 h2 {
   margin: 16px 6px 8px;
@@ -442,7 +478,7 @@ h2 {
 .auto-body.collapsed,
 .unload-body.collapsed { display: none; }
 .row-title { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
-.row-desc { margin-top: 3px; color: var(--tx2); font-size: 12px; line-height: 1.6; }
+.row-desc { margin-top: 3px; color: var(--tx2); font-size: 12.5px; line-height: 1.55; }
 .module-edit {
   display: flex;
   align-items: center;
@@ -459,7 +495,7 @@ h2 {
   position: relative;
   flex: none;
   width: 48px;
-  height: 28px;
+  height: 44px;
   cursor: pointer;
 }
 .switch input {
@@ -470,7 +506,7 @@ h2 {
 }
 .switch span {
   position: absolute;
-  inset: 0;
+  inset: 8px 0;
   border-radius: 999px;
   background: var(--off-bg);
   border: 1px solid var(--line);
@@ -501,6 +537,46 @@ h2 {
   gap: 12px;
   padding: 10px 0 16px;
 }
+.quick-adb {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 0;
+}
+.btn.quick-main {
+  padding: 10px 8px;
+  font-size: 14px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.quick-label {
+  font-size: 14px;
+  color: var(--tx);
+  font-weight: 600;
+}
+.quick-tools {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.quick-tools .mini-btn {
+  padding: 8px 12px;
+  min-height: 44px;
+  min-width: 62px;
+  font-size: 13px;
+}
 .btn {
   border: 1px solid var(--line);
   background: var(--fill);
@@ -515,18 +591,57 @@ h2 {
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn.primary {
-  background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+  background: var(--primary);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-primary);
 }
 .btn.danger { color: var(--danger); background: var(--danger-bg); border-color: transparent; }
 .app-picker { padding: 10px 0 12px; }
+.app-picker-sticky {
+  padding: 0;
+}
 .app-tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin: 0 2px 8px;
+  flex-wrap: wrap;
+}
+.app-tool-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.app-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.app-filter-row .app-search {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-size: 12px;
+  color: var(--tx2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.check-inline input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
 }
 .appcount { color: var(--tx2); font-size: 12px; }
 .mini-btn {
@@ -545,7 +660,7 @@ h2 {
 .mini-btn.primary {
   background: var(--primary);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-primary);
 }
 .app-search {
   width: 100%;
@@ -572,12 +687,18 @@ h2 {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 11px;
+  padding: 8px 10px;
+  min-height: 46px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
 }
 .approw:last-child { border-bottom: 0; }
 .approw.on { background: var(--selected-bg); }
+.approw:focus-within {
+  background: var(--selected-bg);
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
 .approw input {
   width: 18px;
   height: 18px;
@@ -590,7 +711,7 @@ h2 {
   width: 32px;
   height: 32px;
   flex: none;
-  border-radius: 9px;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -747,7 +868,7 @@ h2 {
   outline: none;
 }
 .select-option.selected {
-  color: var(--primary);
+  color: var(--accent-text);
   font-weight: 700;
 }
 .select-check {
@@ -763,11 +884,11 @@ h2 {
   -webkit-backdrop-filter: blur(var(--nav-blur, 24px)) saturate(180%);
   backdrop-filter: blur(var(--nav-blur, 24px)) saturate(180%);
 }
-:root[data-theme="dark"] .ui-blur .bottom-nav { background: rgba(35, 37, 43, .72); }
-:root[data-theme="amoled"] .ui-blur .bottom-nav { background: rgba(12, 12, 13, .72); }
+:root[data-theme="dark"] .ui-blur .bottom-nav { background: rgba(27, 30, 37, .74); }
+:root[data-theme="amoled"] .ui-blur .bottom-nav { background: rgba(13, 14, 16, .74); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="amoled"]) .ui-blur .bottom-nav {
-    background: rgba(35, 37, 43, .72);
+    background: rgba(27, 30, 37, .74);
   }
 }
 .scale-control {
@@ -849,26 +970,32 @@ h2 {
 .update-result[hidden] { display: none; }
 .update-result strong { color: var(--tx); }
 .update-result a {
-  color: var(--primary);
+  color: var(--accent-text);
   text-decoration: none;
 }
 .update-result a:hover { text-decoration: underline; }
+.channel-note { padding: 4px 0 10px; font-size: 12px; color: var(--tx2); }
+.channel-note a { display: inline-block; padding: 8px 0; color: var(--accent-text); }
 .bottom-nav {
   position: fixed;
+  /* 在缩放前预留两侧安全区；实际宽度不超过可见区域。 */
+  --edge-gap: max(10px, var(--inset-left), var(--inset-right));
+  width: 240px;
+  max-width: calc((100% - 2 * var(--edge-gap)) / max(1, var(--nav-scale, 1)));
   left: 50%;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(10px + var(--inset-bottom));
   transform: translateX(-50%) scale(var(--nav-scale, 1));
   transform-origin: bottom center;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
+  gap: 3px;
+  padding: 5px 8px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 999px;
   box-shadow: var(--shadow);
   z-index: 8;
-  transition: transform .2s ease, bottom .2s ease, padding .2s ease, background .2s ease;
+  transition: transform .2s ease, top .2s ease, bottom .2s ease, padding .2s ease, background .2s ease;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -912,28 +1039,31 @@ h2 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 78px;
+  gap: 1px;
+  flex: 1 1 72px;
+  min-width: 0;
+  min-height: 44px;
+  overflow-wrap: anywhere;
   border: 0;
   background: transparent;
   color: var(--tx2);
-  padding: 6px 18px;
+  padding: 5px 6px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
   transition: color .2s ease, background .2s ease, transform .18s cubic-bezier(.22, 1, .36, 1);
 }
-.nav-btn svg { width: 20px; height: 20px; }
-.nav-btn.active { color: var(--primary); background: transparent; }
+.nav-btn svg { width: 19px; height: 19px; }
+.nav-btn.active { color: var(--accent-text); background: transparent; }
 .nav-dragging .nav-indicator { transition: none !important; }
 .nav-btn.nav-pressing {
-  color: var(--primary);
+  color: var(--accent-text);
   transform: scale(1.06);
 }
 .nav-btn.nav-drag-target {
-  color: var(--primary);
+  color: var(--accent-text);
   transform: scale(1.05);
 }
 .nav-btn.nav-pressing .nav-icon,
@@ -956,7 +1086,7 @@ h2 {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 10px;
   font-weight: 700;
   line-height: 16px;
@@ -965,27 +1095,28 @@ h2 {
   pointer-events: none;
 }
 .nav-badge[hidden] { display: none; }
-.nav-compact .bottom-nav { padding: 4px 8px; gap: 2px; }
-.nav-compact .nav-btn { min-width: 64px; padding: 5px 12px; font-size: 10.5px; }
+.nav-compact .bottom-nav { width: 214px; padding: 4px 8px; gap: 2px; }
+.nav-compact .nav-btn { flex-basis: 64px; padding: 5px 4px; font-size: 10.5px; }
 .nav-compact .nav-btn svg { width: 18px; height: 18px; }
-.nav-new .bottom-nav { padding: 8px 14px; gap: 6px; border-radius: 30px; }
-.nav-new .nav-btn { min-width: 84px; padding: 8px 18px; }
+.nav-new .bottom-nav { width: 294px; padding: 8px 14px; gap: 6px; border-radius: 30px; }
+.nav-new .nav-btn { flex-basis: 84px; padding: 8px 6px; }
 .nav-new .nav-btn svg { width: 22px; height: 22px; }
-.nav-pos-high .bottom-nav { bottom: calc(24px + env(safe-area-inset-bottom)); }
-.nav-pos-low .bottom-nav { bottom: calc(4px + env(safe-area-inset-bottom)); }
-.nav-pos-middle .bottom-nav { bottom: calc(12px + env(safe-area-inset-bottom)); }
+.nav-pos-high .bottom-nav { bottom: calc(22px + var(--inset-bottom)); }
+.nav-pos-low .bottom-nav { bottom: calc(4px + var(--inset-bottom)); }
+.nav-pos-middle .bottom-nav { bottom: calc(10px + var(--inset-bottom)); }
 .nav-docked .bottom-nav {
   left: 0;
   right: 0;
   bottom: 0;
-  transform: scale(var(--nav-scale, 1));
+  transform: none;
   transform-origin: bottom center;
   width: 100%;
+  max-width: none;
   border-left: 0;
   border-right: 0;
   border-bottom: 0;
   border-radius: 18px 18px 0 0;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  padding: 6px var(--edge-gap) calc(6px + var(--inset-bottom));
   justify-content: space-around;
 }
 .nav-glass .bottom-nav {
@@ -1040,6 +1171,444 @@ body.predictive-back-snap {
   transition: transform .18s ease-out;
   transform: none;
 }
+/* ------------------------------------------------------------
+   视觉升级：更清晰的层次、更柔和的阴影和更精致的交互细节。
+   本块位于基础样式之后、Material/Miuix/液态玻璃之前，
+   因此不会破坏已有外观风格与主题切换。
+   ------------------------------------------------------------ */
+body { letter-spacing: .01em; }
+body::before {
+  background-image:
+    var(--wallpaper-dim, none),
+    var(--wallpaper-image, none),
+    radial-gradient(55% 32% at 10% 0%, rgba(47, 111, 237, .13), transparent 65%),
+    radial-gradient(50% 34% at 94% 6%, rgba(124, 92, 255, .10), transparent 65%),
+    radial-gradient(60% 38% at 50% 100%, rgba(47, 111, 237, .06), transparent 70%);
+  background-size: cover, cover, auto, auto, auto;
+  background-position: center, center, 0 0, 0 0, 0 0;
+  background-repeat: no-repeat;
+}
+.topbar {
+  padding: 16px 18px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--card) 0%, var(--card) 68%, rgba(47, 111, 237, .06) 100%);
+  box-shadow: var(--shadow);
+}
+.topbar::after {
+  background: radial-gradient(120% 140% at 100% 0%, rgba(47, 111, 237, .16), transparent 55%);
+}
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.brand-wrap > div { min-width: 0; }
+.brand-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(140deg, #4f8cff, #2f6fed 55%, #7357ff);
+  box-shadow: 0 8px 18px rgba(47, 111, 237, .28), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.brand-icon svg { width: 21px; height: 21px; }
+.topbar h1 {
+  margin-bottom: 2px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+  letter-spacing: -.5px;
+}
+.topbar .sub {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card {
+  padding: 8px 18px 10px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 2px;
+  padding: 0 0 9px;
+  color: var(--tx);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -.1px;
+  border-bottom: 1px solid var(--line);
+}
+.card > h2::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 15px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--primary), #7c5cff);
+  box-shadow: 0 0 8px rgba(47, 111, 237, .25);
+}
+.page > h2,
+.settings-pane > h2 {
+  margin: 20px 6px 9px;
+  font-size: 12px;
+  color: var(--tx2);
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.status-card {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 14px 12px;
+}
+.status-grid {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.stat { min-width: 0; overflow-wrap: anywhere; }
+.stat-label { font-weight: 600; }
+.pill { padding: 3px 9px; font-size: 12px; }
+.row { padding: 13px 2px; gap: 14px; }
+.row-usb-mode {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 14px 2px 12px;
+}
+.row-usb-mode .select-wrap {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+}
+.row-usb-mode .select-trigger {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--fill);
+  font-size: 13.5px;
+  justify-content: space-between;
+}
+.row-title { font-weight: 600; letter-spacing: -.1px; }
+.switch span {
+  background: var(--off-bg);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .06);
+}
+.switch span::after { box-shadow: 0 2px 5px rgba(15, 23, 42, .22); }
+.switch input:checked + span {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(47, 111, 237, .28);
+}
+.actions { gap: 10px; padding: 12px 0 14px; }
+.btn {
+  min-height: 46px;
+  border-radius: 15px;
+}
+.btn.primary {
+  box-shadow: 0 2px 6px rgba(47, 111, 237, .14);
+}
+.btn.primary:active { box-shadow: 0 2px 6px rgba(47, 111, 237, .18); }
+.btn.danger { box-shadow: none; }
+.btn:not(.primary):not(.danger) { background: var(--fill); color: var(--tx2); }
+.mini-btn {
+  padding: 7px 12px;
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.select-input,
+.select-trigger {
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.select-trigger { padding: 9px 13px; font-weight: 600; }
+.select-menu {
+  border-radius: 18px;
+  box-shadow: 0 16px 44px rgba(15, 23, 42, .20), 0 2px 8px rgba(15, 23, 42, .08);
+}
+.app-search {
+  background: var(--card);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .03);
+}
+/* 仅应用搜索框带放大镜；模块名输入框复用 .app-search，但不需要图标 */
+#appSearch {
+  padding-left: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px 50%;
+  background-size: 16px 16px;
+}
+.applist { background: var(--card); }
+.approw { padding: 10px 12px; }
+.settings-tabs { padding: 4px; }
+.settings-tab.active {
+  background: var(--card);
+  color: var(--accent-text);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .10);
+}
+.bottom-nav {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .10), 0 1px 4px rgba(15, 23, 42, .05);
+}
+:root[data-theme="dark"] .bottom-nav,
+:root[data-theme="amoled"] .bottom-nav {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .45), 0 1px 4px rgba(0, 0, 0, .25);
+}
+.modal-panel { box-shadow: 0 24px 60px rgba(15, 23, 42, .25); }
+#toast {
+  background: rgba(15, 23, 42, .92);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, .22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@media (hover: hover) {
+  .btn:hover { filter: brightness(1.02); transform: translateY(-1px); }
+  .mini-btn:not(.primary):hover { border-color: var(--primary); color: var(--accent-text); }
+  .select-trigger:hover { border-color: var(--primary); }
+  .nav-btn:hover:not(.active) { color: var(--tx); }
+  .approw:hover { background: var(--fill); }
+}
+
+.diag-log {
+  margin: 2px 0 12px;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--fill);
+  color: var(--tx2);
+  border-radius: 12px;
+  font: 11.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.backup-text {
+  width: 100%;
+  min-height: 180px;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--tx);
+  font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  outline: none;
+}
+.backup-text:focus { border-color: var(--primary); }
+.app-tools .appcount { margin-right: auto; }
+
+/* 总开关关闭提示条 */
+.master-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--warn);
+  border-radius: 14px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.master-notice-text {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.master-notice-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.notice-btn {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: .85;
+}
+.notice-btn:active { opacity: 1; }
+.master-notice[hidden] { display: none; }
+
+/* 顶栏总开关胶囊 */
+#stMaster {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* USB 链路状态图形 */
+.usb-link {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 14px;
+  padding: 4px 2px 0;
+  color: var(--tx2);
+  font-size: 12px;
+}
+.usb-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-weight: 600;
+}
+.usb-node svg { width: 20px; height: 20px; }
+.usb-track {
+  flex: 1;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.usb-track-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width .35s ease, background .2s ease;
+}
+.usb-link[data-state="connected"] .usb-track-fill { width: 100%; }
+.usb-link[data-state="adb"] .usb-track-fill { width: 100%; background: var(--ok); }
+.usb-link[data-state="connected"] .usb-node { color: var(--accent-text); }
+.usb-link[data-state="adb"] .usb-node { color: var(--ok); }
+.usb-link-state, #statusSource { grid-column: 1 / -1; text-align: center; }
+#statusSource { color: var(--warn); font-size: 12px; }
+.usb-link-state {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tx);
+  overflow-wrap: anywhere;
+}
+.usb-link[data-state="adb"] .usb-link-state { color: var(--ok); }
+
+/* 分段控件：模式、底栏样式、底栏位置 */
+.segmented-source { display: none !important; }
+.segmented-source + .select-wrap { display: none !important; }
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--fill);
+}
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--tx2);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.seg-btn.active {
+  background: var(--card);
+  color: var(--accent-text);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .10);
+}
+.row-segmented {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.row-segmented > .segmented { margin-left: auto; }
+
+/* 高级设置折叠卡片 */
+.advanced-card { padding: 0 18px 4px; }
+.advanced-card > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--tx2);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.advanced-card > summary::-webkit-details-marker { display: none; }
+.advanced-card > summary::after {
+  content: "›";
+  font-size: 20px;
+  line-height: 1;
+  transform: rotate(90deg);
+  transition: transform .2s ease;
+}
+.advanced-card[open] > summary::after { transform: rotate(-90deg); }
+
+/* 性能模式：关闭模糊、液态玻璃与动画，降低 WebView 负担 */
+.ui-performance *,
+.ui-performance *::before,
+.ui-performance *::after {
+  animation-duration: .01ms !important;
+  transition-duration: .01ms !important;
+}
+.ui-performance .topbar,
+.ui-performance .card,
+.ui-performance .bottom-nav,
+.ui-performance .modal-panel,
+.ui-performance .stat,
+.ui-performance .applist,
+.ui-performance .select-trigger,
+.ui-performance .btn,
+.ui-performance .mini-btn,
+.ui-performance .app-search {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+.ui-performance.ui-liquid .topbar,
+.ui-performance.ui-liquid .card,
+.ui-performance.ui-liquid .bottom-nav,
+.ui-performance.ui-liquid .modal-panel,
+.ui-performance.ui-liquid .stat,
+.ui-performance.ui-liquid .applist,
+.ui-performance.ui-liquid .select-trigger,
+.ui-performance.ui-liquid .btn,
+.ui-performance.ui-liquid .mini-btn,
+.ui-performance.nav-glass .bottom-nav {
+  background: var(--card) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.ui-performance.ui-liquid .btn.primary, .ui-performance.ui-liquid .mini-btn.primary {
+  background: var(--primary) !important;
+}
+
 /* 界面风格：Material */
 :root.ui-material {
   --radius: 22px;
@@ -1115,11 +1684,11 @@ body.predictive-back-snap {
 .ui-liquid .app-search,
 .ui-liquid .btn,
 .ui-liquid .mini-btn {
-  background: var(--glass-fill) !important;
+  background-color: var(--glass-fill) !important;
   border: 1px solid var(--glass-border) !important;
 }
-.ui-liquid .btn.primary {
-  background: linear-gradient(180deg, var(--primary), var(--primary-dark)) !important;
+.ui-liquid .btn.primary, .ui-liquid .mini-btn.primary {
+  background: var(--primary) !important;
   border-color: transparent !important;
 }
 .ui-liquid .btn.danger {
@@ -1168,6 +1737,7 @@ body.predictive-back-snap {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 .foot {
@@ -1180,7 +1750,7 @@ body.predictive-back-snap {
 #toast {
   position: fixed;
   left: 50%;
-  bottom: calc(88px + env(safe-area-inset-bottom));
+  bottom: calc(104px + var(--inset-bottom));
   transform: translate(-50%, 12px);
   max-width: calc(100vw - 40px);
   background: rgba(20, 23, 31, .94);
@@ -1195,10 +1765,37 @@ body.predictive-back-snap {
   z-index: 10;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* 键盘与辅助设备焦点统一可见 */
+button:focus-visible,
+[role="button"]:focus-visible,
+.select-trigger:focus-visible,
+.select-input:focus-visible,
+.app-search:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.mini-btn { min-height: 40px; }
+.select-input,
+.select-trigger,
+.settings-tab, .app-search, .app-tool-actions .mini-btn { min-height: 44px; }
+.seg-btn { min-height: 38px; }
+@media (max-width: 460px) {
+  .row-segmented > .segmented {
+    margin-left: 0;
+    width: 100%;
+  }
+  .row-segmented .seg-btn { flex: 1; }
+}
+
 @media (max-width: 360px) {
   body { padding-left: 12px; padding-right: 12px; }
-  .topbar { padding: 15px 16px; border-radius: 22px; }
-  .switch { width: 42px; height: 25px; }
+  .topbar { padding: 12px; border-radius: 22px; gap: 6px; }
+  .brand-icon { display: none; }
+  .topbar h1 { font-size: 18px; }
+  #stMaster { max-width: 42%; }
+  .quick-tools .mini-btn { flex: 1; padding: 6px; overflow-wrap: anywhere; }
+  .switch { width: 44px; }
+  .switch span { inset: 9px 1px 10px; }
   .switch span::after { width: 19px; height: 19px; }
   .switch input:checked + span::after { transform: translateX(17px); }
 }
@@ -1207,17 +1804,44 @@ body.predictive-back-snap {
   .status-grid { grid-template-columns: repeat(4, 1fr); }
 }
 </style>
+<link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="preferences.css">
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <h1><span class="grad" id="appTitle">ADB 智能控制</span></h1>
-      <p class="sub" id="appSub">插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte（反作弊）</p>
+    <div class="brand-wrap">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21V5"/>
+          <path d="M12 9 8.5 6.5V4"/>
+          <path d="M12 13l3.5-2.5V8"/>
+          <path d="M12 17l-3.5-2.5V12"/>
+          <rect x="10.2" y="19.2" width="3.6" height="2.8" rx=".8" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="4" r="1.3" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <div>
+        <h1><span class="grad" id="appTitle">ADB 智能控制</span></h1>
+        <p class="sub" id="appSub">USB 调试自动控制 · inte 清理</p>
+      </div>
     </div>
+    <span id="stMaster" class="pill off" aria-label="总开关状态">检测中…</span>
   </header>
 
   <main id="pageHome" class="page active">
     <section class="card status-card" aria-label="当前状态">
+      <div class="usb-link" id="usbLink" data-state="pending" aria-label="USB 链路状态">
+        <span class="usb-node"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>手机</span>
+        <span class="usb-track"><span class="usb-track-fill"></span></span>
+        <span class="usb-node">电脑<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg></span>
+        <span class="usb-link-state" id="usbLinkState">检测中…</span>
+        <span id="statusSource" hidden>上次状态</span>
+      </div>
+      <div class="decision" id="decision" hidden>
+        <div><strong id="decisionText"></strong><small id="decisionMeta"></small></div>
+        <time id="remaining" hidden></time>
+      </div>
+      <p id="authNotice" hidden role="status" class="row-desc"></p><p id="stateAlert" hidden role="alert" style="color:var(--danger)">规则要求关闭，但 USB 调试仍开启。请检查系统设置。</p>
       <div class="status-grid">
         <div class="stat">
           <span class="stat-label">数据线</span>
@@ -1236,46 +1860,100 @@ body.predictive-back-snap {
           <span id="stWatch" class="pill off">检测中…</span>
         </div>
       </div>
-      <div class="extra-row">
-        <span>反作弊内核模块</span>
-        <span id="stInte" class="pill off">检测中…</span>
+      <div class="status-meta">
+        <div class="status-meta-item">
+          <span>反作弊内核模块</span>
+          <span id="stInte" class="pill off">检测中…</span>
+        </div>
+        <div class="status-meta-item">
+          <span>当前 USB 模式</span>
+          <span id="stUsbMode" class="pill off">检测中…</span>
+        </div>
       </div>
     </section>
 
-    <section class="card" aria-label="快捷操作">
-      <h2>快捷功能</h2>
-      <div class="actions">
-        <button class="btn primary" type="button" data-action="adb-on">立即开启 USB 调试</button>
-        <button class="btn danger" type="button" data-action="adb-off">立即关闭 USB 调试</button>
-        <button class="btn primary" type="button" data-action="dev-on">开启开发者选项</button>
-        <button class="btn danger" type="button" data-action="dev-off">关闭开发者选项</button>
-        <button class="btn" type="button" data-action="restart-watcher">重启监听</button>
-        <button class="btn" type="button" id="btnRefresh">刷新状态</button>
+    <section class="card" id="quickCard" aria-label="快捷操作">
+      <h2>快捷操作</h2>
+      <div class="quick-adb">
+        <button class="btn primary quick-main" type="button" data-action="adb-on">开启 USB 调试</button>
+        <button class="btn quick-main" type="button" data-action="adb-off">关闭 USB 调试</button>
+      </div>
+      <div class="quick-row">
+        <span class="quick-label">开发者选项</span>
+        <div class="quick-tools">
+          <button class="mini-btn" type="button" data-action="dev-on">开启</button>
+          <button class="mini-btn" type="button" data-action="dev-off">关闭</button>
+        </div>
+      </div>
+      <div class="quick-row">
+        <span class="quick-label">监听与刷新</span>
+        <div class="quick-tools">
+          <button class="mini-btn" type="button" data-action="restart-watcher">重启监听</button>
+          <button class="mini-btn" type="button" id="btnRefresh">刷新状态</button>
+        </div>
       </div>
     </section>
 
+    <details class="card tools" id="sessionPanel">
+      <summary>本次连接</summary>
+      <fieldset disabled id="sessionGroup">
+        <p class="row-desc">仅在插线且监听运行时可用。临时开启仍受锁屏、应用保护和定时规则限制；拔线或到期即结束。</p>
+        <div class="tool-line" id="sessions">
+          <button data-session="5">5 分钟</button><button data-session="10">10 分钟</button><button data-session="15">15 分钟</button><button data-session="30">30 分钟</button><button data-session="60">60 分钟</button><button data-session="plug">直到拔线</button>
+          <input id="minutes" type="number" min="1" max="1440" placeholder="分钟" aria-label="自定义分钟数"><button data-session="custom">临时开启</button>
+          <button data-session="stop">结束并关闭</button><button data-session="pause">暂停自动开启</button><button data-session="resume">恢复规则</button>
+        </div>
+      </fieldset>
+    </details>
+    <details id="quickPanel" class="card tools">
+      <summary>模块快捷操作</summary>
+      <p class="row-desc">管理器支持「操作」按钮时，点击它会执行下方选择的动作。默认只查询状态。</p>
+      <div class="tool-line"><select id="shortcutMode" disabled aria-label="模块操作按钮"><option value="status">查看状态</option><option value="off">关闭 USB 调试</option><option value="wifi-off">关闭无线调试</option><option value="wireless">打开无线调试设置</option><option value="settings">打开开发者选项</option></select><button id="saveShortcut">保存</button></div>
+      <div class="tool-line"><button id="panelWifi">无线配对</button><button id="panelStop">关闭无线调试</button><button id="panelDev">开发者选项</button></div>
+      <p id="quickMessage" role="status" class="row-desc"></p>
+    </details>
+    <details class="card tools" id="eventPanel">
+      <summary>操作历史</summary>
+      <details id="timePanel"><summary>调试时长与自动切换</summary><p class="row-desc">日期　开启时长 / 观测时长。每 10 秒采样，休眠或监听中断会产生误差。</p><div id="dailyTime" style="white-space:pre-line"></div><div class="tool-line"><button id="timeRead">刷新时长</button><button id="timeClear">清除统计</button></div></details>
+      <details id="weekly"><summary>近七天事件统计</summary><p class="row-desc">仅统计本地最近 100 条记录。次数表示状态记录数，不代表开关次数。</p><div id="weekChart"></div></details>
+      <div class="tool-line"><select id="eventFilter" aria-label="筛选事件"><option value="all">全部事件</option><option value="1">调试开启</option><option value="0">调试关闭</option></select>
+        <button id="readEvents">刷新</button><button id="exportEvents">导出</button><button id="clearEvents">清空</button></div>
+      <ol id="historyList"></ol>
+    </details>
     <p class="foot">
-      监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
+      总开关开启时，监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v1.0.1 · KernelSU 模块（热安装即生效，无需重启）
+      v2.0.0 · KernelSU / Magisk / APatch
     </p>
   </main>
 
   <section id="pageFunctions" class="page" aria-label="功能">
-    <section class="card" aria-label="自动开关 USB 调试">
-      <h2>自动开关 USB 调试</h2>
-      <div class="row">
+    <div id="masterOffNotice" class="master-notice" hidden>
+      <span class="master-notice-text">总开关已关闭：所有自动功能已暂停，重新开启后恢复监听。</span>
+      <div class="master-notice-actions">
+        <button class="notice-btn" type="button" id="masterNoticeDismiss">关闭提示</button>
+        <button class="notice-btn" type="button" id="masterNoticeMute">永久关闭</button>
+      </div>
+    </div>
+<div id="featureRoot"><section class="card">      <div class="row">
         <div>
           <div class="row-title">自动开关 USB 调试</div>
-          <div class="row-desc">总开关：关闭后折叠下方选项并停止监听服务，仅保留状态查看</div>
+          <div class="row-desc">关闭后停止监听。仍可编辑规则，重新开启后生效。</div>
         </div>
         <label class="switch">
           <input type="checkbox" data-key="AUTO_SWITCH">
           <span></span>
         </label>
       </div>
-      <div id="autoBody" class="auto-body">
-        <div class="row">
+</section><div id="featureMenu" class="card"><button type="button" data-feature="plug" aria-controls="feature-plug"><span><b>插拔动作</b><small class="pinMark" hidden>置顶</small><span class="row-desc">自动开关、常亮与拔线延迟</span></span><small id="fs-plug"></small><span aria-hidden="true">›</span></button>
+<button type="button" data-feature="rules" aria-controls="feature-rules"><span><b>连接规则</b><small class="pinMark" hidden>置顶</small><span class="row-desc">场景、定时、电量与充电器过滤</span></span><small id="fs-rules"></small><span aria-hidden="true">›</span></button>
+<button type="button" data-feature="context" aria-controls="feature-context"><span><b>环境与熄屏</b><small class="pinMark" hidden>置顶</small><span class="row-desc">Wi-Fi、蓝牙与使用统计</span></span><small id="fs-context"></small><span aria-hidden="true">›</span></button>
+<button type="button" data-feature="calendar" aria-controls="feature-calendar"><span><b>节假日与调休</b><small class="pinMark" hidden>置顶</small><span class="row-desc">指定休息日和工作日</span></span><small id="fs-calendar"></small><span aria-hidden="true">›</span></button>
+<button type="button" data-feature="apps" aria-controls="feature-apps"><span><b>应用保护</b><small class="pinMark" hidden>置顶</small><span class="row-desc">选择应用与保护模式</span></span><small id="fs-apps"></small><span aria-hidden="true">›</span></button>
+<button type="button" data-feature="usb" aria-controls="feature-usb"><span><b>USB 模式</b><small class="pinMark" hidden>置顶</small><span class="row-desc">插线切换与原模式恢复</span></span><small id="fs-usb"></small><span aria-hidden="true">›</span></button>
+<button type="button" data-feature="lock" aria-controls="feature-lock"><span><b>锁屏与超时</b><small class="pinMark" hidden>置顶</small><span class="row-desc">锁屏关闭与最长调试时间</span></span><small id="fs-lock"></small><span aria-hidden="true">›</span></button>
+<button type="button" data-feature="boot" aria-controls="feature-boot"><span><b>开机行为</b><small class="pinMark" hidden>置顶</small><span class="row-desc">系统启动时的处理方式</span></span><small id="fs-boot"></small><span aria-hidden="true">›</span></button>
+</div></div><div id="featureHead" hidden><button id="featureBack">‹　返回功能</button><button id="featurePin">置顶</button></div><section class="card featureDetail" data-panel="plug" id="feature-plug" aria-label="插拔动作" hidden><h2>插拔动作</h2>        <div class="row">
           <div>
             <div class="row-title">插线自动开启 USB 调试</div>
             <div class="row-desc">插入数据线后仅自动打开 USB 调试，不连带开启开发者选项</div>
@@ -1295,32 +1973,199 @@ body.predictive-back-snap {
             <span></span>
           </label>
         </div>
-        <div class="row">
+      <div class="row">
+        <div>
+          <div class="row-title">插线时保持屏幕常亮</div>
+          <div class="row-desc">插线时开启系统 USB 常亮，拔线后恢复原设置</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="PLUG_KEEP_AWAKE">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">拔线延迟关闭 ADB</div>
+          <div class="row-desc">拔线后等待指定秒数再关闭 ADB，期间重新插线会取消</div>
+        </div>
+        <select id="unplugDelaySelect" class="select-input" aria-label="拔线延迟">
+          <option value="0">立即</option>
+          <option value="3">3 秒</option>
+          <option value="5">5 秒</option>
+          <option value="10">10 秒</option>
+          <option value="30">30 秒</option>
+        </select>
+      </div>
+</section>
+<section class="card featureDetail" data-panel="rules" id="feature-rules" aria-label="连接规则" hidden><h2>连接规则</h2>        <details class="tools" id="rulePanel" data-pref-search data-pref-title="场景与连接规则" data-pref-desc="定时关闭 延迟开启 充电器过滤 数据连接 电量 周末 日期">
+          <summary>场景与连接规则</summary>
+          <fieldset id="ruleForm" disabled>
+            <label>场景预设<select id="scene"><option value="custom">自定义</option><option value="daily">日常</option><option value="dev">开发</option><option value="safe">安全</option></select></label>
+            <label>延迟开启（秒）<input id="connectDelay" type="number" min="0" max="300" required></label>
+            <label>仅数据连接允许自动开启<input type="checkbox" id="dataOnly"></label>
+            <p class="row-desc">识别为充电器或无法判断时关闭调试。部分设备需要先选择文件传输模式。</p>
+            <label>定时关闭 USB 调试<input id="useQuiet" type="checkbox"></label>
+            <div class="tool-line" id="clockRange"><input id="quietStart" type="time" aria-label="开始时间"> 至 <input id="quietEnd" type="time" aria-label="结束时间"></div>
+            <p class="row-desc">按本机时间执行，支持跨午夜。预设只更改本组规则，保存后生效。</p>
+            <label>低电量关闭（0 为停用）<input id="lowStop" type="number" min="0" max="99" value="0"></label>
+            <label>电量达到 100% 时关闭<input type="checkbox" id="fullStop"></label>
+            <label>允许调试的日期<select id="allowDays"><option value="all">每天</option><option value="weekday">工作日</option><option value="weekend">休息日</option></select></label>
+            <label>电量与日期限制<select id="stopLogic"><option value="any">任一触发就关闭</option><option value="both">两项同时触发才关闭</option></select></label>
+            <p class="row-desc">仅开启一项时单独生效。电量 ≤ 阈值或已充满算作电量触发。启用电量规则后若无法读取电量，将关闭 USB 调试。锁屏、应用保护、定时关闭和超时仍优先。条件解除后按原规则恢复。</p>
+            <button id="saveRules">保存规则</button>
+          </fieldset>
+        </details>
+</section>
+<section class="card featureDetail" data-panel="context" id="feature-context" aria-label="环境与熄屏" hidden><h2>环境与熄屏</h2>        <details id="contextPanel" class="tools" data-pref-search data-pref-title="环境与熄屏" data-pref-desc="Wi-Fi 蓝牙 熄屏 统计">
+          <summary>环境与熄屏</summary>
+          <fieldset id="contextFields" disabled>
+            <label>Wi-Fi 名称<input id="netName" maxlength="32" placeholder="不限" autocomplete="off"></label>
+            <button id="loadWifi">使用当前网络</button>
+            <label>蓝牙设备地址<input id="radioId" maxlength="17" placeholder="不限" autocomplete="off"></label>
+            <label>允许调试的条件<select id="combine"><option value="all">全部匹配</option><option value="any">任一匹配</option></select></label>
+            <p class="row-desc">留空表示不限。每约 6 秒检查一次。部分系统隐藏蓝牙地址，保存前请先测试。网络名称不能证明设备身份。</p>
+            <label>熄屏后关闭<select id="idleSec"><option value="0">不限制</option><option value="15">15 秒</option><option value="30">30 秒</option><option value="60">1 分钟</option><option value="120">2 分钟</option><option value="300">5 分钟</option><option value="600">10 分钟</option></select></label>
+            <label>记录时长与切换次数<input type="checkbox" id="timeOn"></label>
+            <p class="row-desc">锁屏立即关闭优先。以上设置仅保存在本机，不随备份导出。</p>
+            <div class="tool-line"><button id="probeEnv">测试连接</button><button id="storeEnv">保存条件</button></div>
+            <div id="envHint" role="status"></div>
+          </fieldset>
+        </details>
+</section>
+<section class="card featureDetail" data-panel="calendar" id="feature-calendar" aria-label="节假日与调休" hidden><h2>节假日与调休</h2>        <details id="calendarPanel" class="tools" data-pref-search data-pref-title="节假日与调休">
+          <summary>节假日与调休</summary>
+          <p class="row-desc">手动指定休息日和补班日，覆盖星期判断。在「场景与连接规则」中选择允许调试的日期后生效。仅保存在本机。</p>
+          <fieldset id="calendarFields" disabled>
+            <label>日期<input type="date" id="specialDate" min="2000-01-01" max="2099-12-31"></label>
+            <div class="tool-line"><button id="markRest">设为休息日</button><button id="markWork">设为工作日</button></div>
+            <div id="dateList"></div>
+          </fieldset>
+        </details>
+</section>
+<section class="card featureDetail" data-panel="apps" id="feature-apps" aria-label="应用保护" hidden><h2>应用保护</h2>        <div class="row">
           <div>
             <div class="row-title">启用应用保护</div>
             <div class="row-desc">所选应用在前台运行时自动关闭 USB 调试；离开后按插线规则恢复</div>
           </div>
-          <label class="switch">
-            <input type="checkbox" data-key="APP_GUARD">
-            <span></span>
-          </label>
+        <label class="switch">
+          <input type="checkbox" data-key="APP_GUARD">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">应用保护模式</div>
+          <div class="row-desc">黑名单：所选应用前台时关闭 ADB；白名单：仅所选应用保持 ADB</div>
         </div>
-        <div class="app-picker">
+        <select id="guardModeSelect" class="select-input" aria-label="应用保护模式">
+          <option value="blacklist">黑名单</option>
+          <option value="whitelist">白名单</option>
+        </select>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">保护触发时 USB 模式</div>
+          <div class="row-desc">应用保护触发时切换 USB 模式；默认保持当前设置</div>
+        </div>
+        <select id="guardUsbModeSelect" class="select-input" aria-label="保护触发时 USB 模式">
+          <option value="keep">保持当前</option>
+          <option value="mtp">MTP 文件传输</option>
+          <option value="ptp">PTP 相机</option>
+          <option value="rndis">RNDIS 共享</option>
+          <option value="ncm">NCM 共享</option>
+          <option value="midi">MIDI</option>
+          <option value="audio_source">音频源</option>
+          <option value="uvc">UVC 摄像头</option>
+        </select>
+      </div>
+      <div class="app-picker">
+        <div class="app-picker-sticky">
           <div class="app-tools">
             <span class="appcount" id="appCount">已选 0 个应用</span>
-            <button class="mini-btn" type="button" id="btnReloadApps">刷新应用列表</button>
+            <div class="app-tool-actions">
+              <button class="mini-btn" type="button" id="btnSelectAllApps">全选</button>
+              <button class="mini-btn" type="button" id="btnInvertApps">反选</button>
+              <button class="mini-btn" type="button" id="btnClearApps">清空已选</button>
+              <button class="mini-btn" type="button" id="btnReloadApps">刷新应用列表</button>
+            </div>
           </div>
-          <input class="app-search" id="appSearch" type="search" placeholder="搜索应用名称或包名…" autocomplete="off">
+          <label class="tool-line">应用范围<select id="appScope"><option value="user">用户应用</option><option value="system">系统应用</option><option value="all">全部应用</option></select></label>
+          <label class="tool-line" id="profileLine" hidden>系统用户<select id="profileId"><option value="">当前用户</option></select></label>
+          <p class="row-desc" id="profileNote" hidden>分身按系统用户编号列出。保护名单按包名生效，所有用户共用。</p>
+          <div class="app-filter-row">
+          <input class="app-search" id="appSearch" type="search" placeholder="搜索应用名称或包名…" aria-label="搜索应用名称或包名…" autocomplete="off">
+            <label class="check-inline">
+              <input type="checkbox" id="appOnlySelected">
+              <span>只看已选</span>
+            </label>
+          </div>
+        </div>
+          <div class="tool-line"><label>排列方式 <select id="sortApps"><option value="selected">已选优先</option><option value="name">按名称</option><option value="package">按包名</option></select></label></div>
           <div class="applist" id="appList">
             <div class="appempty">正在加载应用列表…</div>
           </div>
         </div>
+</section>
+<section class="card featureDetail" data-panel="usb" id="feature-usb" aria-label="USB 模式" hidden><h2>USB 模式</h2>      <div class="row row-usb-mode">
+        <div>
+          <div class="row-title">插线时自动切换</div>
+          <div class="row-desc">默认不修改，保持系统当前 USB 设置</div>
+        </div>
+        <select id="usbModeSelect" class="select-input" aria-label="USB 模式">
+          <option value="keep">保持默认</option>
+          <option value="mtp">MTP 文件传输</option>
+          <option value="ptp">PTP 相机</option>
+          <option value="rndis">RNDIS 共享</option>
+          <option value="ncm">NCM 共享</option>
+          <option value="midi">MIDI</option>
+          <option value="audio_source">音频源</option>
+          <option value="uvc">UVC 摄像头</option>
+        </select>
       </div>
-    </section>
-
-    <section class="card" aria-label="开机行为">
-      <h2>开机行为</h2>
       <div class="row">
+        <div>
+          <div class="row-title">恢复原 USB 模式</div>
+          <div class="row-desc">切换前记录当前 USB 功能；拔线或切回保持默认时恢复</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="RESTORE_USB_MODE">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">立即恢复原模式</div>
+          <div class="row-desc">手动恢复切换前保存的 USB 功能</div>
+        </div>
+        <button class="mini-btn" id="btnRestoreUsbMode" type="button">恢复原模式</button>
+      </div>
+</section>
+<section class="card featureDetail" data-panel="lock" id="feature-lock" aria-label="锁屏与超时" hidden><h2>锁屏与超时</h2>      <div class="row">
+        <div>
+          <div class="row-title">锁屏时关闭 USB 调试</div>
+          <div class="row-desc">锁屏或熄屏后关闭 ADB；解锁后按插线规则恢复</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" data-key="LOCK_CLOSE_ADB">
+          <span></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">插线超时关闭 ADB</div>
+          <div class="row-desc">插线后达到指定时间自动关闭一次 ADB；0 表示关闭</div>
+        </div>
+        <select id="adbTimeoutSelect" class="select-input" aria-label="插线超时">
+          <option value="0">关闭</option>
+          <option value="5">5 分钟</option>
+          <option value="10">10 分钟</option>
+          <option value="15">15 分钟</option>
+          <option value="30">30 分钟</option>
+          <option value="60">60 分钟</option>
+        </select>
+      </div>
+</section>
+<section class="card featureDetail" data-panel="boot" id="feature-boot" aria-label="开机行为" hidden><h2>开机行为</h2>      <div class="row">
         <div>
           <div class="row-title">开机卸载内核模块（反作弊）</div>
           <div class="row-desc">启动时尝试卸载配置的内核模块（默认 inte，系统反作弊检测），失败自动忽略；目前仅实机测试过一加手机</div>
@@ -1362,7 +2207,7 @@ body.predictive-back-snap {
           <span></span>
         </label>
       </div>
-    </section>
+</section>
 
   </section>
 
@@ -1387,11 +2232,11 @@ body.predictive-back-snap {
       <div class="row">
         <div>
           <div class="row-title">检测方式</div>
-          <div class="row-desc">选择检测正式版或预发布版</div>
+          <div class="row-desc">仅检测 GitHub 发布的版本</div>
         </div>
         <select id="updateChannel" class="select-input" aria-label="检测方式">
-          <option value="stable">正式版</option>
-          <option value="prerelease" selected>预发布版</option>
+          <option value="stable" selected>正式版</option>
+          <option value="prerelease">预发布版</option>
         </select>
       </div>
       <div class="row">
@@ -1401,6 +2246,10 @@ body.predictive-back-snap {
         </div>
         <button class="mini-btn" id="btnCheckUpdate" type="button">立即检测</button>
       </div>
+      <div id="prereleaseHint" class="channel-note">
+        <span>频道单独发布的预览包不在检测范围内。</span>
+        <a href="https://t.me/ksuadb" target="_blank" rel="noopener noreferrer">查看 Telegram 预发布版</a>
+      </div>
       <div id="updateResult" class="update-result" hidden></div>
     </section>
 
@@ -1409,7 +2258,7 @@ body.predictive-back-snap {
       <div class="row about-entry" id="aboutRow" role="button" tabindex="0">
         <div>
           <div class="row-title">关于 ADB 智能控制</div>
-          <div class="row-desc">开发者信息、贡献者信息与仓库地址</div>
+          <div class="row-desc">开发者信息与仓库地址</div>
         </div>
         <span class="chevron" aria-hidden="true">›</span>
       </div>
@@ -1426,11 +2275,84 @@ body.predictive-back-snap {
       </div>
       <div id="exportResult" class="update-result" hidden></div>
     </section>
+
+    <h2>诊断</h2>
+    <section class="card" aria-label="诊断">
+      <div class="row">
+        <div>
+          <div class="row-title">当前 USB 功能</div>
+          <div class="row-desc" id="diagUsbFuncs">检测中…</div>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">USB 模式设置</div>
+          <div class="row-desc" id="diagUsbMode">…</div>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">最近切换方案</div>
+          <div class="row-desc" id="diagUsbMethod">…</div>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">监听日志</div>
+          <div class="row-desc">最近 80 行监听与 USB 事件</div>
+        </div>
+        <button class="mini-btn" id="btnRefreshDiag" type="button">刷新诊断</button>
+      </div>
+      <pre id="diagLog" class="diag-log">点击刷新查看日志</pre>
+      <div class="tools">
+        <div class="tool-line" data-pref-search data-pref-title="环境自检" data-pref-desc="恢复监听与系统权限"><button id="checkHealth">环境自检</button><button id="safeReport">脱敏报告</button><textarea id="safeText" readonly hidden aria-label="脱敏报告" style="width:100%;min-height:150px"></textarea><button id="recoverWatch" hidden>尝试恢复监听</button></div>
+        <div id="bootDuration" class="row-desc"></div><div id="healthList" role="status"></div>
+        <div class="tool-line" data-pref-search data-pref-title="无线调试" data-pref-desc="系统设置 配对"><span id="wirelessState">无线调试</span><button id="openWireless">配对设置</button><button id="wifiStop">关闭无线调试</button></div>
+        <details data-pref-search data-pref-title="电脑授权"><summary>电脑授权</summary><p class="row-desc">按公钥文本的短哈希区分记录，与上次查询比较。仅保存在本机。撤销授权需在系统设置确认。</p><p id="authInfo" role="status" style="white-space:pre-line;font-variant-numeric:tabular-nums"></p><div class="tool-line"><button id="authRead">查看记录</button><button id="authSettings">前往撤销授权</button></div></details>
+      </div>
+    </section>
+
+    <h2>备份与恢复</h2>
+    <section class="card" aria-label="备份与恢复">
+      <div class="row">
+        <div>
+          <div class="row-title">导出备份</div>
+          <div class="row-desc">生成包含配置、应用列表和外观的 JSON 备份</div>
+        </div>
+        <button class="mini-btn" id="btnExportBackup" type="button">导出</button>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">导入备份</div>
+          <div class="row-desc">粘贴之前导出的 JSON 恢复配置</div>
+        </div>
+        <button class="mini-btn" id="btnImportBackup" type="button">导入</button>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">恢复默认</div>
+          <div class="row-desc">重置配置、应用列表和外观设置</div>
+        </div>
+        <button class="mini-btn" id="btnResetConfig" type="button">重置</button>
+      </div>
+      <div id="backupResult" class="update-result" hidden></div>
+      <details class="tools"><summary>本机自动备份</summary><p class="row-desc">保留最近三次配置变更前的快照，仅存于当前 WebUI，不含壁纸或临时会话。选择后可预览再恢复。</p><div id="snapshots" class="tool-line"></div><button id="clearSnapshots">清除快照</button></details>
+    </section>
     </div>
 
     <div id="settingsAppearance" class="settings-pane" role="tabpanel">
       <h2>外观</h2>
-      <section class="card" aria-label="外观">
+      <section class="card" aria-label="基础外观">
+        <div class="row">
+          <div>
+            <div class="row-title">性能模式</div>
+            <div class="row-desc">开启后临时关闭模糊、液态玻璃与部分动画，不修改原设置</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="performanceModeToggle">
+            <span></span>
+          </label>
+        </div>
         <div class="row">
           <div>
             <div class="row-title">模式</div>
@@ -1505,6 +2427,63 @@ body.predictive-back-snap {
         </div>
         <div class="row">
           <div>
+            <div class="row-title">界面缩放</div>
+            <div class="row-desc">调整全局显示比例</div>
+          </div>
+          <span id="interfaceScaleValue" class="scale-value">100%</span>
+        </div>
+        <div class="scale-control">
+          <input id="interfaceScale" type="range" min="80" max="110" step="5" value="100" aria-label="界面缩放">
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">底栏样式</div>
+            <div class="row-desc">选择底部导航栏样式</div>
+          </div>
+          <select id="navStyleSelect" class="select-input" aria-label="底栏样式">
+            <option value="default">默认</option>
+            <option value="new">新视图</option>
+            <option value="compact">紧凑</option>
+            <option value="docked">贴底</option>
+          </select>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">底栏位置</div>
+            <div class="row-desc">选择悬浮底栏的垂直位置</div>
+          </div>
+          <select id="navPositionSelect" class="select-input" aria-label="底栏位置">
+            <option value="high">靠上</option>
+            <option value="middle">适中</option>
+            <option value="low">靠下</option>
+          </select>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">模糊</div>
+            <div class="row-desc">仅启用底栏的背景模糊效果</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="blurToggle">
+            <span></span>
+          </label>
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">全局液态玻璃</div>
+            <div class="row-desc">为整个界面启用液态玻璃视觉效果</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="liquidGlassToggle">
+            <span></span>
+          </label>
+        </div>
+      </section>
+
+      <h2>壁纸</h2>
+      <section class="card" aria-label="壁纸">
+        <div class="row">
+          <div>
             <div class="row-title">自定义主题壁纸</div>
             <div class="row-desc">选择本地图片作为界面背景</div>
           </div>
@@ -1529,8 +2508,8 @@ body.predictive-back-snap {
         <input id="wallpaperInput" type="file" accept="image/*" hidden>
       </section>
 
-      <h2>界面</h2>
-      <section class="card" aria-label="界面">
+      <details class="card advanced-card" id="appearanceAdvanced">
+        <summary>高级设置</summary>
         <div class="row">
           <div>
             <div class="row-title">界面风格</div>
@@ -1539,63 +2518,7 @@ body.predictive-back-snap {
           <select id="uiStyleSelect" class="select-input" aria-label="界面风格">
             <option value="default">默认</option>
             <option value="material">Material</option>
-            <option value="miuix">Miuix</option>
-          </select>
-        </div>
-        <div class="row">
-          <div>
-            <div class="row-title">模糊</div>
-            <div class="row-desc">仅启用底栏的背景模糊效果</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="blurToggle">
-            <span></span>
-          </label>
-        </div>
-        <div class="row">
-          <div>
-            <div class="row-title">全局液态玻璃</div>
-            <div class="row-desc">为整个界面启用液态玻璃视觉效果</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="liquidGlassToggle">
-            <span></span>
-          </label>
-        </div>
-        <div class="row">
-          <div>
-            <div class="row-title">UI 模糊程度</div>
-            <div class="row-desc">调整外观 UI 与液态玻璃的模糊强度</div>
-          </div>
-          <span id="uiBlurValue" class="scale-value">100%</span>
-        </div>
-        <div class="scale-control">
-          <input id="uiBlur" type="range" min="0" max="100" step="5" value="100" aria-label="UI 模糊程度">
-        </div>
-        <div class="row">
-          <div>
-            <div class="row-title">界面缩放</div>
-            <div class="row-desc">调整全局显示比例</div>
-          </div>
-          <span id="interfaceScaleValue" class="scale-value">100%</span>
-        </div>
-        <div class="scale-control">
-          <input id="interfaceScale" type="range" min="80" max="110" step="5" value="100" aria-label="界面缩放">
-        </div>
-      </section>
-
-      <h2>导航</h2>
-      <section class="card" aria-label="导航">
-        <div class="row">
-          <div>
-            <div class="row-title">底栏样式</div>
-            <div class="row-desc">选择底部导航栏样式</div>
-          </div>
-          <select id="navStyleSelect" class="select-input" aria-label="底栏样式">
-            <option value="default">默认</option>
-            <option value="new">新视图</option>
-            <option value="compact">紧凑</option>
-            <option value="docked">贴底</option>
+            <option value="miuix">Miuix</option><option value="minimal">极简</option>
           </select>
         </div>
         <div class="row">
@@ -1610,24 +2533,13 @@ body.predictive-back-snap {
         </div>
         <div class="row">
           <div>
-            <div class="row-title">底栏位置</div>
-            <div class="row-desc">选择悬浮底栏的垂直位置</div>
+            <div class="row-title">UI 模糊程度</div>
+            <div class="row-desc">调整外观 UI 与液态玻璃的模糊强度</div>
           </div>
-          <select id="navPositionSelect" class="select-input" aria-label="底栏位置">
-            <option value="high">靠上</option>
-            <option value="middle">适中</option>
-            <option value="low">靠下</option>
-          </select>
+          <span id="uiBlurValue" class="scale-value">100%</span>
         </div>
-        <div class="row">
-          <div>
-            <div class="row-title">平滑切页</div>
-            <div class="row-desc">页面切换时播放平滑过渡动画</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="smoothPageToggle">
-            <span></span>
-          </label>
+        <div class="scale-control">
+          <input id="uiBlur" type="range" min="0" max="100" step="5" value="100" aria-label="UI 模糊程度">
         </div>
         <div class="row">
           <div>
@@ -1648,6 +2560,16 @@ body.predictive-back-snap {
         </div>
         <div class="scale-control">
           <input id="navBlur" type="range" min="0" max="100" step="5" value="100" aria-label="背景模糊">
+        </div>
+        <div class="row">
+          <div>
+            <div class="row-title">平滑切页</div>
+            <div class="row-desc">页面切换时播放平滑过渡动画</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="smoothPageToggle">
+            <span></span>
+          </label>
         </div>
         <div class="row">
           <div>
@@ -1690,9 +2612,26 @@ body.predictive-back-snap {
             <option value="off">关闭</option>
           </select>
         </div>
-      </section>
+      </details>
     </div>
   </section>
+
+  <div id="backupModal" class="modal" hidden>
+    <div class="modal-backdrop" id="backupBackdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+      <div class="modal-head">
+        <h3 id="backupTitle">备份与恢复</h3>
+        <button id="backupClose" class="modal-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <p class="row-desc" id="backupHint">导出时生成 JSON 文本，可保存到文件或复制；导入时粘贴备份 JSON 后点击恢复。</p>
+      <textarea id="backupText" class="backup-text" spellcheck="false" autocomplete="off" placeholder="在此粘贴备份 JSON…"></textarea>
+      <div class="update-actions">
+        <button class="mini-btn primary" id="btnBackupAction" type="button">保存到文件</button>
+        <button class="mini-btn" id="btnBackupCopy" type="button">复制文本</button>
+      </div>
+      <div id="backupModalResult" class="update-result" hidden></div>
+    </div>
+  </div>
 
   <div id="aboutModal" class="modal" hidden>
     <div class="modal-backdrop" id="aboutBackdrop"></div>
@@ -1707,15 +2646,10 @@ body.predictive-back-snap {
         <div class="about-desc">模块作者，负责开发与维护</div>
       </div>
       <div class="about-section">
-        <div class="about-label">贡献者信息</div>
-        <div class="about-name">deepseekv4.1Flash</div>
-        <div class="about-desc">AI 协作贡献，参与模块开发、文档编写、测试与发布</div>
-      </div>
-      <div class="about-section">
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v1.0.1 · KernelSU 模块 · MIT License<br>已加入多品牌/平板兼容回退，实机仅测试过 OnePlus（一加）手机</div>
+      <div class="about-foot">ADB 智能控制 v2.0.0 · MIT License<br>KernelSU / Magisk / APatch</div>
     </div>
   </div>
 
@@ -1746,13 +2680,16 @@ body.predictive-back-snap {
   <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="locales.js"></script>
+<script src="controls-l10n.js"></script>
+<script src="controls.js"></script>
+<script src="preferences.js"></script>
 <script>
 /* KernelSU 官方 WebUI 库 kernelsu@3.3.0（Apache-2.0），已内联打包 */
 const __ksuLib = (function(){
-var w=0;function d(t){return`${t}_callback_${Date.now()}_${w++}`}function h(t,e){return typeof e=="undefined"&&(e={}),new Promise((r,n)=>{let u=d("exec");window[u]=(i,f,p)=>{r({errno:i,stdout:f,stderr:p}),o(u)};function o(i){delete window[i]}try{ksu.exec(t,JSON.stringify(e),u)}catch(i){n(i),o(u)}})}function s(){this.listeners={}}s.prototype.on=function(t,e){this.listeners[t]||(this.listeners[t]=[]),this.listeners[t].push(e)};s.prototype.emit=function(t,...e){this.listeners[t]&&this.listeners[t].forEach(r=>r(...e))};function a(){this.listeners={},this.stdin=new s,this.stdout=new s,this.stderr=new s}a.prototype.on=function(t,e){this.listeners[t]||(this.listeners[t]=[]),this.listeners[t].push(e)};a.prototype.emit=function(t,...e){this.listeners[t]&&this.listeners[t].forEach(r=>r(...e))};function g(t,e,r){typeof e=="undefined"?e=[]:e instanceof Array||(r=e,e=[]),typeof r=="undefined"&&(r={});let n=new a,u=d("spawn");window[u]=n;function o(i){delete window[i]}n.on("exit",i=>{o(u)});try{ksu.spawn(t,JSON.stringify(e),JSON.stringify(r),u)}catch(i){n.emit("error",i),o(u)}return n}function k(t){ksu.fullScreen(t)}function m(t){ksu.enableEdgeToEdge(t)}function y(t){ksu.toast(t)}function S(){return ksu.moduleInfo()}function F(t){try{return JSON.parse(ksu.listPackages(t))}catch(e){return[]}}function b(t){try{return typeof t!="string"&&(t=JSON.stringify(t)),JSON.parse(ksu.getPackagesInfo(t))}catch(e){return[]}}var l=typeof ksu!="undefined"&&typeof ksu.pm=="function",x={support:l,version:l?ksu.pm().version():0,listPackages(t){try{return JSON.parse(ksu.pm().listPackages(t))}catch(e){return[]}},getPackagesInfo(t){try{return typeof t!="string"&&(t=JSON.stringify(t)),JSON.parse(ksu.pm().getPackagesInfo(t))}catch(e){return[]}}};function N(){ksu.exit()}var c=typeof ksu!="undefined"&&typeof ksu.io=="function",P={support:c,version:c?ksu.io().version():0,File(t){let e=ksu.io().File(t);return{exists(){return e.exists()},isFile(){return e.isFile()},isDirectory(){return e.isDirectory()},canRead(){return e.canRead()},canWrite(){return e.canWrite()},canExecute(){return e.canExecute()},createNewFile(){return e.createNewFile()},delete(){return e.delete()},deleteRecursive(){return e.deleteRecursive()},mkdir(){return e.mkdir()},mkdirs(){return e.mkdirs()},renameTo(r){return e.renameTo(r)},list(){try{return JSON.parse(e.list()||"[]")}catch(r){return[]}},listFiles(){try{return JSON.parse(e.listFiles()||"[]")}catch(r){return[]}},length(){return e.length()},lastModified(){return e.lastModified()},setLastModified(r){return e.setLastModified(r)},getAbsolutePath(){return e.getAbsolutePath()},getCanonicalPath(){return e.getCanonicalPath()},getParent(){return e.getParent()},getPath(){return e.getPath()},getName(){return e.getName()},isHidden(){return e.isHidden()},isBlock(){return e.isBlock()},isCharacter(){return e.isCharacter()},isSymlink(){return e.isSymlink()},createNewSymlink(r){return e.createNewSymlink(r)},createNewLink(r){return e.createNewLink(r)},clear(){return e.clear()},setReadOnly(){return e.setReadOnly()},setReadable(r,n){return e.setReadable(r,n)},setWritable(r,n){return e.setWritable(r,n)},setExecutable(r,n){return e.setExecutable(r,n)},getFreeSpace(){return e.getFreeSpace()},getTotalSpace(){return e.getTotalSpace()},getUsableSpace(){return e.getUsableSpace()},newInputStream(){return e.newInputStream()},newOutputStream(r){return r!==void 0?e.newOutputStream(r):e.newOutputStream()},toString(){return e.toString()}}},FileInputStream(){let t=ksu.io().FileInputStream();return{open(e){return t.open(e)},read(e,r){return r!==void 0?t.read(e,r):t.read(e)},available(e){return t.available(e)},close(e){return t.close(e)}}},FileOutputStream(){let t=ksu.io().FileOutputStream();return{open(e,r){return r!==void 0?t.open(e,r):t.open(e)},write(e,r){return t.write(e,r)},writeByte(e,r){return t.writeByte(e,r)},flush(e){return t.flush(e)},close(e){return t.close(e)}}},RandomAccessFile(){let t=ksu.io().RandomAccessFile();return{open(e,r){return t.open(e,r)},read(e){return t.read(e)},readBytes(e,r){return t.readBytes(e,r)},readBoolean(e){return t.readBoolean(e)},readByte(e){return t.readByte(e)},readInt(e){return t.readInt(e)},readLong(e){return t.readLong(e)},readShort(e){return t.readShort(e)},readFloat(e){return t.readFloat(e)},readDouble(e){return t.readDouble(e)},readUTF(e){return t.readUTF(e)},readLine(e){return t.readLine(e)},write(e,r){t.write(e,r)},writeBase64(e,r){t.writeBase64(e,r)},writeBoolean(e,r){t.writeBoolean(e,r)},writeByte(e,r){t.writeByte(e,r)},writeInt(e,r){t.writeInt(e,r)},writeLong(e,r){t.writeLong(e,r)},writeShort(e,r){t.writeShort(e,r)},writeFloat(e,r){t.writeFloat(e,r)},writeDouble(e,r){t.writeDouble(e,r)},writeUTF(e,r){t.writeUTF(e,r)},seek(e,r){return t.seek(e,r)},getFilePointer(e){return t.getFilePointer(e)},length(e){return t.length(e)},setLength(e,r){return t.setLength(e,r)},close(e){return t.close(e)}}}}
+var w=0;function d(t){return`${t}_callback_${Date.now()}_${w++}`}function h(t,e){return typeof e=="undefined"&&(e={}),new Promise((r,n)=>{let u=d("exec");window[u]=(i,f,p)=>{r({errno:i,stdout:f,stderr:p}),o(u)};function o(i){delete window[i]}try{ksu.exec(t,JSON.stringify(e),u)}catch(i){n(i),o(u)}})}function s(){this.listeners={}}s.prototype.on=function(t,e){this.listeners[t]||(this.listeners[t]=[]),this.listeners[t].push(e)};s.prototype.emit=function(t,...e){this.listeners[t]&&this.listeners[t].forEach(r=>r(...e))};function a(){this.listeners={},this.stdin=new s,this.stdout=new s,this.stderr=new s}a.prototype.on=function(t,e){this.listeners[t]||(this.listeners[t]=[]),this.listeners[t].push(e)};a.prototype.emit=function(t,...e){this.listeners[t]&&this.listeners[t].forEach(r=>r(...e))};function g(t,e,r){typeof e=="undefined"?e=[]:e instanceof Array||(r=e,e=[]),typeof r=="undefined"&&(r={});let n=new a,u=d("spawn");window[u]=n;function o(i){delete window[i]}n.on("exit",i=>{o(u)});try{ksu.spawn(t,JSON.stringify(e),JSON.stringify(r),u)}catch(i){n.emit("error",i),o(u)}return n}function k(t){ksu.fullScreen(t)}function m(t){ksu.enableEdgeToEdge(t)}function y(t){ksu.toast(t)}function S(){return ksu.moduleInfo()}function F(t){try{return JSON.parse(ksu.listPackages(t))}catch(e){return[]}}function b(t){try{return typeof t!="string"&&(t=JSON.stringify(t)),JSON.parse(ksu.getPackagesInfo(t))}catch(e){return[]}}var l=typeof ksu!="undefined"&&typeof ksu.pm=="function",x={support:l,version:l?(()=>{try{return ksu.pm().version()}catch(e){return 0}})():0,listPackages(t){try{return JSON.parse(ksu.pm().listPackages(t))}catch(e){return[]}},getPackagesInfo(t){try{return typeof t!="string"&&(t=JSON.stringify(t)),JSON.parse(ksu.pm().getPackagesInfo(t))}catch(e){return[]}}};function N(){ksu.exit()}var c=typeof ksu!="undefined"&&typeof ksu.io=="function",P={support:c,version:c?(()=>{try{return ksu.io().version()}catch(e){return 0}})():0,File(t){let e=ksu.io().File(t);return{exists(){return e.exists()},isFile(){return e.isFile()},isDirectory(){return e.isDirectory()},canRead(){return e.canRead()},canWrite(){return e.canWrite()},canExecute(){return e.canExecute()},createNewFile(){return e.createNewFile()},delete(){return e.delete()},deleteRecursive(){return e.deleteRecursive()},mkdir(){return e.mkdir()},mkdirs(){return e.mkdirs()},renameTo(r){return e.renameTo(r)},list(){try{return JSON.parse(e.list()||"[]")}catch(r){return[]}},listFiles(){try{return JSON.parse(e.listFiles()||"[]")}catch(r){return[]}},length(){return e.length()},lastModified(){return e.lastModified()},setLastModified(r){return e.setLastModified(r)},getAbsolutePath(){return e.getAbsolutePath()},getCanonicalPath(){return e.getCanonicalPath()},getParent(){return e.getParent()},getPath(){return e.getPath()},getName(){return e.getName()},isHidden(){return e.isHidden()},isBlock(){return e.isBlock()},isCharacter(){return e.isCharacter()},isSymlink(){return e.isSymlink()},createNewSymlink(r){return e.createNewSymlink(r)},createNewLink(r){return e.createNewLink(r)},clear(){return e.clear()},setReadOnly(){return e.setReadOnly()},setReadable(r,n){return e.setReadable(r,n)},setWritable(r,n){return e.setWritable(r,n)},setExecutable(r,n){return e.setExecutable(r,n)},getFreeSpace(){return e.getFreeSpace()},getTotalSpace(){return e.getTotalSpace()},getUsableSpace(){return e.getUsableSpace()},newInputStream(){return e.newInputStream()},newOutputStream(r){return r!==void 0?e.newOutputStream(r):e.newOutputStream()},toString(){return e.toString()}}},FileInputStream(){let t=ksu.io().FileInputStream();return{open(e){return t.open(e)},read(e,r){return r!==void 0?t.read(e,r):t.read(e)},available(e){return t.available(e)},close(e){return t.close(e)}}},FileOutputStream(){let t=ksu.io().FileOutputStream();return{open(e,r){return r!==void 0?t.open(e,r):t.open(e)},write(e,r){return t.write(e,r)},writeByte(e,r){return t.writeByte(e,r)},flush(e){return t.flush(e)},close(e){return t.close(e)}}},RandomAccessFile(){let t=ksu.io().RandomAccessFile();return{open(e,r){return t.open(e,r)},read(e){return t.read(e)},readBytes(e,r){return t.readBytes(e,r)},readBoolean(e){return t.readBoolean(e)},readByte(e){return t.readByte(e)},readInt(e){return t.readInt(e)},readLong(e){return t.readLong(e)},readShort(e){return t.readShort(e)},readFloat(e){return t.readFloat(e)},readDouble(e){return t.readDouble(e)},readUTF(e){return t.readUTF(e)},readLine(e){return t.readLine(e)},write(e,r){t.write(e,r)},writeBase64(e,r){t.writeBase64(e,r)},writeBoolean(e,r){t.writeBoolean(e,r)},writeByte(e,r){t.writeByte(e,r)},writeInt(e,r){t.writeInt(e,r)},writeLong(e,r){t.writeLong(e,r)},writeShort(e,r){t.writeShort(e,r)},writeFloat(e,r){t.writeFloat(e,r)},writeDouble(e,r){t.writeDouble(e,r)},writeUTF(e,r){t.writeUTF(e,r)},seek(e,r){return t.seek(e,r)},getFilePointer(e){return t.getFilePointer(e)},length(e){return t.length(e)},setLength(e,r){return t.setLength(e,r)},close(e){return t.close(e)}}}}
 return {enableEdgeToEdge:m,exec:h,exit:N,fullScreen:k,getPackagesInfo:b,io:P,listPackages:F,moduleInfo:S,pm:x,spawn:g,toast:y};
 })();
-const { exec, toast, moduleInfo, pm } = __ksuLib;
+const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
 
 (function () {
   'use strict';
@@ -1794,8 +2731,21 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v1.0.1';
+  var CURRENT_VERSION = 'v2.0.0';
+  var controls = null;
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
+
+  // USB 模式选择器允许的值；keep 表示不修改用户/系统当前设置。
+  var USB_MODES = [
+    'keep',
+    'mtp',
+    'ptp',
+    'rndis',
+    'ncm',
+    'midi',
+    'audio_source',
+    'uvc'
+  ];
 
   // 所有功能开关在配置文件里的“键名”；改这里时必须同步 config.prop 和 bin/common.sh。
   var KEYS = [
@@ -1803,6 +2753,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     'PLUG_ADB_ON',
     'UNPLUG_ADB_OFF',
     'APP_GUARD',
+    'RESTORE_USB_MODE',
+    'LOCK_CLOSE_ADB',
+    'PLUG_KEEP_AWAKE',
     'BOOT_UNLOAD_INTE',
     'BOOT_CLOSE_ADB',
     'BOOT_CLOSE_DEV'
@@ -1814,6 +2767,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     PLUG_ADB_ON: '插线自动开启 USB 调试',
     UNPLUG_ADB_OFF: '拔线自动关闭 USB 调试',
     APP_GUARD: '应用打开时关闭 USB 调试',
+    RESTORE_USB_MODE: '恢复原 USB 模式',
+    LOCK_CLOSE_ADB: '锁屏关闭 USB 调试',
+    PLUG_KEEP_AWAKE: '插线保持屏幕常亮',
     BOOT_UNLOAD_INTE: '开机卸载内核模块',
     BOOT_CLOSE_ADB: '开机关闭 ADB 调试',
     BOOT_CLOSE_DEV: '开机关闭开发者选项'
@@ -1825,6 +2781,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     PLUG_ADB_ON: '开启',
     UNPLUG_ADB_OFF: '开启',
     APP_GUARD: '开启',
+    USB_MODE: 'keep',
+    RESTORE_USB_MODE: '关闭',
+    APP_GUARD_MODE: 'blacklist',
+    APP_GUARD_USB_MODE: 'keep',
+    LOCK_CLOSE_ADB: '关闭',
+    ADB_TIMEOUT: '0',
+    PLUG_KEEP_AWAKE: '关闭',
+    UNPLUG_DELAY: '0',
     BOOT_UNLOAD_INTE: '开启',
     BOOT_CLOSE_ADB: '开启',
     BOOT_CLOSE_DEV: '开启',
@@ -1851,6 +2815,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   // 而是由调用方根据 errno 决定怎么提示用户。
   async function execSafe(cmd) {
     try {
+      if (controls && /ctl\.sh' (?:toggle|set-[a-z-]+|import-config|policy-set|reset-config)\b/.test(cmd)) await controls.snapshot();
       var r = await exec(cmd, {});
       return {
         errno: typeof r.errno === 'number' ? r.errno : -1,
@@ -1951,7 +2916,9 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   function translateTextNode(node) {
     if (!node || node.nodeType !== 3) return;
     var parent = node.parentNode;
-    if (parent && parent.nodeName && /^(SCRIPT|STYLE|NOSCRIPT|OPTION)$/i.test(parent.nodeName)) return;
+    if (parent && parent.nodeName && /^(SCRIPT|STYLE|NOSCRIPT)$/i.test(parent.nodeName)) return;
+    if (parent && parent.nodeName === 'OPTION' && !parent.closest('#scene,#eventFilter,#sortApps')) return;
+    if (parent && parent.classList && (parent.classList.contains('appname') || parent.classList.contains('appicon') || parent.classList.contains('apppkg'))) return;
     var src;
     if (_i18nTextSources && _i18nTextSources.has(node)) {
       src = _i18nTextSources.get(node);
@@ -1966,7 +2933,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   // 翻译元素属性：placeholder（输入框提示）、aria-label（无障碍名称）、title（悬停提示）。
   function translateElementAttrs(el) {
     if (!el || el.nodeType !== 1 || !el.getAttribute) return;
-    var attrs = ['placeholder', 'aria-label', 'title'];
+    var attrs = ['placeholder', 'aria-label', 'title', 'data-pref-title', 'data-pref-desc'];
     var srcMap = _i18nAttrSources ? _i18nAttrSources.get(el) : null;
     if (!srcMap) {
       srcMap = {};
@@ -2020,7 +2987,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         if (m.type === 'characterData') {
           translateTextNode(m.target);
         } else if (m.type === 'childList') {
-          for (var j = 0; j < m.addedNodes.length; j++) translateTree(m.addedNodes[j]);
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var added = m.addedNodes[j];
+            if (added.isConnected === false || (added.classList && added.classList.contains('approw'))) continue;
+            translateTree(added);
+          }
         }
       }
     });
@@ -2042,9 +3013,12 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
     // 默认中文 UI 本身就是中文源文本，首次加载无需遍历整棵 DOM 树；
     // 从其它语言切回中文时必须重新遍历，以便从缓存的源文本恢复。
+    if (_i18nObserver) { _i18nObserver.disconnect(); _i18nObserver = null; }
     if (_resolvedLang === 'zh-CN' && !_i18nApplied) return;
     translateTree(document.body);
+    if (_resolvedLang !== 'zh-CN') observeI18n();
     _i18nApplied = _resolvedLang !== 'zh-CN';
+    scheduleNavIndicator();
   }
 
   // 初始化语言下拉框并应用已保存的语言设置。
@@ -2065,7 +3039,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     try { saved = localStorage.getItem('adb_control_language') || 'system'; } catch (e) {}
     if (!LANG_LIST.some(function (l) { return l.code === saved; })) saved = 'system';
     setLanguage(saved);
-    observeI18n();
+
   }
 
   // 显示一条短提示：
@@ -2088,6 +3062,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   /* ---------- 配置 ---------- */
 
   var _cfg = {};
+  var _masterNoticeDismissed = false;
 
   // 解析 config.prop 的 KEY=VALUE 文本，兼容单双引号与 CRLF。
   // 与后端 load_config 的格式保持一致；不执行配置内容，只做纯文本解析。
@@ -2111,18 +3086,49 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   // 把 _cfg 同步到各个开关、折叠区域和模块名输入框。
+  // 安全设置下拉值：配置值不在预设选项中时动态补一个选项。
+  function setSelectSafe(id, val, suffix) {
+    var el = $(id);
+    if (!el) return;
+    var v = String(val == null ? '' : val);
+    var found = false;
+    for (var i = 0; i < el.options.length; i++) {
+      if (el.options[i].value === v) { found = true; break; }
+    }
+    if (!found) {
+      var opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v + (suffix || '');
+      el.appendChild(opt);
+    }
+    el.value = v;
+    if (typeof syncCustomSelect === 'function') syncCustomSelect(el);
+  }
+
   function renderConfig() {
     KEYS.forEach(function (k) {
       var el = document.querySelector('input[data-key="' + k + '"]');
       if (el) el.checked = _cfg[k] === '开启';
     });
-    // 自动开关关闭后折叠下方选项，减少界面干扰
-    var body = $('autoBody');
-    if (body) {
-      var collapsed = _cfg.AUTO_SWITCH !== '开启';
-      body.classList.toggle('collapsed', collapsed);
-      body.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
+    // USB 模式选择器：keep 表示保持系统/用户当前设置。
+    var usbSel = $('usbModeSelect');
+    if (usbSel) {
+      var usbMode = _cfg.USB_MODE || 'keep';
+      if (USB_MODES.indexOf(usbMode) < 0) usbMode = 'keep';
+      usbSel.value = usbMode;
+      if (typeof syncCustomSelect === 'function') syncCustomSelect(usbSel);
     }
+    setSelectSafe('guardModeSelect', _cfg.APP_GUARD_MODE === 'whitelist' ? 'whitelist' : 'blacklist');
+    setSelectSafe('guardUsbModeSelect', USB_MODES.indexOf(_cfg.APP_GUARD_USB_MODE) >= 0 ? _cfg.APP_GUARD_USB_MODE : 'keep');
+    setSelectSafe('adbTimeoutSelect', _cfg.ADB_TIMEOUT || '0', ' 分钟');
+    setSelectSafe('unplugDelaySelect', _cfg.UNPLUG_DELAY || '0', ' 秒');
+    // 自动开关关闭后折叠下方选项，减少界面干扰
+    var autoOn = _cfg.AUTO_SWITCH === '开启';
+    if (autoOn) _masterNoticeDismissed = false;
+    var masterNoticeMuted = false;
+    try { masterNoticeMuted = localStorage.getItem('adb_control_master_notice_muted') === '1'; } catch (e) {}
+    var masterNotice = $('masterOffNotice');
+    if (masterNotice) masterNotice.hidden = autoOn || masterNoticeMuted || _masterNoticeDismissed;
     // 开机卸载开关关闭后折叠模块名输入区
     var unloadBody = $('unloadBody');
     if (unloadBody) {
@@ -2132,6 +3138,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }
     var modInput = $('unloadModules');
     if (modInput && document.activeElement !== modInput) modInput.value = _cfg.UNLOAD_MODULES || 'inte';
+    setPill('stMaster', autoOn ? '总开关开启' : '总开关关闭', autoOn ? 'on' : 'off');
     updateNavBadges();
   }
 
@@ -2141,10 +3148,25 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (r.errno !== 0 || !r.out) {
       _cfg = Object.assign({}, DEFAULTS);
       renderConfig();
+      if (controls) controls.configLoaded(null);
+      setPill('stMaster', '未知', 'warn');
       if (showError) toastMsg('读取配置失败，已显示默认值');
       return false;
     }
-    _cfg = Object.assign({}, DEFAULTS, parseConfig(r.out));
+    var parsed = parseConfig(r.out);
+    _cfg = Object.assign({}, DEFAULTS, parsed);
+    // 兼容 v1.0.2/v1.0.8 旧配置：没有 USB_MODE 行时按旧开关推断显示值。
+    if (!Object.prototype.hasOwnProperty.call(parsed, 'USB_MODE')) {
+      if (parsed.AUTO_MTP === '开启') _cfg.USB_MODE = 'mtp';
+      else if (parsed.AUTO_PTP === '开启') _cfg.USB_MODE = 'ptp';
+      else if (parsed.AUTO_RNDIS === '开启') _cfg.USB_MODE = 'rndis';
+      else if (parsed.AUTO_NCM === '开启') _cfg.USB_MODE = 'ncm';
+      else if (parsed.AUTO_MIDI === '开启') _cfg.USB_MODE = 'midi';
+      else if (parsed.AUTO_AUDIO === '开启') _cfg.USB_MODE = 'audio_source';
+      else if (parsed.AUTO_UVC === '开启') _cfg.USB_MODE = 'uvc';
+    }
+    if (USB_MODES.indexOf(_cfg.USB_MODE) < 0) _cfg.USB_MODE = 'keep';
+    if (controls) controls.configLoaded(_cfg);
     renderConfig();
     return true;
   }
@@ -2165,37 +3187,86 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   function setPill(id, text, cls) {
     var el = $(id);
     if (!el) return;
+    var newClass = 'pill ' + cls;
+    if (el._pillText === text && el.className === newClass) return;
+    el._pillText = text;
     el.textContent = text;
-    el.className = 'pill ' + cls;
+    el.className = newClass;
   }
 
   // 把 ctl.sh status 返回的键值对象显示到首页 5 个状态卡片上。
   // 参数 kv 例如：{ USB:'1', ADB:'0', DEV:'1', WATCHER:'1', INTE:'0' }。
   // 每个卡片分三种情况：on（正常/开启）、off（关闭/未连接）、warn（未知/警告）。
-  function renderStatus(kv) {
+  function renderStatus(kv, cached) {
+    if (controls) controls.status(kv, cached);
+    var source = $('statusSource');
+    if (source) source.hidden = !cached;
     if (kv.USB === '1') setPill('stUsb', '已连接', 'on');
     else if (kv.USB === '0') setPill('stUsb', '未连接', 'off');
     else setPill('stUsb', '未知', 'warn');
 
+    if(!cached && /^\d+$/.test(kv.AUTH_COUNT)){
+      try{
+        var prior=localStorage.getItem('adb.last.auth.count');
+        if(prior!==null && Number(kv.AUTH_COUNT)>Number(prior)){
+          $('authNotice').textContent='已保存的电脑授权数量增加，请在通用设置中核对。';
+          $('authNotice').hidden=false;
+        }else if(Number(kv.AUTH_COUNT)<Number(prior))$('authNotice').hidden=true;
+        if(prior!==kv.AUTH_COUNT)localStorage.setItem('adb.last.auth.count',kv.AUTH_COUNT);
+      }catch(e){}
+    }
+    var anomaly=$('stateAlert');
+    anomaly.hidden=cached || !(kv.ADB==='1' && kv.TARGET==='0' && kv.WATCHER==='1' && kv.MANUAL!=='1');
     if (kv.ADB === '1') setPill('stAdb', '已开启', 'on');
     else if (kv.ADB === '0') setPill('stAdb', '已关闭', 'off');
     else setPill('stAdb', '未知', 'warn');
+
+    var usbLink = $('usbLink');
+    var usbLinkState = $('usbLinkState');
+    if (usbLink && usbLinkState) {
+      var linkState = kv.USB === '0' ? 'off' : 'unknown';
+      var linkText = kv.USB === '0' ? '未连接' : '未知';
+      if (kv.USB === '1') {
+        linkState = kv.ADB === '1' ? 'adb' : 'connected';
+        linkText = kv.ADB === '1' ? '已连接，USB 调试已开启' :
+          kv.ADB === '0' ? '已连接，USB 调试已关闭' : '已连接，USB 调试状态未知';
+      }
+      if (usbLink.getAttribute('data-state') !== linkState) usbLink.setAttribute('data-state', linkState);
+      if (usbLinkState._linkText !== linkText) {
+        usbLinkState._linkText = linkText;
+        usbLinkState.textContent = linkText;
+      }
+    }
 
     if (kv.DEV === '1') setPill('stDev', '已开启', 'on');
     else if (kv.DEV === '0') setPill('stDev', '已关闭', 'off');
     else setPill('stDev', '未知', 'warn');
 
     if (kv.WATCHER === '1') setPill('stWatch', '运行中', 'on');
-    else if (kv.WATCHER === '0') setPill('stWatch', '未运行', 'warn');
-    else setPill('stWatch', '未知', 'warn');
+    else if (kv.WATCHER === '0') {
+      if (kv.WATCHER_NEEDED === '0') setPill('stWatch', '未启用', 'off');
+      else setPill('stWatch', '未运行', 'warn');
+    } else setPill('stWatch', '未知', 'warn');
 
     if (kv.INTE === '0') setPill('stInte', '已卸载', 'on');
     else if (kv.INTE === '1') setPill('stInte', '仍在内核', 'warn');
     else setPill('stInte', '未知', 'warn');
+
+    var usbFuncs = kv.USBFUNCS || '';
+    if (usbFuncs && usbFuncs !== 'unknown') {
+      setPill('stUsbMode', usbFuncs, 'on');
+    } else {
+      setPill('stUsbMode', '未知', 'warn');
+    }
   }
 
-  var _refreshing = false;
+  var _statusRequest = null;
+  var _manualPending = false;
+  var _resumeRefresh = null;
   var _interacting = 0;
+  var _lastStatusCache = '';
+  var _lastWatcherKick = 0;
+  var _watcherKickChecked = false;
   var STATUS_CACHE_KEY = 'adb_control_status_cache';
 
   // 首屏先用上次状态占位，避免等待 shell 返回期间显示“未知”；拿到实时状态后再覆盖
@@ -2205,7 +3276,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       if (!raw) return false;
       var kv = JSON.parse(raw);
       if (kv && typeof kv === 'object') {
-        renderStatus(kv);
+        _lastStatusCache = raw;
+        renderStatus(kv, true);
         return true;
       }
     } catch (e) {}
@@ -2213,30 +3285,387 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   function saveStatusCache(kv) {
-    try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify(kv)); } catch (e) {}
+    try {
+      var copy=Object.assign({},kv);
+      delete copy.REMAIN;
+      var str = JSON.stringify(copy);
+      if (str === _lastStatusCache) return;
+      localStorage.setItem(STATUS_CACHE_KEY, str);
+      _lastStatusCache = str;
+    } catch (e) {}
   }
 
-  async function refreshStatus() {
-    if (_refreshing || _interacting > 0) return;
-    _refreshing = true;
+  // 监听服务需要运行但当前未运行时自动拉起；15 秒内最多尝试一次，避免卡顿。
+  async function ensureWatcherRunning() {
+    if (!hasBridge()) return;
+    var now = Date.now();
+    if (now - _lastWatcherKick < 15000) return;
+    _lastWatcherKick = now;
+    try {
+      await execSafe("sh '" + CTL + "' restart-watcher 2>/dev/null");
+    } catch (e) {}
+    setTimeout(refreshStatus, 800);
+  }
+
+  // 合并同一轮状态请求。返回本次回读的数据，失败时不拿缓存冒充最新状态。
+  function refreshStatus() {
+    if (_statusRequest) return _statusRequest;
+    if (_interacting > 0 || document.hidden || _currentPage !== 'home') return Promise.resolve(null);
+    _statusRequest = readStatus().finally(function () { _statusRequest = null; });
+    return _statusRequest;
+  }
+
+  async function readStatus() {
     try {
       var r = await execSafe("sh '" + CTL + "' status 2>/dev/null");
-      if (r.errno === 0 && r.out) {
-        var kv = parseKV(r.out);
-        renderStatus(kv);
+      var kv = parseKV(r.out);
+      if (r.errno === 0 && (kv.USB || kv.ADB || kv.DEV || kv.WATCHER)) {
+        if(!document.hidden && _currentPage==='home')renderStatus(kv);
         saveStatusCache(kv);
-      } else {
-        renderStatus({});
+        if(kv.WATCHER==='1')_watcherKickChecked=false;
+        if (kv.WATCHER === '0' && kv.WATCHER_NEEDED === '1' && (!_watcherKickChecked || Date.now()-_lastWatcherKick>90000)) {
+          _watcherKickChecked = true;
+          setTimeout(ensureWatcherRunning, 0);
+        }
+        return kv;
       }
-    } finally {
-      _refreshing = false;
+    } catch (e) {}
+    if (!document.hidden && _currentPage==='home' && !loadStatusCache()) renderStatus({});
+    return false;
+  }
+
+  // 配置写入结束时唤醒用户请求，不为每次点击另开轮询。
+  function finishInteraction() {
+    _interacting--;
+    if (!_interacting && controls) controls.configLoaded(_cfg);
+    if (!_interacting && _resumeRefresh) {
+      _resumeRefresh();
+      _resumeRefresh = null;
     }
+  }
+
+  async function manualRefresh() {
+    if (_manualPending) return;
+    _manualPending = true;
+    var btn = $('btnRefresh');
+    if (btn) { btn.disabled = true; btn.textContent = '刷新中…'; }
+    try {
+      if (_interacting && _statusRequest) await _statusRequest;
+      while (_interacting) await new Promise(function (resolve) { _resumeRefresh = resolve; });
+      var result = await refreshStatus();
+      if (result !== null) toastMsg(result ? '状态已刷新' : '刷新失败，请稍后重试');
+    } finally {
+      _manualPending = false;
+      if (btn) { btn.disabled = false; btn.textContent = '刷新状态'; }
+    }
+  }
+
+  // 诊断方法名称说明；用于设置页诊断面板。
+  var USB_METHOD_LABELS = {
+    already: '已满足',
+    svc: '标准 svc',
+    cmd: 'cmd 回退',
+    setprop: '系统属性回退',
+    restore: '恢复原模式',
+    'alt-ncm': 'NCM 备选',
+    'alt-rndis': 'RNDIS 备选',
+    failed: '切换失败',
+    unknown: '未知',
+    keep: '保持默认'
+  };
+
+  // 刷新设置页诊断面板：当前 USB 功能、选择的模式、最近切换方案与最近日志。
+  var diagTime=0,diagPending=null;
+  function refreshDiagnostics(){
+    if(!diagPending)diagPending=readDiagnostics().then(ok=>{if(ok)diagTime=Date.now();return ok}).finally(()=>{diagPending=null});
+    return diagPending;
+  }
+  async function readDiagnostics() {
+    if (!hasBridge()) return false;
+    var funcsEl = $('diagUsbFuncs');
+    var modeEl = $('diagUsbMode');
+    var methodEl = $('diagUsbMethod');
+    var logEl = $('diagLog');
+    if (funcsEl) funcsEl.textContent = '检测中…';
+    try {
+      var r = await execSafe("sh '" + CTL + "' status --full 2>/dev/null");
+      var statusOK = r.errno === 0 && /^USBFUNCS=/m.test(r.out);
+      if (statusOK) {
+        var kv = parseKV(r.out);
+        if (funcsEl) funcsEl.textContent = kv.USBFUNCS || '未知';
+        if (modeEl) modeEl.textContent = kv.USBMODE || 'keep';
+        if (methodEl) {
+          var m = kv.USBMETHOD || 'unknown';
+          var label = USB_METHOD_LABELS[m] || '';
+          methodEl.textContent = m + (label ? ' · ' + translateString(label) : '');
+        }
+      } else {
+        if (funcsEl) funcsEl.textContent = '读取失败';
+        if (modeEl) modeEl.textContent = '读取失败';
+        if (methodEl) methodEl.textContent = '读取失败';
+      }
+      var lr = await execSafe("sh '" + CTL + "' logs 80 2>/dev/null");
+      if (logEl) logEl.textContent = lr.errno !== 0 ? '读取失败' : (String(lr.out || '').replace(/\r/g, '') || '（暂无日志）');
+      return statusOK && lr.errno === 0;
+    } catch (e) {
+      if (logEl) logEl.textContent = '诊断失败：' + String(e);
+      return false;
+    }
+  }
+
+  /* ---------- 备份与恢复 ---------- */
+
+  var BACKUP_CONFIG_KEYS = [
+    'AUTO_SWITCH', 'PLUG_ADB_ON', 'UNPLUG_ADB_OFF', 'APP_GUARD',
+    'APP_GUARD_MODE', 'APP_GUARD_USB_MODE', 'USB_MODE', 'RESTORE_USB_MODE',
+    'LOCK_CLOSE_ADB', 'ADB_TIMEOUT', 'PLUG_KEEP_AWAKE', 'UNPLUG_DELAY',
+    'BOOT_UNLOAD_INTE', 'UNLOAD_MODULES', 'BOOT_CLOSE_ADB', 'BOOT_CLOSE_DEV'
+  ];
+
+  // 生成备份 JSON：包含配置、应用列表和外观设置。
+  async function buildBackupText() {
+    if (!await loadConfig(false) || !await loadAppList()) throw new Error(translateString('读取失败'));
+    var config = {};
+    BACKUP_CONFIG_KEYS.forEach(function (k) {
+      config[k] = _cfg[k] == null ? '' : String(_cfg[k]);
+    });
+    var backup = {
+      app: 'disable_adb_inte',
+      version: CURRENT_VERSION,
+      createdAt: new Date().toISOString(),
+      config: config,
+      applist: Array.from(_selected).sort(),
+      appearance: _appearance,
+      policy: controls ? await controls.readRules() : undefined
+    };
+    return JSON.stringify(backup, null, 2);
+  }
+
+  function openBackupModal(mode) {
+    if (!hasBridge()) {
+      toastMsg('当前环境没有 root 执行桥接');
+      return;
+    }
+    var modal = $('backupModal');
+    if (!modal) return;
+    var ta = $('backupText');
+    var hint = $('backupHint');
+    var action = $('btnBackupAction');
+    var res = $('backupModalResult');
+    if (res) { res.hidden = true; res.textContent = ''; }
+    if (action) action.textContent = translateString(mode === 'export' ? '保存到文件' : '从文本恢复');
+    if (hint) {
+      hint.textContent = translateString(mode === 'export'
+        ? '导出时生成 JSON 文本，可保存到文件或复制；导入时粘贴备份 JSON 后点击恢复。'
+        : '粘贴之前导出的备份 JSON，点击“从文本恢复”会覆盖当前配置、应用列表和外观。');
+    }
+    if (ta) ta.value = '';
+    modal._backupMode = mode;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    if (mode === 'export') {
+      if (ta) ta.value = '正在生成备份…';
+      buildBackupText().then(function (text) {
+        if (ta) ta.value = text;
+      }).catch(function (e) {
+        if (ta) ta.value = '';
+        if (res) { res.hidden = false; res.textContent = '生成备份失败：' + String(e); }
+      });
+    } else if (ta) {
+      ta.focus();
+    }
+  }
+
+  function closeBackupModal() {
+    var modal = $('backupModal');
+    if (modal) modal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  async function saveBackupFile() {
+    var ta = $('backupText');
+    var res = $('backupModalResult');
+    if (!ta) return;
+    var text = ta.value.trim();
+    try {
+      JSON.parse(text);
+    } catch (e) {
+      if (res) { res.hidden = false; res.textContent = '备份 JSON 格式错误：' + String(e); }
+      toastMsg('备份 JSON 格式错误');
+      return;
+    }
+    var eof = 'BACKUP_EOF_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+    var cmd = "sh '" + CTL + "' save-backup <<'" + eof + "'\n" + text + "\n" + eof + "\n";
+    var r = await execSafe(cmd);
+    if (r.errno !== 0) {
+      if (res) { res.hidden = false; res.textContent = '保存失败：' + (r.err || ('错误 ' + r.errno)); }
+      toastMsg('保存备份失败');
+      return;
+    }
+    var line = String(r.out || '').trim().split('\n').pop() || '';
+    var path = line.indexOf('=') >= 0 ? line.slice(line.indexOf('=') + 1).trim() : line;
+    var msg = path ? ('备份已保存：' + path) : '备份已保存';
+    if (res) { res.hidden = false; res.textContent = msg; }
+    var br = $('backupResult');
+    if (br) { br.hidden = false; br.textContent = msg; }
+    toastMsg('备份已保存');
+  }
+
+  async function restoreBackupText() {
+    var ta = $('backupText');
+    var res = $('backupModalResult');
+    if (!ta) return;
+    var text = ta.value.trim();
+    if (!text) {
+      if (res) { res.hidden = false; res.textContent = '请先粘贴备份 JSON'; }
+      return;
+    }
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      if (res) { res.hidden = false; res.textContent = '备份 JSON 格式错误：' + String(e); }
+      return;
+    }
+    // 写入前先校验列表，防止损坏的备份被过滤成空列表后覆盖原有选择。
+    var invalidList = data && Object.prototype.hasOwnProperty.call(data, 'applist') &&
+      (!Array.isArray(data.applist) || data.applist.some(function (p) {
+        return typeof p !== 'string' || !/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$/.test(p);
+      }));
+    if (!data || typeof data !== 'object' || Array.isArray(data) || invalidList ||
+        (data.app && data.app !== MODID) ||
+        (data.config != null && (typeof data.config !== 'object' || Array.isArray(data.config))) ||
+        (data.appearance != null && (typeof data.appearance !== 'object' || Array.isArray(data.appearance))) ||
+        (!data.config && !Array.isArray(data.applist) && !data.appearance)) {
+      if (res) { res.hidden = false; res.textContent = '备份内容格式不正确'; }
+      return;
+    }
+    var imported = 0;
+    var rejected = 0;
+    try {
+      if (controls && !await controls.preview(data)) return;
+      if (data.config && typeof data.config === 'object') {
+        var lines = [];
+        BACKUP_CONFIG_KEYS.forEach(function (k) {
+          var v = data.config[k];
+          if (typeof v === 'string' || typeof v === 'number') {
+            var s = String(v).replace(/[\r\n]/g, '');
+            if (s) lines.push(k + '=' + s);
+          }
+        });
+        if (lines.length) {
+          var eof = 'IMPORT_EOF_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+          var cmd = "sh '" + CTL + "' import-config <<'" + eof + "'\n" + lines.join('\n') + "\n" + eof + "\n";
+          var r = await execSafe(cmd);
+          if (r.errno !== 0) throw new Error(r.err || ('错误 ' + r.errno));
+          var out = String(r.out || '').trim().split('\n').pop() || '';
+          var m = out.match(/IMPORTED=(\d+)\s+REJECTED=(\d+)/);
+          if (!m) throw new Error(translateString('无法确认操作结果，请刷新状态'));
+          imported = Number(m[1]);
+          rejected = Number(m[2]);
+        }
+      }
+      var appsOK = true;
+      if (Array.isArray(data.applist)) {
+        _selected = new Set(data.applist);
+        renderApps();
+        updateAppCount();
+        appsOK = await saveAppList();
+      }
+      var appearanceOK = true;
+      if (data.appearance && typeof data.appearance === 'object') {
+        var previousAppearance = _appearance;
+        _appearance = sanitizeAppearance(data.appearance);
+        appearanceOK = saveAppearance();
+        if (appearanceOK) applyAppearance();
+        else _appearance = previousAppearance;
+      }
+      var policyOK = !data.policy;
+      if (data.policy && controls) {
+        try { policyOK = await controls.restoreRules(data.policy); } catch (_) { policyOK = false; }
+      }
+      var configOK = await loadConfig(false);
+      refreshStatus();
+      refreshDiagnostics();
+      var partial = !appsOK || !configOK || !appearanceOK || !policyOK || rejected > 0;
+      var msg = (partial ? '恢复未全部完成：导入 ' : '恢复完成：导入 ') + imported + ' 项配置' + (rejected ? '，忽略 ' + rejected + ' 项' : '');
+      if (!appsOK) msg += '；应用列表保存失败或未确认';
+      if (!configOK) msg += '；配置回读失败';
+      if (!appearanceOK) msg += '；外观保存失败';
+      if (!policyOK) msg += '；连接规则保存失败';
+      if (res) { res.hidden = false; res.textContent = msg; }
+      var br = $('backupResult');
+      if (br) { br.hidden = false; br.textContent = msg; }
+      toastMsg(partial ? '请检查恢复结果' : '备份已恢复');
+    } catch (e) {
+      if (res) { res.hidden = false; res.textContent = '恢复失败：' + String(e); }
+      toastMsg('恢复备份失败');
+    }
+  }
+
+  async function copyBackupText() {
+    var ta = $('backupText');
+    if (!ta) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(ta.value);
+        toastMsg('已复制');
+        return;
+      }
+    } catch (e) {}
+    try {
+      ta.focus();
+      ta.select();
+      if (document.execCommand('copy')) toastMsg('已复制');
+      else toastMsg('复制失败，请手动复制');
+    } catch (e2) {
+      toastMsg('复制失败，请手动复制');
+    }
+  }
+
+  async function resetAllConfig() {
+    if (!hasBridge()) {
+      toastMsg('当前环境没有 root 执行桥接');
+      return;
+    }
+    if (!window.confirm(translateString('确定恢复默认配置？将清空应用列表和外观设置'))) return;
+    await _saveChain;
+    var r = await execSafe("sh '" + CTL + "' reset-config");
+    if (r.errno !== 0) {
+      toastMsg('重置失败：' + (r.err || ('错误 ' + r.errno)));
+      return;
+    }
+    try {
+      localStorage.removeItem('adb_control_appearance');
+      localStorage.removeItem('adb_control_wallpaper');
+      localStorage.removeItem('adb_control_theme');
+      localStorage.removeItem('adb_control_master_notice_muted');
+    } catch (e) {}
+    _masterNoticeDismissed = false;
+    _appearance = loadAppearance();
+    _wallpaper = '';
+    saveAppearance();
+    applyAppearance();
+    await loadConfig(false);
+    _selected = new Set();
+    if (controls) controls.resetRules();
+    _appsLoaded = false;
+    _apps = [];
+    await loadAppList();
+    refreshStatus();
+    refreshDiagnostics();
+    var br = $('backupResult');
+    if (br) { br.hidden = false; br.textContent = '已恢复默认配置'; }
+    toastMsg('已恢复默认配置');
   }
 
   /* ---------- 应用选择器 ---------- */
 
   var _apps = [];
   var _selected = new Set();
+  var _confirmedApps = new Set();
+  var _appsRevision = 0;
+  var _appsKnown = false;
   var _appsLoading = false;
   var _appsLoaded = false;
   var _saveChain = Promise.resolve();
@@ -2264,19 +3693,42 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   async function readAppList() {
-    var r = await execSafe("cat '" + APP_LIST_FILE + "' 2>/dev/null");
-    if (r.errno !== 0 || !r.out) return new Set();
+    // 首次安装可能没有列表文件，只有能访问数据目录时才把缺失解释为空。
+    var r = await execSafe("if [ ! -e '" + APP_LIST_FILE + "' ]; then test -x '" + DATA_DIR + "'; else cat '" + APP_LIST_FILE + "' 2>/dev/null; fi");
+    if (r.errno !== 0) return null;
     return parseAppText(r.out);
   }
 
   function updateAppCount() {
     var el = $('appCount');
-    if (el) el.textContent = '已选 ' + _selected.size + ' 个应用';
+    if (el) el.textContent = _appsKnown ? '已选 ' + _selected.size + ' 个应用' : '应用列表未确认';
+    ['btnSelectAllApps', 'btnInvertApps', 'btnClearApps'].forEach(function (id) {
+      var btn = $(id);
+      if (btn) btn.disabled = !_appsKnown || _appsLoading;
+    });
     updateNavBadges();
   }
 
-  // 渲染应用选择列表：按搜索框过滤，并显示包名与已选状态。
+  // 按搜索词与“只看已选”筛出当前可见应用，供列表渲染和批量操作共用。
+  function visibleApps() {
+    var search = $('appSearch');
+    var q = search ? String(search.value || '').trim().toLowerCase() : '';
+    var onlyBox = $('appOnlySelected');
+    var only = !!(onlyBox && onlyBox.checked);
+    return _apps.filter(function (a) {
+      if (only && !_selected.has(a.pkg)) return false;
+      if (!q) return true;
+      var label = (a.label || '').toLowerCase();
+      return a.pkg.toLowerCase().indexOf(q) >= 0 || label.indexOf(q) >= 0;
+    });
+  }
+
+  // 渲染应用选择列表：按搜索框与“只看已选”过滤，并显示包名与已选状态。
+  var appRenderId = 0;
   function renderApps() {
+    var generation = ++appRenderId;
+    var previousBox = $('appList');
+    if (previousBox) previousBox.onscroll = null;
     var box = $('appList');
     if (!box) return;
 
@@ -2289,45 +3741,104 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       return;
     }
 
-    var search = $('appSearch');
-    var q = search ? String(search.value || '').trim().toLowerCase() : '';
-    var list = _apps.filter(function (a) {
-      if (!q) return true;
-      var label = (a.label || '').toLowerCase();
-      return a.pkg.toLowerCase().indexOf(q) >= 0 || label.indexOf(q) >= 0;
-    });
+    var list = visibleApps();
 
     if (!list.length) {
-      box.innerHTML = '<div class="appempty">没有匹配的应用</div>';
+      var onlyBox = $('appOnlySelected');
+      var only = !!(onlyBox && onlyBox.checked);
+      var emptyText = (only && !_selected.size) ? '还没有选择应用' : '没有匹配的应用';
+      box.innerHTML = '<div class="appempty">' + esc(emptyText) + '</div>';
       return;
     }
 
+    var sort = $('sortApps') ? $('sortApps').value : 'selected';
+    var collator = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator(document.documentElement.lang || 'zh-CN') : null;
     list.sort(function (a, b) {
+      if (sort === 'package') return a.pkg.localeCompare(b.pkg);
       var sa = _selected.has(a.pkg) ? 0 : 1;
       var sb = _selected.has(b.pkg) ? 0 : 1;
-      if (sa !== sb) return sa - sb;
+      if (sort === 'selected' && sa !== sb) return sa - sb;
+      if (collator) return collator.compare(a.label || a.pkg, b.label || b.pkg);
       return (a.label || a.pkg).localeCompare(b.label || b.pkg, 'zh-CN');
     });
 
-    box.innerHTML = list.map(function (a) {
+    function rowHTML(a) {
       var on = _selected.has(a.pkg);
       var label = a.label || a.pkg;
       var initial = label.charAt(0).toUpperCase();
       return '<label class="approw' + (on ? ' on' : '') + '">' +
-        '<input type="checkbox"' + (on ? ' checked' : '') + ' data-pkg="' + esc(a.pkg) + '">' +
+        '<input type="checkbox"' + (on ? ' checked' : '') + (_appsKnown ? '' : ' disabled') + ' data-pkg="' + esc(a.pkg) + '">' +
         '<span class="appicon">' + esc(initial) +
         '<img src="ksu://icon/' + esc(a.pkg) + '" alt="" loading="lazy" onerror="this.remove()"></span>' +
         '<span class="appinfo">' +
         '<span class="appname">' + esc(label) + '</span>' +
         (a.label ? '<span class="apppkg">' + esc(a.pkg) + '</span>' : '') +
         '</span></label>';
-    }).join('');
+    }
+    box.scrollTop = 0;
+    if (list.length > 20) {
+      var height = 60, pending = 0, first = -1, pool=new Map();
+      box.innerHTML = '<div class="app-window"></div>';
+      var canvas = box.firstElementChild;
+      canvas.style.height = (list.length * height)+'px';
+      function paintWindow() {
+        pending=0;
+        if(generation!==appRenderId)return;
+        var top=Math.floor(box.scrollTop/height);
+        // 保留上下缓冲，滚动一个屏幕内尽量不改动列表。
+        if(first>=0 && top>=first+3 && top<=first+11 && top+6<list.length)return;
+        var start=Math.max(0,Math.min(list.length-20,top-7));
+        if(start===first)return;
+        first=start;
+        var existing=new Map();
+        Array.from(canvas.children).forEach(function(row){
+          var n=Number(row.dataset.n);
+          if(n<start || n>=start+20){
+            row.remove();pool.set(n,row);
+            if(pool.size>36)pool.delete(pool.keys().next().value);
+          }
+          else existing.set(n,row);
+        });
+        var next=null;
+        for(var n=start+19;n>=start;n--){
+          var row=existing.get(n);
+          if(!row && pool.has(n)){
+            row=pool.get(n);pool.delete(n);
+            canvas.insertBefore(row,next);
+            var checked=_selected.has(list[n].pkg);
+            row.classList.toggle('on',checked);
+            row.querySelector('input').checked=checked;
+          }
+          if(!row){
+            if(next)next.insertAdjacentHTML('beforebegin',rowHTML(list[n]));
+            else canvas.insertAdjacentHTML('beforeend',rowHTML(list[n]));
+            row=next?next.previousElementSibling:canvas.lastElementChild;
+            row.dataset.n=n;
+            row.style.top=(height*n)+'px';
+          }
+          next=row;
+        }
+      }
+      box.onscroll=function(){if(!pending)pending=requestAnimationFrame(paintWindow)};
+      paintWindow();
+      return;
+    }
+    box.innerHTML=list.map(rowHTML).join('');
   }
 
   async function loadAppList() {
-    _selected = await readAppList();
+    var revision = _appsRevision;
+    await _saveChain;
+    var actual = await readAppList();
+    if (revision !== _appsRevision) return false;
+    _appsKnown = actual !== null;
+    if (actual) {
+      _confirmedApps = actual;
+      _selected = new Set(actual);
+    }
     renderApps();
     updateAppCount();
+    return _appsKnown;
   }
 
   // 优先使用官方 pm API（多用户感知），失败时回落到 pm 命令
@@ -2347,21 +3858,33 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         }
       }
     } catch (e) {}
-    try {
-      if (typeof ksu !== 'undefined' && typeof ksu.pm === 'function') {
-        var b = ksu.pm();
-        if (b && typeof b.getPackagesInfo === 'function') {
-          var res = b.getPackagesInfo(JSON.stringify(pkgs));
-          if (typeof res === 'string') { try { res = JSON.parse(res); } catch (e2) { res = null; } }
-          if (Array.isArray(res)) {
-            res.forEach(function (info) {
-              if (info && info.packageName && info.appLabel) map.set(info.packageName, info.appLabel);
-            });
-          }
-        }
-      }
-    } catch (e) {}
+    // 内联 pm 适配器已访问同一个桥接；空结果直接使用包名。
     return map;
+  }
+
+  var inputBusyUntil=0;
+  function idleBatch(){
+    return new Promise(function(done){
+      function turn(){
+        if(document.hidden || _currentPage!=='functions'||featureKey!=='apps')return done(false);
+        if(performance.now()<inputBusyUntil)return setTimeout(turn,70);
+        done(true);
+      }
+      if(window.requestIdleCallback)requestIdleCallback(turn,{timeout:90});
+      else setTimeout(turn,8);
+    });
+  }
+  var nearbyApps,nearbyDiagnostics;
+  function watchPanels(){
+    if(!hasBridge() || !window.IntersectionObserver)return;
+    nearbyApps=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)&&_currentPage==='functions'&&featureKey==='apps')ensureUserAppsLoaded();
+    },{rootMargin:'80px 0px'});
+    nearbyApps.observe($('appList'));
+    nearbyDiagnostics=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)&&_currentPage==='settings'&&_settingsTab==='general'&&Date.now()-diagTime>12000)refreshDiagnostics();
+    },{rootMargin:'140px 0px'});
+    nearbyDiagnostics.observe($('diagUsbFuncs'));
   }
 
   // 加载用户安装的应用列表：
@@ -2371,37 +3894,87 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (_appsLoading) return;
     _appsLoading = true;
     _appsLoaded = false;
-    renderApps();
+    $('appList').inert=true;
+    $('appList').setAttribute('aria-busy','true');
+    updateAppCount();
+    function finishLoading(){
+      _appsLoading=false;
+      $('appList').inert=false;
+      $('appList').removeAttribute('aria-busy');
+      $('appScope').disabled=false;
+      $('profileId').disabled=false;
+      updateAppCount();
+    }
+    if (!_apps.length) renderApps();
 
+    var scope=$('appScope').value;
+    var profile=$('profileId'),uid=profile.value;
+    if(!/^\d{1,6}$/.test(uid))uid='';
+    profile.disabled=true;
+    if(!profile.dataset.loaded){
+      profile.dataset.loaded='1';
+      execSafe("sh '"+CTL+"' profiles").then(function(r){
+        var ids=Array.from(new Set(String(r.out||'').trim().split(/\s+/).filter(id=>/^\d{1,6}$/.test(id))));
+        if(ids.length>1){
+          ids.forEach(id=>profile.add(new Option('用户 '+id,id)));
+          $('profileLine').hidden=$('profileNote').hidden=false;
+        }
+      });
+    }
+    $('appScope').disabled=true;
     var pkgs = [];
     try {
-      if (pm.support) {
+      if (pm.support && scope==='user' && !uid) {
         pkgs = pm.listPackages('user') || [];
       }
     } catch (e) {
       pkgs = [];
     }
 
-    if (!pkgs || !pkgs.length) {
-      var r = await execSafe("pm list packages -3 2>/dev/null | sed 's/^package://' | sort -u");
+    if (!Array.isArray(pkgs) || !pkgs.length) {
+      pkgs = [];
+      var r = await execSafe("pm list packages "+(uid?"--user "+uid+" ":"")+(scope==='user'?'-3':scope==='system'?'-s':'')+" 2>/dev/null");
       if (r.errno === 0 && r.out) {
         pkgs = String(r.out).replace(/\r/g, '').split('\n').map(function (s) {
-          return s.trim();
+          return s.trim().replace(/^package:/, '');
         }).filter(Boolean);
       }
     }
 
-    var labels = getAppLabels(pkgs);
+    if (r && r.errno !== 0) {
+      $('appScope').disabled=false;
+      profile.disabled=false;profile.value=profile.dataset.confirmed||'';
+      $('appScope').value=$('appScope').dataset.confirmed||'user';
+      finishLoading();
+      if (!_apps.length) $('appList').innerHTML = '<div class="appempty">读取应用列表失败</div>';
+      toastMsg('读取应用列表失败');
+      return;
+    }
+    var labels = new Map();
+    pkgs = Array.from(new Set(pkgs.filter(function (p) {
+      return typeof p === 'string' && /^[a-zA-Z0-9_]+(\.[a-zA-Z0-9_]+)+$/.test(p);
+    })));
+    for (var i = 0; !uid && pm.support && i < pkgs.length; i += 64) {
+      if(!await idleBatch()){
+        profile.value=profile.dataset.confirmed||'';
+        $('appScope').value=$('appScope').dataset.confirmed||'user';
+        finishLoading();
+        if(_currentPage==='functions' && document.hidden)document.addEventListener('visibilitychange',function(){if(_currentPage==='functions'&&featureKey==='apps')ensureUserAppsLoaded()},{once:true});
+        return;
+      }
+      getAppLabels(pkgs.slice(i, i + 64)).forEach(function (name, pkg) { labels.set(pkg, name); });
+
+    }
     _apps = pkgs.map(function (p) {
       return { pkg: p, label: labels.get(p) || '' };
     });
-    _appsLoading = false;
+    finishLoading();
+    profile.disabled=false;profile.dataset.confirmed=uid;
+    $('appScope').dataset.confirmed=scope;
     _appsLoaded = true;
     renderApps();
-    updateAppCount();
 
     if (showToast) toastMsg('应用列表已刷新');
-    else if (r && r.errno !== 0) toastMsg('读取应用列表失败');
   }
 
   // 应用列表体积大且需要额外 shell / pm 查询，延迟到首次进入功能页时再加载，
@@ -2412,34 +3985,66 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     loadUserApps(false);
   }
 
-  function saveAppList() {
+  // 每次保存完整快照。旧请求只更新已确认副本，不能覆盖更新的界面操作。
+  function saveAppList(successMsg) {
+    var revision = ++_appsRevision;
     var snapshot = Array.from(_selected).sort();
     return serializeSave(async function () {
+      if(revision!==_appsRevision)return false;
       var eof = 'EOF_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
       var body = snapshot.join('\n') + (snapshot.length ? '\n' : '');
       var cmd = "sh '" + CTL + "' set-apps <<'" + eof + "'\n" + body + eof + "\n";
       var r = await execSafe(cmd);
-      if (r.errno !== 0) {
-        toastMsg('保存应用列表失败：' + (r.err || ('错误 ' + r.errno)));
-        return false;
+      var count = String(r.out || '').trim().match(/^APPS=(\d+)$/m);
+      var ok = r.errno === 0 && !!count && Number(count[1]) === snapshot.length;
+      var wasKnown = _appsKnown;
+      if (ok) {
+        _confirmedApps = new Set(snapshot);
+        _appsKnown = true;
+      } else if (r.errno === 0 || r.errno === -1) {
+        var actual = await readAppList();
+        _appsKnown = actual !== null;
+        if (actual) _confirmedApps = actual;
       }
-      return true;
+      if (revision !== _appsRevision) return ok;
+      if (!ok) {
+        _selected = new Set(_confirmedApps);
+        renderApps();
+        updateAppCount();
+        toastMsg(_appsKnown ? '保存应用列表失败' : '应用列表未确认，请刷新后重试');
+      } else {
+        if (!wasKnown) { renderApps(); updateAppCount(); }
+        if (successMsg) toastMsg(successMsg);
+      }
+      return ok;
     });
   }
 
-  async function toggleApp(pkg) {
-    if (!pkg) return;
+  async function toggleApp(pkg, input) {
+    if (!pkg || !_appsKnown) return;
     if (_selected.has(pkg)) _selected.delete(pkg);
     else _selected.add(pkg);
-    renderApps();
-    updateAppCount();
-
-    var ok = await saveAppList();
-    if (!ok) {
-      _selected = await readAppList();
+    // 不重排整张列表，保留图标、焦点和滚动位置。筛选已选时只移除当前行。
+    var row = input && input.closest('.approw');
+    var only = $('appOnlySelected');
+    if (!row) renderApps();
+    else if (only && only.checked && !_selected.has(pkg)) {
+      if(row.closest('.app-window')){
+        var scroll=$('appList').scrollTop;
+        renderApps();$('appList').scrollTop=scroll;
+        updateAppCount();return saveAppList();
+      }
+      var neighbor = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      var container = $('appList');
+      if (container.onscroll && container.childElementCount <= 12) container.onscroll();
+      if (neighbor) neighbor.querySelector('input').focus({ preventScroll: true });
+      else { renderApps(); only.focus({ preventScroll: true }); }
+    } else {
+      row.classList.toggle('on', _selected.has(pkg));
     }
-    renderApps();
     updateAppCount();
+    return saveAppList();
   }
 
   /* ---------- 交互 ---------- */
@@ -2466,27 +4071,112 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       if (val === '开启' || val === '关闭') _cfg[key] = val;
       renderConfig();
       toastMsg(LABELS[key] + '：' + (val === '开启' ? '已开启' : '已关闭'));
-      setTimeout(refreshStatus, 400);
+      setTimeout(refreshStatus, key === 'AUTO_SWITCH' ? 1200 : 400);
     } finally {
-      _interacting--;
+      finishInteraction();
       input.disabled = false;
     }
   }
 
+  // 保存 USB 模式选择器；keep 表示不修改用户/系统当前设置。
+  async function saveUsbMode(mode) {
+    if (USB_MODES.indexOf(mode) < 0) return;
+    var sel = $('usbModeSelect');
+    var oldVal = _cfg.USB_MODE || 'keep';
+    _cfg.USB_MODE = mode;
+    renderConfig();
+
+    if (sel) sel.disabled = true;
+    if (sel && sel._customTrigger) sel._customTrigger.disabled = true;
+    _interacting++;
+    try {
+      var r = await execSafe("sh '" + CTL + "' set-usb-mode " + mode);
+      if (r.errno !== 0) {
+        _cfg.USB_MODE = oldVal;
+        renderConfig();
+        toastMsg('切换失败：' + (r.err || ('错误 ' + r.errno)));
+        return;
+      }
+      var line = String(r.out || '').trim().split('\n').pop() || '';
+      var val = line.slice(line.indexOf('=') + 1).trim();
+      if (USB_MODES.indexOf(val) >= 0) _cfg.USB_MODE = val;
+      renderConfig();
+      var opt = sel && sel.options[sel.selectedIndex];
+      toastMsg('USB 模式：' + (opt ? opt.textContent : val));
+      setTimeout(refreshStatus, 400);
+    } finally {
+      finishInteraction();
+      if (sel) sel.disabled = false;
+      if (sel && sel._customTrigger) sel._customTrigger.disabled = false;
+    }
+  }
+
+  // 通用下拉配置保存：调用 ctl.sh 的 set-* 命令并同步界面值。
+  async function saveConfigCommand(command, key, value, sel, label) {
+    var oldVal = _cfg[key] || '';
+    _cfg[key] = value;
+    renderConfig();
+    if (sel) sel.disabled = true;
+    if (sel && sel._customTrigger) sel._customTrigger.disabled = true;
+    _interacting++;
+    try {
+      var r = await execSafe("sh '" + CTL + "' " + command + " " + value);
+      if (r.errno !== 0) {
+        _cfg[key] = oldVal;
+        renderConfig();
+        toastMsg('保存失败：' + (r.err || ('错误 ' + r.errno)));
+        return;
+      }
+      var line = String(r.out || '').trim().split('\n').pop() || '';
+      var outVal = line.indexOf('=') >= 0 ? line.slice(line.indexOf('=') + 1).trim() : '';
+      if (outVal) _cfg[key] = outVal;
+      renderConfig();
+      var opt = sel && sel.options[sel.selectedIndex];
+      toastMsg(label + '：' + (opt ? opt.textContent : outVal));
+      setTimeout(refreshStatus, 350);
+    } finally {
+      finishInteraction();
+      if (sel) sel.disabled = false;
+      if (sel && sel._customTrigger) sel._customTrigger.disabled = false;
+    }
+  }
+
+  // 手动操作只执行一次。系统写入可能被拒绝或延迟，以返回的目标字段为准。
+  var _actionBusy = false;
   async function runAction(action, okMsg) {
-    var r = await execSafe("sh '" + CTL + "' " + action);
-    if (r.errno !== 0) {
-      toastMsg('操作失败：' + (r.err || ('错误 ' + r.errno)));
-      return;
+    if (_actionBusy) return;
+    _actionBusy = true;
+    var buttons = document.querySelectorAll('button[data-action]');
+    buttons.forEach(function (btn) { btn.disabled = true; });
+    try {
+      var r = await execSafe("sh '" + CTL + "' " + action);
+      if (r.errno !== 0) {
+        toastMsg('操作失败：' + (r.err || ('错误 ' + r.errno)));
+        return;
+      }
+      if (action === 'restart-watcher') {
+        toastMsg(/WATCHER=started/.test(r.out) ? '已请求重启监听' : '总开关已关闭，监听未启用');
+        setTimeout(refreshStatus, 1200);
+        return;
+      }
+      var key = action.indexOf('adb-') === 0 ? 'ADB' : 'DEV';
+      var expected = action.endsWith('-on') ? '1' : '0';
+      // adb-on 会同时返回 ADB 和 DEV，不能按整行截取等号后的字符串。
+      var match = String(r.out).match(new RegExp('(?:^|\\s)' + key + '=([01])(?=\\s|$)'));
+      if (match && match[1] === expected) {
+        toastMsg(okMsg);
+        setTimeout(refreshStatus, 350);
+        return;
+      }
+      await new Promise(function (resolve) { setTimeout(resolve, 350); });
+      if (_statusRequest) await _statusRequest;
+      var status = await refreshStatus();
+      var value = status && status[key];
+      toastMsg(value === expected ? okMsg : value === '0' || value === '1' ? '操作未生效' : '无法确认操作结果，请刷新状态');
+    } finally {
+      _actionBusy = false;
+      buttons.forEach(function (btn) { btn.disabled = false; });
     }
-    if (action === 'restart-watcher') {
-      var out = String(r.out || '');
-      var started = out.indexOf('WATCHER=started') >= 0;
-      toastMsg(started ? okMsg : '监听未启用（自动开关或相关功能已关闭）');
-    } else {
-      toastMsg(okMsg);
-    }
-    setTimeout(refreshStatus, action === 'restart-watcher' ? 1200 : 350);
   }
 
   /* ---------- 自定义选择器 ---------- */
@@ -2595,6 +4285,58 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   // 增强单个原生 select：隐藏原生控件，创建胶囊按钮与 .select-wrap 容器。
   // 原生 select 仍保留在 DOM 中，确保现有 JS 读取 .value 与监听 change 不受影响。
+  // 把模式、底栏样式、底栏位置三个原生选择器同步为可见的分段按钮；
+  // 原生 select 仍保留，方便配置读写、备份兼容和测试。
+  function syncSegmentedControls() {
+    document.querySelectorAll('select.segmented-source').forEach(function (sel) {
+      var wrap = sel._segmented;
+      if (!wrap) return;
+      wrap.querySelectorAll('.seg-btn').forEach(function (btn) {
+        var active = btn.getAttribute('data-value') === sel.value;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+    });
+  }
+
+  function initSegmentedControls() {
+    var configs = [
+      { id: 'appearanceMode' },
+      { id: 'navStyleSelect' },
+      { id: 'navPositionSelect' }
+    ];
+    configs.forEach(function (cfg) {
+      var sel = $(cfg.id);
+      if (!sel || sel._segmented) return;
+      sel.classList.add('segmented-source');
+      var wrap = document.createElement('div');
+      wrap.className = 'segmented';
+      wrap.setAttribute('role', 'radiogroup');
+      var label = sel.getAttribute('aria-label');
+      if (label) wrap.setAttribute('aria-label', label);
+      Array.prototype.forEach.call(sel.options, function (opt) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'seg-btn';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('data-value', opt.value);
+        btn.textContent = opt.textContent || opt.value;
+        btn.addEventListener('click', function () {
+          if (sel.value === opt.value) return;
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        wrap.appendChild(btn);
+      });
+      sel.parentNode.insertBefore(wrap, sel);
+      sel._segmented = wrap;
+      sel.addEventListener('change', syncSegmentedControls);
+      var row = sel.closest ? sel.closest('.row') : null;
+      if (row) row.classList.add('row-segmented');
+    });
+    syncSegmentedControls();
+  }
+
   function enhanceSelect(select) {
     if (!select || select._customEnhanced) return;
     select._customEnhanced = true;
@@ -2662,6 +4404,174 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       });
     });
 
+    var usbModeSel = $('usbModeSelect');
+    if (usbModeSel) {
+      usbModeSel.addEventListener('change', function () {
+        saveUsbMode(usbModeSel.value);
+      });
+    }
+
+    var guardModeSel = $('guardModeSelect');
+    if (guardModeSel) {
+      guardModeSel.addEventListener('change', function () {
+        saveConfigCommand('set-guard-mode', 'APP_GUARD_MODE', guardModeSel.value, guardModeSel, '应用保护模式');
+      });
+    }
+    var guardUsbModeSel = $('guardUsbModeSelect');
+    if (guardUsbModeSel) {
+      guardUsbModeSel.addEventListener('change', function () {
+        saveConfigCommand('set-guard-usb-mode', 'APP_GUARD_USB_MODE', guardUsbModeSel.value, guardUsbModeSel, '保护触发时 USB 模式');
+      });
+    }
+    var adbTimeoutSel = $('adbTimeoutSelect');
+    if (adbTimeoutSel) {
+      adbTimeoutSel.addEventListener('change', function () {
+        saveConfigCommand('set-timeout', 'ADB_TIMEOUT', adbTimeoutSel.value, adbTimeoutSel, '插线超时关闭 ADB');
+      });
+    }
+    var unplugDelaySel = $('unplugDelaySelect');
+    if (unplugDelaySel) {
+      unplugDelaySel.addEventListener('change', function () {
+        saveConfigCommand('set-unplug-delay', 'UNPLUG_DELAY', unplugDelaySel.value, unplugDelaySel, '拔线延迟关闭 ADB');
+      });
+    }
+
+    var clearAppsBtn = $('btnClearApps');
+    if (clearAppsBtn) {
+      clearAppsBtn.addEventListener('click', async function () {
+        if (!_selected.size) {
+          toastMsg('当前没有已选应用');
+          return;
+        }
+        if(!confirm('清空全部用户与应用范围中的已选包名？'))return;
+        _selected = new Set();
+        renderApps();
+        updateAppCount();
+        await saveAppList('已清空所选应用');
+      });
+    }
+
+    var onlySelectedBox = $('appOnlySelected');
+    if (onlySelectedBox) {
+      onlySelectedBox.addEventListener('change', renderApps);
+    }
+
+    var selectAllAppsBtn = $('btnSelectAllApps');
+    if (selectAllAppsBtn) {
+      selectAllAppsBtn.addEventListener('click', async function () {
+        var list = visibleApps();
+        if (!list.length) {
+          toastMsg('当前列表没有应用');
+          return;
+        }
+        var changed = false;
+        list.forEach(function (a) {
+          if (!_selected.has(a.pkg)) {
+            _selected.add(a.pkg);
+            changed = true;
+          }
+        });
+        if (!changed) {
+          toastMsg('当前列表已全部选中');
+          return;
+        }
+        renderApps();
+        updateAppCount();
+        await saveAppList('已全选当前列表的应用');
+      });
+    }
+
+    var invertAppsBtn = $('btnInvertApps');
+    if (invertAppsBtn) {
+      invertAppsBtn.addEventListener('click', async function () {
+        var list = visibleApps();
+        if (!list.length) {
+          toastMsg('当前列表没有应用');
+          return;
+        }
+        list.forEach(function (a) {
+          if (_selected.has(a.pkg)) _selected.delete(a.pkg);
+          else _selected.add(a.pkg);
+        });
+        renderApps();
+        updateAppCount();
+        await saveAppList('已反选当前列表的应用');
+      });
+    }
+
+    var restoreUsbBtn = $('btnRestoreUsbMode');
+    if (restoreUsbBtn) {
+      restoreUsbBtn.addEventListener('click', async function () {
+        restoreUsbBtn.disabled = true;
+        try {
+          var r = await execSafe("sh '" + CTL + "' restore-usb-mode");
+          if (r.errno !== 0) {
+            toastMsg('恢复失败：' + (r.err || ('错误 ' + r.errno)));
+            return;
+          }
+          var out = String(r.out || '');
+          var restored = /RESTORED=1/.test(out);
+          toastMsg(restored ? '已恢复原 USB 模式' : '没有可恢复的 USB 模式');
+          refreshStatus();
+          refreshDiagnostics();
+        } finally {
+          restoreUsbBtn.disabled = false;
+        }
+      });
+    }
+
+    var refreshDiagBtn = $('btnRefreshDiag');
+    if (refreshDiagBtn) {
+      refreshDiagBtn.addEventListener('click', async function () {
+        refreshDiagBtn.disabled = true;
+        try {
+          toastMsg(await refreshDiagnostics() ? '诊断已刷新' : '诊断刷新失败');
+        } finally { refreshDiagBtn.disabled = false; }
+      });
+    }
+
+    var exportBackupBtn = $('btnExportBackup');
+    if (exportBackupBtn) {
+      exportBackupBtn.addEventListener('click', function () {
+        openBackupModal('export');
+      });
+    }
+    var importBackupBtn = $('btnImportBackup');
+    if (importBackupBtn) {
+      importBackupBtn.addEventListener('click', function () {
+        openBackupModal('import');
+      });
+    }
+    var resetConfigBtn = $('btnResetConfig');
+    if (resetConfigBtn) {
+      resetConfigBtn.addEventListener('click', function () {
+        resetAllConfig();
+      });
+    }
+
+    var backupModal = $('backupModal');
+    if (backupModal) {
+      var backupClose = $('backupClose');
+      var backupBackdrop = $('backupBackdrop');
+      var backupActionBtn = $('btnBackupAction');
+      var backupCopyBtn = $('btnBackupCopy');
+      if (backupClose) backupClose.addEventListener('click', closeBackupModal);
+      if (backupBackdrop) backupBackdrop.addEventListener('click', closeBackupModal);
+      if (backupActionBtn) {
+        backupActionBtn.addEventListener('click', async function () {
+          backupActionBtn.disabled = true;
+          try {
+            if (backupModal._backupMode === 'import') await restoreBackupText();
+            else await saveBackupFile();
+          } finally { backupActionBtn.disabled = false; }
+        });
+      }
+      if (backupCopyBtn) backupCopyBtn.addEventListener('click', copyBackupText);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !backupModal.hidden) closeBackupModal();
+      });
+    }
+
     document.querySelectorAll('button[data-action]').forEach(function (el) {
       el.addEventListener('click', function () {
         var action = el.getAttribute('data-action');
@@ -2675,9 +4585,25 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
     var refreshBtn = $('btnRefresh');
     if (refreshBtn) {
-      refreshBtn.addEventListener('click', function () {
-        refreshStatus();
-        toastMsg('状态已刷新');
+      refreshBtn.addEventListener('click', manualRefresh);
+    }
+
+    var masterNoticeDismiss = $('masterNoticeDismiss');
+    if (masterNoticeDismiss) {
+      masterNoticeDismiss.addEventListener('click', function () {
+        _masterNoticeDismissed = true;
+        var notice = $('masterOffNotice');
+        if (notice) notice.hidden = true;
+      });
+    }
+
+    var masterNoticeMute = $('masterNoticeMute');
+    if (masterNoticeMute) {
+      masterNoticeMute.addEventListener('click', function () {
+        try { localStorage.setItem('adb_control_master_notice_muted', '1'); } catch (e) {}
+        var notice = $('masterOffNotice');
+        if (notice) notice.hidden = true;
+        toastMsg('已永久关闭此提示');
       });
     }
 
@@ -2718,6 +4644,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     initNavDrag();
     document.querySelectorAll('.settings-tab').forEach(function (tab) {
       tab.addEventListener('click', function () {
+        if(lookGroup)showLook('',false);
         showSettingsTab(tab.getAttribute('data-settings-tab'));
       });
     });
@@ -2785,6 +4712,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (blurToggle) {
       blurToggle.addEventListener('change', function () {
         _appearance.blur = blurToggle.checked;
+        saveAppearance();
+        applyAppearance();
+      });
+    }
+    var performanceModeToggle = $('performanceModeToggle');
+    if (performanceModeToggle) {
+      performanceModeToggle.addEventListener('change', function () {
+        _appearance.performanceMode = performanceModeToggle.checked;
         saveAppearance();
         applyAppearance();
       });
@@ -2888,7 +4823,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (uiStyleSelect) {
       uiStyleSelect.addEventListener('change', function () {
         var v = uiStyleSelect.value;
-        if (v === 'default' || v === 'material' || v === 'miuix') _appearance.uiStyle = v;
+        if (v === 'default' || v === 'material' || v === 'miuix' || v === 'minimal') _appearance.uiStyle = v;
         saveAppearance();
         applyAppearance();
       });
@@ -3024,10 +4959,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       appListEl.addEventListener('change', function (e) {
         var t = e.target;
         if (!t || !t.matches || !t.matches('input[type="checkbox"][data-pkg]')) return;
-        toggleApp(t.getAttribute('data-pkg'));
+        toggleApp(t.getAttribute('data-pkg'), t);
       });
     }
 
+    if ($('sortApps')) $('sortApps').addEventListener('change', renderApps);
+    $('appScope').disabled=!hasBridge();
+    $('profileId').onchange=$('appScope').onchange=()=>loadUserApps(false);
     var appSearchEl = $('appSearch');
     if (appSearchEl) {
       var searchTimer = null;
@@ -3041,9 +4979,10 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (reloadAppsBtn) {
       reloadAppsBtn.addEventListener('click', async function () {
         reloadAppsBtn.disabled = true;
-        await loadAppList();
-        await loadUserApps(true);
-        reloadAppsBtn.disabled = false;
+        try {
+          if (await loadAppList()) await loadUserApps(true);
+          else toastMsg('应用列表未确认，请刷新后重试');
+        } finally { reloadAppsBtn.disabled = false; }
       });
     }
 
@@ -3107,14 +5046,15 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     swipeBack: true,
     pageGesture: 'crossAxis',
     uiStyle: 'default',
-    wallpaperDim: 35,
+    wallpaperDim: 35, paperAlpha:100,paperBlur:0,
     liquidGlass: false,
     navRender: 'standard',
     navPosition: 'middle',
     smoothPage: true,
     navScale: 100,
     navBlur: 100,
-    uiBlur: 100
+    uiBlur: 100,
+    performanceMode: false
   };
 
   function hexToHsl(hex) {
@@ -3180,6 +5120,25 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return hslToHex(hsl[0], hsl[1], Math.max(10, hsl[2] - delta));
   }
 
+  // 将六位 sRGB 色值换算为相对亮度，按对比度选择按钮文字和浅底上的强调文字。
+  function luminance(hex) {
+    var rgb = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  }
+
+  function syncAccentContrast(root) {
+    var style = getComputedStyle(root);
+    var accent = style.getPropertyValue('--primary').trim();
+    var card = style.getPropertyValue('--card').trim();
+    var light = luminance(accent), surface = luminance(card);
+    var ratio = (Math.max(light, surface) + 0.05) / (Math.min(light, surface) + 0.05);
+    root.style.setProperty('--on-primary', light > 0.179 ? '#000' : '#fff');
+    root.style.setProperty('--accent-text', ratio >= 4.5 ? accent : 'var(--tx)');
+  }
+
   function normalizeColor(value) {
     var m = String(value || '').match(/#([0-9a-fA-F]{6,8})/);
     if (!m) return null;
@@ -3220,53 +5179,62 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   // 从 localStorage 读取外观配置，并对每个字段做白名单和范围校验，
   // 防止旧版本配置、手动修改或异常值导致样式类名错误。
-  function loadAppearance() {
+  // 清洗并校验外观对象，供读取 localStorage 和恢复备份共用。
+  function sanitizeAppearance(p) {
     var a = {
       mode: 'auto', monet: true, accent: 'default',
       paletteStyle: 'TonalSpot', colorSpec: 'SPEC_2025', interfaceScale: 100,
       blur: true, navStyle: 'default', navBadge: true,
       predictiveBack: true, swipeBack: true, pageGesture: 'crossAxis',
-      uiStyle: 'default', wallpaperDim: 35,
+      uiStyle: 'default', wallpaperDim: 35, paperAlpha:100,paperBlur:0,
       liquidGlass: false, navRender: 'standard', navPosition: 'middle',
-      smoothPage: true, navScale: 100, navBlur: 100, uiBlur: 100
+      smoothPage: true, navScale: 100, navBlur: 100, uiBlur: 100,
+      performanceMode: false
     };
+    if (!p || typeof p !== 'object') return a;
+    if (APPEARANCE_MODES.indexOf(p.mode) >= 0) a.mode = p.mode;
+    if (typeof p.monet === 'boolean') a.monet = p.monet;
+    if (Object.prototype.hasOwnProperty.call(ACCENT_SEEDS, p.accent)) a.accent = p.accent;
+    if (PALETTE_STYLES.indexOf(p.paletteStyle) >= 0) a.paletteStyle = p.paletteStyle;
+    if (COLOR_SPECS.indexOf(p.colorSpec) >= 0) a.colorSpec = p.colorSpec;
+    if (typeof p.interfaceScale === 'number' && isFinite(p.interfaceScale)) {
+      a.interfaceScale = Math.max(80, Math.min(110, Math.round(p.interfaceScale)));
+    }
+    if (typeof p.blur === 'boolean') a.blur = p.blur;
+    if (p.navStyle === 'default' || p.navStyle === 'new' || p.navStyle === 'compact' || p.navStyle === 'docked') a.navStyle = p.navStyle;
+    if (typeof p.navBadge === 'boolean') a.navBadge = p.navBadge;
+    if (typeof p.predictiveBack === 'boolean') a.predictiveBack = p.predictiveBack;
+    if (typeof p.swipeBack === 'boolean') a.swipeBack = p.swipeBack;
+    if (p.pageGesture === 'crossAxis' || p.pageGesture === 'edge' || p.pageGesture === 'off') a.pageGesture = p.pageGesture;
+    if (p.uiStyle === 'default' || p.uiStyle === 'material' || p.uiStyle === 'miuix' || p.uiStyle === 'minimal') a.uiStyle = p.uiStyle;
+    if(Number.isFinite(p.paperAlpha))a.paperAlpha=Math.max(0,Math.min(100,p.paperAlpha));
+    if(Number.isFinite(p.paperBlur))a.paperBlur=Math.max(0,Math.min(16,p.paperBlur));
+    if (typeof p.wallpaperDim === 'number' && isFinite(p.wallpaperDim)) {
+      a.wallpaperDim = Math.max(0, Math.min(80, Math.round(p.wallpaperDim)));
+    }
+    if (typeof p.liquidGlass === 'boolean') a.liquidGlass = p.liquidGlass;
+    if (p.navRender === 'standard' || p.navRender === 'glass') a.navRender = p.navRender;
+    if (p.navPosition === 'high' || p.navPosition === 'middle' || p.navPosition === 'low') a.navPosition = p.navPosition;
+    if (typeof p.smoothPage === 'boolean') a.smoothPage = p.smoothPage;
+    if (typeof p.navScale === 'number' && isFinite(p.navScale)) {
+      a.navScale = Math.max(80, Math.min(120, Math.round(p.navScale)));
+    }
+    if (typeof p.navBlur === 'number' && isFinite(p.navBlur)) {
+      a.navBlur = Math.max(0, Math.min(100, Math.round(p.navBlur)));
+    }
+    if (typeof p.uiBlur === 'number' && isFinite(p.uiBlur)) {
+      a.uiBlur = Math.max(0, Math.min(100, Math.round(p.uiBlur)));
+    }
+    if (typeof p.performanceMode === 'boolean') a.performanceMode = p.performanceMode;
+    return a;
+  }
+
+  function loadAppearance() {
+    var a = sanitizeAppearance(null);
     try {
       var raw = localStorage.getItem('adb_control_appearance');
       if (raw) {
-        var p = JSON.parse(raw);
-        if (p && typeof p === 'object') {
-          if (APPEARANCE_MODES.indexOf(p.mode) >= 0) a.mode = p.mode;
-          if (typeof p.monet === 'boolean') a.monet = p.monet;
-          if (Object.prototype.hasOwnProperty.call(ACCENT_SEEDS, p.accent)) a.accent = p.accent;
-          if (PALETTE_STYLES.indexOf(p.paletteStyle) >= 0) a.paletteStyle = p.paletteStyle;
-          if (COLOR_SPECS.indexOf(p.colorSpec) >= 0) a.colorSpec = p.colorSpec;
-          if (typeof p.interfaceScale === 'number' && isFinite(p.interfaceScale)) {
-            a.interfaceScale = Math.max(80, Math.min(110, Math.round(p.interfaceScale)));
-          }
-          if (typeof p.blur === 'boolean') a.blur = p.blur;
-          if (p.navStyle === 'default' || p.navStyle === 'new' || p.navStyle === 'compact' || p.navStyle === 'docked') a.navStyle = p.navStyle;
-          if (typeof p.navBadge === 'boolean') a.navBadge = p.navBadge;
-          if (typeof p.predictiveBack === 'boolean') a.predictiveBack = p.predictiveBack;
-          if (typeof p.swipeBack === 'boolean') a.swipeBack = p.swipeBack;
-          if (p.pageGesture === 'crossAxis' || p.pageGesture === 'edge' || p.pageGesture === 'off') a.pageGesture = p.pageGesture;
-          if (p.uiStyle === 'default' || p.uiStyle === 'material' || p.uiStyle === 'miuix') a.uiStyle = p.uiStyle;
-          if (typeof p.wallpaperDim === 'number' && isFinite(p.wallpaperDim)) {
-            a.wallpaperDim = Math.max(0, Math.min(80, Math.round(p.wallpaperDim)));
-          }
-          if (typeof p.liquidGlass === 'boolean') a.liquidGlass = p.liquidGlass;
-          if (p.navRender === 'standard' || p.navRender === 'glass') a.navRender = p.navRender;
-          if (p.navPosition === 'high' || p.navPosition === 'middle' || p.navPosition === 'low') a.navPosition = p.navPosition;
-          if (typeof p.smoothPage === 'boolean') a.smoothPage = p.smoothPage;
-          if (typeof p.navScale === 'number' && isFinite(p.navScale)) {
-            a.navScale = Math.max(80, Math.min(120, Math.round(p.navScale)));
-          }
-          if (typeof p.navBlur === 'number' && isFinite(p.navBlur)) {
-            a.navBlur = Math.max(0, Math.min(100, Math.round(p.navBlur)));
-          }
-          if (typeof p.uiBlur === 'number' && isFinite(p.uiBlur)) {
-            a.uiBlur = Math.max(0, Math.min(100, Math.round(p.uiBlur)));
-          }
-        }
+        a = sanitizeAppearance(JSON.parse(raw));
       } else {
         var old = localStorage.getItem('adb_control_theme');
         if (old === 'light' || old === 'dark') a.mode = old;
@@ -3276,9 +5244,12 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     return a;
   }
 
-  // 保存当前外观配置（JSON 字符串）；写入失败时静默忽略（如存储空间不足）。
+  // 返回是否写入成功，便于恢复备份时提示存储空间不足等问题。
   function saveAppearance() {
-    try { localStorage.setItem('adb_control_appearance', JSON.stringify(_appearance)); } catch (e) {}
+    try {
+      localStorage.setItem('adb_control_appearance', JSON.stringify(_appearance));
+      return true;
+    } catch (e) { return false; }
   }
 
   // 读取本机保存的自定义壁纸（压缩后的 JPEG data URL）。
@@ -3293,7 +5264,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     var clearBtn = $('btnClearWallpaper');
     if (preview && img) {
       if (_wallpaper) {
-        img.src = _wallpaper;
+        if(img.getAttribute('src')!==_wallpaper)img.src = _wallpaper;
         preview.hidden = false;
       } else {
         img.removeAttribute('src');
@@ -3360,11 +5331,18 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     root.classList.toggle('nav-pos-low', a.navPosition === 'low');
     root.classList.toggle('ui-smooth-page', !!a.smoothPage);
     root.classList.toggle('ui-liquid', !!a.liquidGlass);
+    root.classList.toggle('ui-performance', !!a.performanceMode);
+    root.classList.toggle('ui-minimal',a.uiStyle==='minimal');
     root.classList.toggle('ui-material', a.uiStyle === 'material');
     root.classList.toggle('ui-miuix', a.uiStyle === 'miuix');
+    syncAccentContrast(root);
+    document.body.classList.toggle('has-paper',!!_wallpaper);
+    root.style.setProperty('--paper-alpha',String(a.paperAlpha/100));
+    root.style.setProperty('--paper-blur',a.paperBlur+'px');
+    if($('paperAlpha')){$('paperAlpha').value=a.paperAlpha;$('paperBlur').value=a.paperBlur}
     root.style.setProperty('--nav-scale', String(a.navScale / 100));
-    root.style.setProperty('--nav-blur', (a.navBlur / 100 * 24).toFixed(1) + 'px');
-    root.style.setProperty('--ui-blur', (a.uiBlur / 100 * 24).toFixed(1) + 'px');
+    root.style.setProperty('--nav-blur', (a.navBlur / 100 * 16).toFixed(1) + 'px');
+    root.style.setProperty('--ui-blur', (a.uiBlur / 100 * 20).toFixed(1) + 'px');
     if (_wallpaper) {
       root.style.setProperty('--wallpaper-image', 'url("' + _wallpaper + '")');
       root.style.setProperty('--wallpaper-dim',
@@ -3406,6 +5384,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (uiStyle) uiStyle.value = a.uiStyle;
     var liquidGlass = $('liquidGlassToggle');
     if (liquidGlass) liquidGlass.checked = !!a.liquidGlass;
+    var performanceMode = $('performanceModeToggle');
+    if (performanceMode) performanceMode.checked = !!a.performanceMode;
     var navRender = $('navRenderSelect');
     if (navRender) navRender.value = a.navRender;
     var navPosition = $('navPositionSelect');
@@ -3431,10 +5411,12 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     updateWallpaperUI();
     updateNavBadges();
     syncAllSelectTriggers();
+    syncSegmentedControls();
     scheduleNavIndicator();
   }
 
   function updateNavBadges() {
+    featureSummary();
     var homeBadge = $('badgeHome');
     var funcBadge = $('badgeFunctions');
     if (!homeBadge || !funcBadge) return;
@@ -3453,7 +5435,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       homeBadge.textContent = '';
     }
     var apps = (typeof _selected !== 'undefined' && _selected) ? _selected.size : 0;
-    if (show && apps > 0) {
+    if (show && _appsKnown && apps > 0) {
       funcBadge.hidden = false;
       funcBadge.textContent = String(apps);
     } else {
@@ -3508,8 +5490,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     indicator.style.transform = 'translate3d(' + left + 'px, 0, 0)';
     _navIndicatorState = target;
     if (!animate || !changed) return;
-    indicator.classList.remove('nav-indicator-squish');
-    void indicator.offsetWidth;
+    if(document.documentElement.classList.contains('moving-ui'))return;
     indicator.classList.add('nav-indicator-squish');
     clearTimeout(_navIndicatorSquishTimer);
     _navIndicatorSquishTimer = setTimeout(function () {
@@ -3570,7 +5551,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       _navIndicatorRaf = 0;
     }
     indicator.style.opacity = '1';
-    indicator.style.width = metric.width + 'px';
+    if(!_navIndicatorState||_navIndicatorState.width!==metric.width)indicator.style.width = metric.width + 'px';
     indicator.style.height = metric.height + 'px';
     indicator.style.top = metric.top + 'px';
     indicator.style.transform = 'translate3d(' + metric.left + 'px, 0, 0)';
@@ -3622,12 +5603,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         drag.lastPage = nearest.page;
         highlightNavTarget(nav, nearest.btn);
         if (navigator.vibrate) {
-          try { navigator.vibrate(6); } catch (e) {}
+          try { if (window.adbHaptic) window.adbHaptic(6); else navigator.vibrate(6); } catch (e) {}
         }
       }
     }
 
     function scheduleDragPosition(clientX) {
+      lightMotion();
       dragX = clientX;
       if (dragRaf) return;
       dragRaf = requestAnimationFrame(function () {
@@ -3644,7 +5626,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     }, true);
 
     nav.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1) return;
+      if (e.touches.length !== 1) { finishNavDrag(true, e); return; }
       var touch = e.touches[0];
       var navRect = nav.getBoundingClientRect();
       var metrics = navButtonMetrics(nav);
@@ -3688,14 +5670,19 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       scheduleDragPosition(touch.clientX);
     }, { passive: false });
 
-    function finishNavDrag(cancelled) {
+    function finishNavDrag(cancelled, event) {
       var drag = _navTouch;
       if (!drag) return;
-      _navTouch = null;
       if (dragRaf) {
         cancelAnimationFrame(dragRaf);
         dragRaf = 0;
       }
+      // 快速拖动时最后一次 move 可能还在等待下一帧，按松手点同步结算。
+      if (drag.moved && !cancelled) {
+        var end = event && event.changedTouches && event.changedTouches[0];
+        updateDragPosition(end && typeof end.clientX === 'number' ? end.clientX : dragX);
+      }
+      _navTouch = null;
       nav.classList.remove('nav-holding', 'nav-dragging');
       if (drag.pressedBtn) drag.pressedBtn.classList.remove('nav-pressing');
       highlightNavTarget(nav, null);
@@ -3712,7 +5699,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       }
     }
 
-    nav.addEventListener('touchend', function () { finishNavDrag(false); }, { passive: true });
+    nav.addEventListener('touchend', function (e) { finishNavDrag(false, e); }, { passive: true });
     nav.addEventListener('touchcancel', function () { finishNavDrag(true); }, { passive: true });
   }
 
@@ -3721,14 +5708,189 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var _currentPage = 'home';
   var PAGE_TITLES = { home: 'ADB 智能控制', functions: '功能', settings: '设置' };
   var PAGE_SUBS = {
-    home: '插线自动开启 USB 调试 · 拔线关闭 · 开机清理 inte（反作弊）',
+    home: 'USB 调试自动控制 · inte 清理',
     functions: '自动开关与开机行为设置',
     settings: '模块设置与更新检查'
   };
+  var featureKey='',featureY=0,featurePin='',motionTimer=0;
+  function lightMotion(){
+    if(!_appearance || _appearance.performanceMode || !(_appearance.liquidGlass || _appearance.blur || _appearance.navRender==='glass'||_wallpaper))return;
+    if(!$('prefAdaptToggle') || !$('prefAdaptToggle').checked)return;
+    if(!motionTimer)document.documentElement.classList.add('moving-ui');
+    clearTimeout(motionTimer);
+    motionTimer=setTimeout(function(){motionTimer=0;document.documentElement.classList.remove('moving-ui')},210);
+  }
+  function featureSummary(){
+    var list=$('featureMenu');
+    if(!list)return;
+    var on=k=>_cfg[k]==='开启'?'开':'关';
+    var states={plug:'插线 '+on('PLUG_ADB_ON')+' · 拔线 '+on('UNPLUG_ADB_OFF'),apps:on('APP_GUARD')+(_appsKnown?' · '+_selected.size+' 个':''),usb:_cfg.USB_MODE==='keep'?'系统默认':String(_cfg.USB_MODE||'').toUpperCase(),lock:'锁屏 '+on('LOCK_CLOSE_ADB')};
+    Object.keys(states).forEach(k=>{var n=$('fs-'+k);if(n&&n.textContent!==states[k])n.textContent=states[k]});
+  }
+  function pinFeature(){
+    $('featureMenu').querySelectorAll('[data-feature]').forEach(b=>{
+      var pinned=b.dataset.feature===featurePin;
+      b.style.order=pinned?'-1':'';
+      b.querySelector('.pinMark').hidden=!pinned;
+    });
+    $('featurePin').textContent=featureKey===featurePin?'取消置顶':'置顶';
+  }
+  function openFeature(key,focus){
+    var panel=key&&$('feature-'+key);
+    if(key&&!panel)return;
+    if(featureKey===key)return;
+    if(!featureKey)featureY=window.scrollY;
+    var previous=featureKey;
+    lightMotion();
+    closeCustomSelect();
+    if(previous){
+      var previousPanel=$('feature-'+previous);
+      previousPanel.hidden=true;
+      var oldDetails=previousPanel.querySelector('details');
+      if(oldDetails)oldDetails.open=false;
+    }
+    featureKey=key;
+    $('featureRoot').hidden=!!key;
+    $('featureHead').hidden=!key;
+    if(key){
+      panel.hidden=false;
+      $('featurePin').textContent=key===featurePin?'取消置顶':'置顶';
+      if(key==='apps'&&hasBridge()&&!_appsLoaded&&!_appsLoading){if(!_apps.length)$('appList').textContent='正在加载应用列表…';if(!nearbyApps)ensureUserAppsLoaded();}
+      if(key==='apps'&&_appsLoaded && $('appList').onscroll)$('appList').onscroll();
+      var details=panel.querySelector('details');
+      if(details)details.open=true;
+    }else featureSummary();
+    if(focus){
+      var target=key?$('featureBack'):document.querySelector('[data-feature="'+previous+'"]');
+      if(target)target.focus({preventScroll:true});
+      window.scrollTo(0,key?0:featureY);
+    }
+  }
+  function initFeatures(){
+    try{featurePin=localStorage.getItem('adb.pinned.feature')||''}catch(e){}
+    pinFeature();
+    $('featurePin').onclick=function(){
+      featurePin=featureKey===featurePin?'':featureKey;
+      try{localStorage.setItem('adb.pinned.feature',featurePin)}catch(e){toastMsg('本次置顶仅当前页面有效')}
+      pinFeature();
+    };
+    $('featureBack').onclick=()=>openFeature('',true);
+    $('featureMenu').onclick=e=>{var b=e.target.closest('[data-feature]');if(b)openFeature(b.dataset.feature,true)};
+    window.revealFeature=function(el){var p=el.closest('[data-panel]');openFeature(p?p.dataset.panel:'',true)};
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&featureKey&&!document.querySelector('.modal:not([hidden]),.pref-modal:not([hidden]),.select-menu.open')&&!e.defaultPrevented)openFeature('',true)
+    });
+  }
+
+  var lookGroup = '', lookMenu, lookBack, lookPanels = {};
+  function showLook(key, focus) {
+    if (!lookMenu) return;
+    if(focus)lightMotion();
+    var last = lookGroup;
+    lookGroup = lookPanels[key] ? key : '';
+    lookMenu.hidden = !!lookGroup;
+    lookBack.hidden = !lookGroup;
+    Object.keys(lookPanels).forEach(function(k) {
+      lookPanels[k].hidden = k !== lookGroup;
+    });
+    if (focus) {
+      resetPageScroll();
+      var dest = lookGroup ? lookBack : lookMenu.querySelector('[data-look="'+last+'"]');
+      if (dest) dest.focus({preventScroll:true});
+    }
+  }
+  function buildLook() {
+    var pane = $('settingsAppearance');
+    var base = pane.querySelector('section'), advanced = $('appearanceAdvanced'), pref = $('prefCard');
+    var wall = $('wallpaperInput').closest('.card');
+    var groups = [
+      ['theme','主题与颜色','深色模式、动态取色与缩放'],
+      ['wall','壁纸','暗度、模糊与透明度'],
+      ['nav','底部导航','样式、位置、大小与模糊'],
+      ['motion','性能与动画','动画速度、模糊与玻璃效果'],
+      ['gesture','手势与反馈','返回、页面切换、振动'],
+      ['home','首页布局','状态卡片、快捷操作与排序'],
+      ['tools','外观管理','搜索、撤销与已存方案']
+    ];
+    lookMenu=document.createElement('div'); lookMenu.id='lookMenu';
+    lookBack=document.createElement('button'); lookBack.type='button';lookBack.className='mini-btn';lookBack.textContent='‹  返回外观';
+    lookBack.onclick=function(){showLook('',true)};
+    pane.querySelectorAll(':scope > h2').forEach(h=>h.remove());
+    pane.append(lookMenu,lookBack);
+    groups.forEach(function([k,title,desc]) {
+      var btn=document.createElement('button');btn.type='button';btn.className='card look-entry';
+      btn.dataset.look=k;
+      btn.innerHTML='<span><span class="row-title">'+title+'</span><span class="row-desc">'+desc+'</span></span><span aria-hidden="true">›</span>';
+      btn.onclick=function(){showLook(k,true)};
+      var panel=document.createElement('section');panel.className='card pref-card look-section';panel.dataset.group=k;
+      panel.id='look-'+k; panel.setAttribute('aria-label',title);panel.innerHTML='<h2>'+title+'</h2>';
+      btn.setAttribute('aria-controls',panel.id);
+      lookPanels[k]=panel;lookMenu.append(btn);pane.append(panel);
+    });
+    function move(card,keys) {
+      var kids=Array.from(card.children).filter(el=>!el.matches('summary,h2'));
+      kids.forEach(function(el,i){lookPanels[keys[i]||'tools'].append(el)});
+    }
+    move(base,['motion','theme','theme','theme','theme','theme','nav','nav','motion','motion']);
+    move(advanced,['theme','nav','motion','motion','nav','nav','nav','nav','motion','nav','gesture','gesture','gesture']);
+    move(wall,Array(wall.children.length).fill('wall'));
+    if(pref) {
+      move(pref,['tools','theme','tools','motion','motion','motion','gesture','home','home','home','home','home','tools','tools','motion']);
+      pref.remove();lookPanels.tools.id='prefCard';lookMenu.querySelector('[data-look="tools"]').setAttribute('aria-controls','prefCard');
+    }
+    var wallTools=document.createElement('div');
+    wallTools.className='tools';
+    wallTools.innerHTML='<label>壁纸模糊 <input type="range" min="0" max="16" id="paperBlur"></label><label>壁纸不透明度 <input type="range" min="0" max="100" id="paperAlpha"></label>';
+    lookPanels.wall.append(wallTools);
+    ['paperBlur','paperAlpha'].forEach(function(id){
+      $(id).value=_appearance[id];
+      $(id).onchange=function(){_appearance[id]=Number(this.value);saveAppearance();applyAppearance()};
+    });
+    var slots=document.createElement('div');
+    slots.className='tools';
+    slots.innerHTML='<h2>外观方案</h2><p class="row-desc">保存在当前管理器，包含主题、导航和壁纸参数，不含图片与首页排序。</p>';
+    ['一','二','三'].forEach(function(label,i){
+      var key='adb.look.slot.'+i, line=document.createElement('div');
+      line.className='tool-line';line.append('方案'+label);
+      ['保存','应用','删除'].forEach(function(action){
+        var b=document.createElement('button');b.type='button';b.textContent=action;
+        b.onclick=function(){
+          try{
+            var raw=localStorage.getItem(key);
+            if(action==='保存'){
+              if(raw&&!confirm('覆盖方案'+label+'？'))return;
+              localStorage.setItem(key,JSON.stringify(_appearance));toastMsg('方案已保存');
+            }else if(!raw)toastMsg('此方案为空');
+            else if(action==='删除'){
+              if(confirm('删除方案'+label+'？')){localStorage.removeItem(key);toastMsg('已删除')}
+            }else{
+              var old=_appearance;
+              _appearance=sanitizeAppearance(JSON.parse(raw));
+              if(!saveAppearance()){_appearance=old;throw Error()}
+              applyAppearance();$('performanceModeToggle').dispatchEvent(new Event('change',{bubbles:true}));toastMsg('已应用方案'+label);
+            }
+          }catch(e){toastMsg('无法读写外观方案')}
+        };
+        line.append(b);
+      });
+      slots.append(line);
+    });
+    lookPanels.tools.append(slots);
+    base.remove();advanced.remove();wall.remove();
+    window.revealLook=function(el){var p=el&&el.closest('[data-group]');if(p&&lookPanels[p.dataset.group]===p)showLook(p.dataset.group,false)};
+    showLook('',false);
+    document.addEventListener('scroll',function(){
+      inputBusyUntil=performance.now()+100;
+      lightMotion();
+    },{capture:true,passive:true});
+  }
+
   var _settingsTab = 'general';
 
   function showSettingsTab(name) {
     if (name !== 'general' && name !== 'appearance') name = 'general';
+    if(name!==_settingsTab)lightMotion();
+    if (name !== 'appearance') showLook('',false);
     _settingsTab = name;
 
     var general = $('settingsGeneral');
@@ -3741,6 +5903,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
+    if (name === 'general' && _currentPage === 'settings' && hasBridge()) {
+      deferTask(function () {
+        if (!nearbyDiagnostics && _currentPage === 'settings' && _settingsTab === 'general') refreshDiagnostics();
+      }, 300);
+    }
   }
 
   var _pageOrder = ['home', 'functions', 'settings'];
@@ -3823,6 +5990,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   // 统一返回入口：设置页先回到“通用”分类，其它页面先回主页，主页累计三次退出。
   function navigateBack() {
+    if(featureKey){openFeature('',true);return;}
+    if (lookGroup) {showLook('',true);return;}
     if (_currentPage === 'settings' && _settingsTab !== 'general') {
       resetExitBack();
       showSettingsTab('general');
@@ -3850,12 +6019,15 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
   function initGestures() {
     var g = { active: false, x: 0, y: 0, target: null, predictive: false, dragging: false, progress: 0 };
+    var backFrame=0;
     function resetPredictive() {
+      if(backFrame){cancelAnimationFrame(backFrame);backFrame=0}
+      if(g.dragging)document.body.style.removeProperty('transform');
       g.predictive = false;
       g.dragging = false;
       g.progress = 0;
       document.documentElement.classList.remove('predictive-back-active');
-      document.documentElement.style.removeProperty('--predictive-progress');
+
     }
     document.addEventListener('touchstart', function (e) {
       resetPredictive();
@@ -3878,10 +6050,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         return;
       }
       if (dx <= 0) return;
+      lightMotion();
       g.dragging = true;
       g.progress = Math.min(1, dx / (window.innerWidth * 0.5));
       document.documentElement.classList.add('predictive-back-active');
-      document.documentElement.style.setProperty('--predictive-progress', g.progress.toFixed(3));
+      if(!backFrame)backFrame=requestAnimationFrame(function(){
+        backFrame=0;
+        if(g.dragging)document.body.style.transform='translate3d('+(g.progress*26)+'px,0,0) scale('+(1-g.progress*.04)+')';
+      });
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
     document.addEventListener('touchend', function (e) {
@@ -3936,8 +6112,11 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (name !== 'home' && name !== 'functions' && name !== 'settings') name = 'home';
     var prevPage = _currentPage;
     var fromHistory = !!(opts && opts.fromHistory);
-    if (name !== prevPage) resetExitBack();
+    if(featureKey)openFeature('',false);
+    if(name!==prevPage)lightMotion();
+    if (name !== prevPage) { resetExitBack(); if(lookGroup)showLook('',false); }
     _currentPage = name;
+    if (controls) controls.page(name);
 
     var home = $('pageHome');
     var functions = $('pageFunctions');
@@ -3959,8 +6138,12 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (title) title.textContent = PAGE_TITLES[name] || PAGE_TITLES.home;
     if (sub) sub.textContent = PAGE_SUBS[name] || PAGE_SUBS.home;
 
-    if (name === 'home' && hasBridge()) startTimer();
-    else stopTimer();
+    if (name === 'home' && hasBridge()) {
+      startTimer();
+      // 切回主页立即刷新一次，避免显示总开关切换前的旧状态；
+      // 首次启动由 initDeferredData 在读取配置后刷新，避免重复查询。
+      if (prevPage !== 'home') refreshStatus();
+    } else stopTimer();
     resetPageScroll();
     if (_appearance.predictiveBack && !fromHistory && name !== prevPage) {
       try {
@@ -3970,15 +6153,6 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     if (name === 'home') ensureHomeGuard();
     closeCustomSelect();
     scheduleNavIndicator(true);
-    if (name === 'functions' && hasBridge()) {
-      if (!_appsLoaded && !_appsLoading) {
-        var appBox = $('appList');
-        if (appBox) appBox.innerHTML = '<div class="appempty">正在加载应用列表…</div>';
-      }
-      deferTask(function () {
-        if (_currentPage === 'functions') ensureUserAppsLoaded();
-      }, 600);
-    }
   }
 
   /* ---------- 更新检测 ---------- */
@@ -4005,17 +6179,29 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       var saved = localStorage.getItem('adb_control_update_channel');
       if (saved === 'stable' || saved === 'prerelease') sel.value = saved;
     } catch (e) {}
+    var hint = $('prereleaseHint');
+    if (hint) hint.hidden = sel.value === 'stable';
     sel.addEventListener('change', function () {
+      _updateRevision++;
+      _latestUpdate = null;
+      if (hint) hint.hidden = sel.value === 'stable';
+      var result = $('updateResult');
+      if (result) { result.hidden = true; result.textContent = ''; }
+      $('updateStatus').textContent = '上次检测：未检测过';
+      $('btnCheckUpdate').disabled = false;
       try { localStorage.setItem('adb_control_update_channel', sel.value); } catch (e) {}
     });
   }
 
   var _latestUpdate = null;
+  var _updateRevision = 0;
 
   // 检测更新：从 GitHub Releases API 拉取发布列表，
   // 根据“正式版/预发布版”渠道筛选，取版本号最高的一条与当前版本比较。
   // 只做比较和显示，不会自动安装；用户点击“内置下载”才会下载 ZIP。
   async function checkUpdate() {
+    var revision = ++_updateRevision;
+    _latestUpdate = null;
     var btn = $('btnCheckUpdate');
     var sel = $('updateChannel');
     var resultEl = $('updateResult');
@@ -4038,6 +6224,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       });
       if (!res.ok) throw new Error('GitHub API ' + res.status);
       var list = await res.json();
+      if (revision !== _updateRevision) return;
       if (!Array.isArray(list)) throw new Error('返回数据格式异常');
 
       var candidates = list.filter(function (r) {
@@ -4051,7 +6238,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
       var now = new Date().toLocaleString('zh-CN', { hour12: false });
       if (!candidates.length) {
         if (statusEl) statusEl.textContent = '上次检测：' + now + ' · 未找到' + channelLabel;
-        if (resultEl) resultEl.innerHTML = '未找到' + channelLabel + ' Release。';
+        if (resultEl) resultEl.textContent = 'GitHub 未找到' + channelLabel;
         return;
       }
 
@@ -4074,7 +6261,7 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
           '<a class="mini-btn" href="' + esc(latest.html_url || '') + '" target="_blank" rel="noopener noreferrer">前往仓库下载</a>' +
           '</div><div id="downloadStatus" class="update-download-status"></div>';
       } else if (cmp === 0) {
-        html = '<strong>当前已是最新' + channelLabel + '</strong><br>当前版本 ' + esc(CURRENT_VERSION);
+        html = '<strong>已是 GitHub 最新' + channelLabel + '</strong><br>当前版本 ' + esc(CURRENT_VERSION);
       } else {
         html = '当前版本 ' + esc(CURRENT_VERSION) + ' 高于远端最新' + channelLabel + ' ' + esc(latestVer);
       }
@@ -4084,13 +6271,14 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
         if (dlBtn) dlBtn.addEventListener('click', downloadLatestUpdate);
       }
     } catch (e) {
+      if (revision !== _updateRevision) return;
       if (statusEl) statusEl.textContent = '上次检测：失败';
       if (resultEl) {
         resultEl.innerHTML = '检测失败：' + esc(e && e.message ? e.message : String(e)) +
           '<br>请检查网络连接后重试。';
       }
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn && revision === _updateRevision) btn.disabled = false;
     }
   }
 
@@ -4172,8 +6360,15 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   var _timer = null;
 
   function startTimer() {
-    if (_timer) return;
-    _timer = setInterval(refreshStatus, 2000);
+    if (_timer || document.hidden || _currentPage !== 'home') return;
+    _timer = setInterval(function () {
+      if(performance.now()<inputBusyUntil)return;
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(function () { if (_timer && !document.hidden) refreshStatus(); }, { timeout: 1200 });
+      } else {
+        refreshStatus();
+      }
+    }, 8000);
   }
 
   function stopTimer() {
@@ -4213,16 +6408,41 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   function init() {
+    // 启用边到边沉浸：让页面背景延伸到状态栏和手势导航栏后方，去掉底部白色底条。
+    // KernelSU 会注入 --safe-area-inset-* 变量，页面再用它们为内容保留安全区。
+    try {
+      if (typeof enableEdgeToEdge === 'function') enableEdgeToEdge(true);
+    } catch (e) {}
     _appearance = loadAppearance();
     loadWallpaper();
     applyAppearance();
-    loadStatusCache();
+    if (window.initControls) controls = window.initControls({
+      run: function (args) { return execSafe("sh '" + CTL + "' " + args); },
+      parseKV: parseKV, toast: toastMsg, refresh: refreshStatus, bridge: hasBridge(),
+      apps: function () { return _appsKnown ? Array.from(_confirmedApps) : null; },
+      backupConfig: function (cfg) {
+        var out = {};
+        BACKUP_CONFIG_KEYS.forEach(function (k) { if (cfg[k] != null) out[k] = cfg[k]; });
+        return out;
+      },
+      appearance: function () { return _appearance; }, version: CURRENT_VERSION,
+      openBackup: openBackupModal, translate: translateString
+    });
+    if (window.initPreferences) window.initPreferences({showPage: showPage, showSettingsTab: showSettingsTab,
+      toast: toastMsg, getAppearance: function () { return _appearance; }, applyAppearance: applyAppearance,
+      saveAppearance: saveAppearance, version: CURRENT_VERSION});
+    initFeatures();
+    buildLook();
+    watchPanels();
+    updateAppCount();
+    if (hasBridge()) loadStatusCache();
     initI18n();
     try {
       var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
       if (mq && mq.addEventListener) mq.addEventListener('change', applyAppearance);
     } catch (e) {}
     bindEvents();
+    initSegmentedControls();
     enhanceAllSelects();
     showPage('home');
     syncPredictiveBackState();
@@ -4230,6 +6450,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
     window.addEventListener('resize', function () { scheduleNavIndicator(); });
     window.addEventListener('popstate', function (e) {
       if (!_appearance.predictiveBack) return;
+      if(featureKey){openFeature('',true);try{history.pushState({adbPage:'functions'},'')}catch(_){}return}
+      if(lookGroup){showLook('',true);try {history.pushState({adbPage:'settings'},'');}catch(_){} return;}
       var st = e.state;
       var name = st && st.adbPage ? st.adbPage : 'home';
       if (_currentPage === name) {
@@ -4244,11 +6466,13 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
 
     if (!hasBridge()) {
       toastMsg('未检测到 root 执行桥接，请在支持 KernelSU WebUI API 的管理器（KernelSU、KSU 分支、MMRL 等）中打开并授予权限；模块后台功能仍可通过配置文件工作');
-      document.querySelectorAll('input[data-key], input[type="checkbox"][data-pkg], button[data-action], #btnRefresh, #btnReloadApps, #appSearch, #unloadModules, #btnSaveModules, #btnExportLogs').forEach(function (el) {
+      document.querySelectorAll('input[data-key], input[type="checkbox"][data-pkg], button[data-action], #usbModeSelect, #guardModeSelect, #guardUsbModeSelect, #adbTimeoutSelect, #unplugDelaySelect, #btnRefresh, #btnReloadApps, #btnClearApps, #btnSelectAllApps, #btnInvertApps, #appOnlySelected, #appSearch, #unloadModules, #btnSaveModules, #btnExportLogs, #btnRestoreUsbMode, #btnRefreshDiag, #btnExportBackup, #btnImportBackup, #btnResetConfig').forEach(function (el) {
         el.disabled = true;
+        if (el._customTrigger) el._customTrigger.disabled = true;
       });
       var appBox = $('appList');
       if (appBox) appBox.innerHTML = '<div class="appempty">当前环境没有 root 执行桥接，无法读取应用列表；模块后台功能仍可通过配置文件工作</div>';
+      setPill('stMaster', '未知', 'warn');
       renderStatus({});
       return;
     }
@@ -4261,7 +6485,8 @@ const { exec, toast, moduleInfo, pm } = __ksuLib;
   }
 
   // 延迟到脚本解析完成后再初始化，兼容部分 WebView 对 window 的初始化顺序
-  setTimeout(init, 0);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+  else setTimeout(init,0);
 })();
 
 </script>

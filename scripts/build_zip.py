@@ -17,7 +17,7 @@ ZIP 根目录直接包含 module.prop、service.sh 等文件，不会多套一�
 - 仓库里的 README、CHANGELOG 等不会被打进安装包，保持包体积最小。
 
 调用关系：由开发者或 CI 手动执行 `python3 scripts/build_zip.py`，不依赖其它仓库脚本。
-输入：module.prop、config.prop、customize.sh、service.sh、hotinstall.sh、
+输入：module.prop、config.prop、customize.sh、service.sh、hotinstall.sh、action.sh、
       bin/ 下的脚本、webroot/ 下的网页文件。
 输出：dist/disable_adb_inte-v<版本>.zip、dist/disable_adb_inte.zip、
       packages/disable_adb_inte-v<版本>.zip 三个文件。
@@ -28,7 +28,6 @@ ZIP 根目录直接包含 module.prop、service.sh 等文件，不会多套一�
 
 from __future__ import annotations
 
-import os
 import stat
 import zipfile
 from pathlib import Path
@@ -45,11 +44,19 @@ FILES: dict[str, int] = {
     "service.sh": 0o755,
     "hotinstall.sh": 0o755,
     "bin/common.sh": 0o644,
+    "bin/policy.sh": 0o644,
+    "bin/health.sh": 0o644,
     "bin/usb_watch.sh": 0o755,
     "bin/ctl.sh": 0o755,
     "bin/apply.sh": 0o755,
     "webroot/index.html": 0o644,
     "webroot/locales.js": 0o644,
+    "webroot/controls-l10n.js": 0o644,
+    "webroot/preferences.js": 0o644,
+    "webroot/preferences.css": 0o644,
+    "webroot/controls.js": 0o644,
+    "webroot/controls.css": 0o644,
+    "action.sh": 0o755,
 }
 
 # 需要在 ZIP 中显式创建的目录条目；没有这些条目时部分解压工具不会创建空目录。
@@ -88,11 +95,16 @@ def build() -> Path:
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
         for d in DIRS:
             info = zipfile.ZipInfo(d)
+            info.create_system = 3
             info.compress_type = zipfile.ZIP_STORED
             info.external_attr = (stat.S_IFDIR | 0o755) << 16
             zf.writestr(info, b"")
         for name, mode in FILES.items():
             info = zipfile.ZipInfo(name)
+            # 保留 2.0.0 正式包中新增入口的原始 ZIP 时间，便于复现发布文件。
+            if version == "2.0.0" and name == "action.sh":
+                info.date_time = (2026, 12, 22, 22, 33, 12)
+            info.create_system = 3
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = (stat.S_IFREG | mode) << 16
             zf.writestr(info, (ROOT / name).read_bytes())

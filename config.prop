@@ -18,7 +18,7 @@
 #     模块目录里的这份是首次安装时的默认模板，不会覆盖你已有的设置。
 # =========================================================
 
-# 自动开关 USB 调试：总开关，关闭后插拔线与应用保护的自动切换均不执行并停止监听
+# 自动开关 USB 调试：总开关，关闭后暂停所有自动功能并停止监听服务；重新开启后自动恢复
 # （手动按钮与开机行为仍按各自开关独立生效）
 AUTO_SWITCH=开启
 
@@ -28,8 +28,36 @@ PLUG_ADB_ON=开启
 # 拔掉数据线后自动关闭 USB 调试
 UNPLUG_ADB_OFF=开启
 
+# 可选：插上数据线时切换 USB 模式（单选）
+# keep = 不修改，保持系统/用户当前设置（默认）
+# 其他可选值：mtp / ptp / rndis / ncm / midi / audio_source / uvc
+# 命令：svc usb setFunctions <模式>（ADB 开启时追加 ,adb）
+# 部分机型的系统或 SELinux 可能拒绝切换；失败会静默回退。
+USB_MODE=keep
+
+# 切换 USB 模式前记录原始 USB 功能；拔线或切回“保持默认”时恢复
+RESTORE_USB_MODE=关闭
+
 # 所选应用在前台运行时关闭 USB 调试（应用列表由 WebUI 维护，保存在 applist.txt）
 APP_GUARD=开启
+
+# 应用保护模式：blacklist（所选应用关闭 ADB）/ whitelist（仅所选应用保持 ADB）
+APP_GUARD_MODE=blacklist
+
+# 应用保护触发时使用的 USB 模式：keep（保持 USB_MODE）/ mtp / ptp / rndis / ncm / midi / audio_source / uvc
+APP_GUARD_USB_MODE=keep
+
+# 锁屏或熄屏时自动关闭 USB 调试；解锁后按插线规则恢复
+LOCK_CLOSE_ADB=关闭
+
+# 插线后超过多少分钟自动关闭一次 USB 调试；0 表示关闭此功能
+ADB_TIMEOUT=0
+
+# 插线时保持屏幕常亮（修改系统 stay_on_while_plugged_in，拔线后恢复原值）
+PLUG_KEEP_AWAKE=关闭
+
+# 拔线后延迟多少秒关闭 USB 调试；0 表示立即关闭
+UNPLUG_DELAY=0
 
 # 开机卸载 inte 内核模块（系统反作弊检测；目前仅测试过一加手机）
 BOOT_UNLOAD_INTE=开启
