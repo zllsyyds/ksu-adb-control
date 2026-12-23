@@ -3,7 +3,7 @@
 import re
 import subprocess
 import zipfile
-from build_zip import ABIS, FILES, ROOT, OUT_DIR, PACKAGES_DIR, read_version
+from build_zip import HAS_EVENTS, ABIS, FILES, ROOT, OUT_DIR, PACKAGES_DIR, read_version
 
 version = read_version(ROOT / "module.prop")
 with zipfile.ZipFile(OUT_DIR / f"disable_adb_inte-v{version}.zip") as z:
@@ -12,12 +12,13 @@ with zipfile.ZipFile(OUT_DIR / f"disable_adb_inte-v{version}.zip") as z:
     for name in FILES:
         if z.read(name) != (ROOT/name).read_bytes():
             raise ValueError(name)
-    for abi in ABIS:
-        for name in (f"bin/events-{abi}.so", f"bin/cable-event-{abi}"):
-            if not z.read(name).startswith(b"\x7fELF"):
-                raise ValueError(name)
-    if not z.read("bin/observer.dex").startswith(b"dex\n"):
-        raise ValueError("DEX 文件异常")
+    if HAS_EVENTS:
+        for abi in ABIS:
+            for name in (f"bin/events-{abi}.so", f"bin/cable-event-{abi}"):
+                if not z.read(name).startswith(b"\x7fELF"):
+                    raise ValueError(name)
+        if not z.read("bin/observer.dex").startswith(b"dex\n"):
+            raise ValueError("DEX 文件异常")
     html = z.read("webroot/index.html").decode()
     if f"CURRENT_VERSION = 'v{version}'" not in html or "https://t.me/ksuadb" not in html:
         raise ValueError("请核对 WebUI 版本和频道入口")

@@ -27,7 +27,6 @@ PLUG_ADB_ON=开启
 
 # 拔掉数据线后自动关闭 USB 调试
 UNPLUG_ADB_OFF=开启
-STOP_ADBD=关闭
 
 # 可选：插上数据线时切换 USB 模式（单选）
 # keep = 不修改，保持系统/用户当前设置（默认）

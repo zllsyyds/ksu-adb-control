@@ -52,6 +52,7 @@ WebUI 修改还需检查 `webroot/index.html` 中脚本语法与 `webroot/locale
 
 - 修改版本号时同步更新：`module.prop`、`customize.sh` 安装提示、WebUI 页脚/关于弹窗/`CURRENT_VERSION`、`README.md`、`CHANGELOG.md`。
 - 提交信息使用 `<type>: <说明>`，例如 `fix: 修复...`、`feat: 新增...`、`docs: 更新...`。
+- main 分支的模块源码与最新正式版保持一致。维护者明确说「升级正式版」后才同步下一版源码。
 - GitHub 只发布正式版。预发布版与 CI 版由维护者手动发到 [@ksuadb](https://t.me/ksuadb)，不创建 GitHub 标签、Release 或公开构建附件。正式版需维护者明确确认后再发布。详见[构建说明](docs/build.md)。
 - 每个 Release 必须附带 `dist/disable_adb_inte-vX.Y.Z.zip` 与 `dist/disable_adb_inte.zip`。
 - Release 发布后由 `.github/workflows/telegram-release.yml` 自动调用 `scripts/tg_release.py`，把版本化安装包和精简更新说明发送到 Telegram 频道 `@ksuadb`；v2.0.0 跳过自动同步。

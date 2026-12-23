@@ -36,11 +36,21 @@ FILES: dict[str, int] = {
     "action.sh": 0o755,
 }
 
-# 需要在 ZIP 中显式创建的目录条目；没有这些条目时部分解压工具不会创建空目录。
+
 ABIS = ("aarch64", "armv7a", "i686", "x86_64", "riscv64")
 for abi in ABIS:
     FILES[f"bin/cable-event-{abi}"] = 0o755
     FILES[f"bin/events-{abi}.so"] = 0o444
+
+# 2.0.0 发布时还没有原生监听器。仅在原版源码上使用旧清单。
+HAS_EVENTS = not (
+    "version=v2.0.0" in (ROOT / "module.prop").read_text().splitlines()
+    and not (ROOT / "bin/AdbObserver.java").exists()
+    and "observer.dex" not in (ROOT / "customize.sh").read_text()
+)
+if not HAS_EVENTS:
+    FILES = {name: mode for name, mode in FILES.items()
+             if not name.startswith("bin/") or name.endswith(".sh")}
 
 DIRS = ("bin/", "webroot/")
 

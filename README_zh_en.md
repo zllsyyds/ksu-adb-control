@@ -38,6 +38,6 @@ You can install over an older release. Export your settings first. Check the app
 
 Development focuses on Android 13 and later. The WebUI requires a manager with a working `ksu.exec` bridge. USB modes, network details, Bluetooth and foreground app detection depend on your ROM.
 
-Run `python3 scripts/build_zip.py` from the repository root. Installable ZIPs go to `dist/`. Only stable builds are copied to `packages/` for the WebUI updater. [Rebuild the listeners](docs/build.md)
+Run `python3 scripts/build_zip.py` from the repository root. Installable ZIPs go to `dist/`. Only stable builds are copied to `packages/` for the WebUI updater. [Build instructions](docs/build.md)
 
 [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)

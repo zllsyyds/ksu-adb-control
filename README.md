@@ -51,6 +51,6 @@ GitHub 只发布正式版。想试新功能，请到 [Telegram 频道 @ksuadb](h
 
 ## 从源码打包
 
-在项目根目录运行 `python3 scripts/build_zip.py`。安装包位于 `dist/`。只有正式版会写进 `packages/`，供 WebUI 下载。[重新编译监听器](docs/build.md)
+在项目根目录运行 `python3 scripts/build_zip.py`。安装包位于 `dist/`。只有正式版会写进 `packages/`，供 WebUI 下载。[构建说明](docs/build.md)
 
 [贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE) · [历史版本](https://github.com/zllsyyds/ksu-adb-control/releases)

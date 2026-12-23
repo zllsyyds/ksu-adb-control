@@ -94,7 +94,7 @@ try {
   --glass-highlight: rgba(255, 255, 255, .85);
   --glass-shadow: 0 8px 32px rgba(31, 38, 135, .14);
   /* 边到边沉浸：优先使用 KernelSU 注入的安全区变量，普通浏览器回退 env() */
-  --inset-top: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
+  --inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --inset-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --inset-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
@@ -1861,7 +1861,6 @@ button:focus-visible,
         </div>
       </div>
       <div class="status-meta">
-        <div class="status-meta-item"><span>adbd 服务</span><span id="stDaemon" class="pill off">检测中…</span></div>
         <div class="status-meta-item">
           <span>反作弊内核模块</span>
           <span id="stInte" class="pill off">检测中…</span>
@@ -1873,10 +1872,6 @@ button:focus-visible,
       </div>
     </section>
 
-    <section class="card" id="forceBanner" hidden aria-label="自动开启暂停状态">
-      <div class="row"><div><div class="row-title">已暂停自动开启</div><div class="row-desc">重启手机后恢复。现在解除会立即恢复规则，插线时可能开启调试。</div></div>
-      <button type="button" class="mini-btn" data-action="force-release">解除</button></div>
-    </section>
     <section class="card" id="quickCard" aria-label="快捷操作">
       <h2>快捷操作</h2>
       <div class="quick-adb">
@@ -1926,9 +1921,9 @@ button:focus-visible,
       <ol id="historyList"></ol>
     </details>
     <p class="foot">
-      总开关开启后自动检测插拔，配置修改后无需重启。<br>
+      总开关开启时，监听服务每 2 秒检测一次数据线状态，配置修改实时生效。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v2.1.0-beta.2 预发布版 · KernelSU / Magisk / APatch
+      v2.0.0 · KernelSU / Magisk / APatch
     </p>
   </main>
 
@@ -1975,16 +1970,6 @@ button:focus-visible,
           </div>
           <label class="switch">
             <input type="checkbox" data-key="UNPLUG_ADB_OFF">
-            <span></span>
-          </label>
-        </div>
-        <div class="row">
-          <div>
-            <div class="row-title">调试关闭后强停残留的 adbd</div>
-            <div class="row-desc">拔线或手动关闭后复查。即使开关已关，服务仍运行时也会尝试停止，最多两次。无线调试开启或状态不明时跳过。</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" data-key="STOP_ADBD">
             <span></span>
           </label>
         </div>
@@ -2246,14 +2231,24 @@ button:focus-visible,
     <section class="card" aria-label="更新">
       <div class="row">
         <div>
-          <div class="row-title">检查 GitHub 正式版</div>
+          <div class="row-title">检测方式</div>
+          <div class="row-desc">仅检测 GitHub 发布的版本</div>
+        </div>
+        <select id="updateChannel" class="select-input" aria-label="检测方式">
+          <option value="stable" selected>正式版</option>
+          <option value="prerelease">预发布版</option>
+        </select>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-title">检测更新</div>
           <div class="row-desc" id="updateStatus">上次检测：未检测过</div>
         </div>
         <button class="mini-btn" id="btnCheckUpdate" type="button">立即检测</button>
       </div>
       <div id="prereleaseHint" class="channel-note">
-        <span>预发布版和 CI 版仅在 Telegram 频道提供。</span>
-        <a href="https://t.me/ksuadb" target="_blank" rel="noopener noreferrer">前往 @ksuadb 下载</a>
+        <span>频道单独发布的预览包不在检测范围内。</span>
+        <a href="https://t.me/ksuadb" target="_blank" rel="noopener noreferrer">查看 Telegram 预发布版</a>
       </div>
       <div id="updateResult" class="update-result" hidden></div>
     </section>
@@ -2269,30 +2264,20 @@ button:focus-visible,
       </div>
     </section>
 
-    <h2>全局日志</h2>
+    <h2>日志</h2>
     <section class="card" aria-label="导出日志">
       <div class="row">
         <div>
           <div class="row-title">导出日志</div>
-          <div class="row-desc">记录本模块的开机、规则、插拔、手动操作和系统回读。导出到 Download，不可用时保存到 /data/local/tmp。</div>
+          <div class="row-desc">保存状态、配置与监听日志到 Download 下载目录（不可用时保存到 /data/local/tmp）</div>
         </div>
         <button class="mini-btn" id="btnExportLogs" type="button">导出</button>
       </div>
-      <details class="tools" id="globalPanel">
-        <summary>查看全局日志</summary>
-        <div class="row-desc">显示最近 250 条。日志每 64 KB 轮换，保留一份旧记录。</div>
-        <div class="tool-line"><button type="button" id="globalRefresh">刷新</button><button type="button" id="globalClear">清空</button></div>
-        <div id="clearCheck" hidden><p class="row-desc">清空两份全局日志？已导出的文件和独立监听日志会保留。</p>
-        <div class="tool-line"><button type="button" id="cancelClear">取消</button><button type="button" id="confirmClear">确认清空</button></div></div>
-        <pre id="globalText" class="diag-log" dir="ltr" translate="no"></pre>
-      </details>
       <div id="exportResult" class="update-result" hidden></div>
     </section>
 
     <h2>诊断</h2>
     <section class="card" aria-label="诊断">
-      <div class="row"><div><div class="row-title">监听与调试服务</div>
-      <div class="row-desc" style="white-space:pre-line;overflow-wrap:anywhere;line-height:1.75" id="diagRuntime">检测中…</div></div></div>
       <div class="row">
         <div>
           <div class="row-title">当前 USB 功能</div>
@@ -2664,7 +2649,7 @@ button:focus-visible,
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v2.1.0-beta.2 预发布版 · MIT License<br>KernelSU / Magisk / APatch</div>
+      <div class="about-foot">ADB 智能控制 v2.0.0 · MIT License<br>KernelSU / Magisk / APatch</div>
     </div>
   </div>
 
@@ -2746,7 +2731,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v2.1.0-beta.2';
+  var CURRENT_VERSION = 'v2.0.0';
   var controls = null;
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
@@ -2766,7 +2751,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   var KEYS = [
     'AUTO_SWITCH',
     'PLUG_ADB_ON',
-    'UNPLUG_ADB_OFF', 'STOP_ADBD',
+    'UNPLUG_ADB_OFF',
     'APP_GUARD',
     'RESTORE_USB_MODE',
     'LOCK_CLOSE_ADB',
@@ -2781,7 +2766,6 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     AUTO_SWITCH: '自动开关 USB 调试',
     PLUG_ADB_ON: '插线自动开启 USB 调试',
     UNPLUG_ADB_OFF: '拔线自动关闭 USB 调试',
-    STOP_ADBD: '调试关闭后强停残留的 adbd',
     APP_GUARD: '应用打开时关闭 USB 调试',
     RESTORE_USB_MODE: '恢复原 USB 模式',
     LOCK_CLOSE_ADB: '锁屏关闭 USB 调试',
@@ -2796,7 +2780,6 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     AUTO_SWITCH: '开启',
     PLUG_ADB_ON: '开启',
     UNPLUG_ADB_OFF: '开启',
-    STOP_ADBD: '关闭',
     APP_GUARD: '开启',
     USB_MODE: 'keep',
     RESTORE_USB_MODE: '关闭',
@@ -2934,8 +2917,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     if (!node || node.nodeType !== 3) return;
     var parent = node.parentNode;
     if (parent && parent.nodeName && /^(SCRIPT|STYLE|NOSCRIPT)$/i.test(parent.nodeName)) return;
-    if (parent && parent.id==='globalText' && node.nodeValue.includes('[')) return;
-    if (parent && parent.nodeName === 'OPTION' && !parent.closest('#scene,#eventFilter,#sortApps,#shortcutMode')) return;
+    if (parent && parent.nodeName === 'OPTION' && !parent.closest('#scene,#eventFilter,#sortApps')) return;
     if (parent && parent.classList && (parent.classList.contains('appname') || parent.classList.contains('appicon') || parent.classList.contains('apppkg'))) return;
     var src;
     if (_i18nTextSources && _i18nTextSources.has(node)) {
@@ -3143,7 +3125,6 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     // 自动开关关闭后折叠下方选项，减少界面干扰
     var autoOn = _cfg.AUTO_SWITCH === '开启';
     if (autoOn) _masterNoticeDismissed = false;
-    if (hasBridge() && _timer && _currentPage==='home' && !document.hidden) setCablePolling(true);
     var masterNoticeMuted = false;
     try { masterNoticeMuted = localStorage.getItem('adb_control_master_notice_muted') === '1'; } catch (e) {}
     var masterNotice = $('masterOffNotice');
@@ -3220,12 +3201,10 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     if (controls) controls.status(kv, cached);
     var source = $('statusSource');
     if (source) source.hidden = !cached;
-    if (!cached) {
-      latestAdb=kv.ADB;
-      if (/^[01]$/.test(kv.USB)) latestCable=kv.USB;
-    }
-    if (!cached || !latestCable) drawCable(kv);
-    else drawCable({USB:latestCable, ADB:latestAdb});
+    if (kv.USB === '1') setPill('stUsb', '已连接', 'on');
+    else if (kv.USB === '0') setPill('stUsb', '未连接', 'off');
+    else setPill('stUsb', '未知', 'warn');
+
     if(!cached && /^\d+$/.test(kv.AUTH_COUNT)){
       try{
         var prior=localStorage.getItem('adb.last.auth.count');
@@ -3237,58 +3216,10 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       }catch(e){}
     }
     var anomaly=$('stateAlert');
-    if(!cached && /^[01]$/.test(kv.FORCED)) showForced(kv.FORCED==='1');
-    var held=kv.FORCED==='1';
-    var drift=kv.ADB==='1' && kv.TARGET==='0' && kv.WATCHER==='1' && kv.MANUAL!=='1';
-    var residual=kv.ADB==='0' && (','+(kv.USBFUNCS||'')+',').indexOf(',adb,')>=0;
-    var modeConflict=residual && kv.USB==='1';
-    var closeRequested=kv.MANUAL==='0' || (kv.TARGET==='0' && kv.WATCHER==='1');
-    anomaly.hidden=cached || !(held ? (kv.ADB!=='0' || modeConflict) : (kv.PENDING!=='1' && (drift || (closeRequested && modeConflict))));
-    if(!anomaly.hidden)anomaly.textContent=(held || residual) ?
-      (residual?'调试开关已关，但 USB 模式仍含 adb。':kv.ADB==='1'?'自动开启已暂停，但系统调试开关仍开启。':'无法确认系统调试开关状态。')+'请查看全局日志。' :
-      '按规则应关闭，但 USB 调试仍开启。请查看全局日志。';
+    anomaly.hidden=cached || !(kv.ADB==='1' && kv.TARGET==='0' && kv.WATCHER==='1' && kv.MANUAL!=='1');
     if (kv.ADB === '1') setPill('stAdb', '已开启', 'on');
     else if (kv.ADB === '0') setPill('stAdb', '已关闭', 'off');
     else setPill('stAdb', '未知', 'warn');
-
-    if(!cached && drift && kv.VERIFY==='failed' && !held) anomaly.textContent='USB 调试仍开启，监听会间隔重试。可在设置中导出全局日志。';
-    var daemonState=cached?'unknown':kv.ADBD_SERVICE;
-    setPill('stDaemon',({running:'运行中',stopped:'已停止',restarting:'重启中'})[daemonState]||'未知',daemonState==='running'?'on':daemonState==='stopped'?'off':'warn');
-    if(!cached && kv.ADB==='1' && kv.ADBD_SERVICE==='stopped'){
-      anomaly.hidden=false;
-      anomaly.textContent='adbd 服务已停止，系统 USB 调试开关仍开启。';
-    }
-    if(!cached && kv.USB==='1' && kv.ADB==='1' && kv.TARGET==='1' && kv.ADBD_RECOVERY==='pending'){
-      anomaly.hidden=false;
-      anomaly.textContent='USB 调试开关已开启，adbd 恢复尚未确认。请刷新状态或查看全局日志。';
-    }
-    if (kv.DEV === '1') setPill('stDev', '已开启', 'on');
-    else if (kv.DEV === '0') setPill('stDev', '已关闭', 'off');
-    else setPill('stDev', '未知', 'warn');
-
-    if (!cached && kv.WATCHER) {
-      watcherSeq++;
-      drawWatcher(kv);
-    }
-    if (kv.INTE === '0') setPill('stInte', '已卸载', 'on');
-    else if (kv.INTE === '1') setPill('stInte', '仍在内核', 'warn');
-    else setPill('stInte', '未知', 'warn');
-
-    var usbFuncs = kv.USBFUNCS || '';
-    if (usbFuncs && usbFuncs !== 'unknown') {
-      setPill('stUsbMode', usbFuncs, residual ? 'warn' : 'on');
-      $('stUsbMode').title=residual?'开关已关，USB 功能仍列出 adb，不代表已连接电脑。':'';
-    } else {
-      setPill('stUsbMode', '未知', 'warn');
-    }
-  }
-
-  var cableTimer=0,cableBusy=false,cableActive=false,cableGeneration=0;
-  var latestCable='', latestAdb='', cableVersion=0;
-  function drawCable(kv) {
-    if (kv.USB === '1') setPill('stUsb', '已连接', 'on');
-    else if (kv.USB === '0') setPill('stUsb', '未连接', 'off');
-    else setPill('stUsb', '未知', 'warn');
 
     var usbLink = $('usbLink');
     var usbLinkState = $('usbLinkState');
@@ -3307,126 +3238,28 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       }
     }
 
-  }
-  function acceptCable(usb) {
-    if(!/^[01]$/.test(usb))return;
-    cableVersion++;
-    if(usb===latestCable)return;
-    var wasKnown=latestCable!=='';
-    latestCable=usb;
-    drawCable({USB:usb,ADB:latestAdb});
-    if(wasKnown) {
-      clearTimeout(cableSettle);
-      if(_cfg.STOP_ADBD==='开启')cableSettle=setTimeout(function(){
-        if(cableVisible())refreshStatus();
-      },2800);
-      syncCount=0;
-      scheduleStatus(240);
-    }
-  }
-  // 仅在主页可见时订阅，后台规则独立运行。桥接不支持流式输出时才定时查询。
-  var cableSettle=0,streamRetry=0,streamDelay=5000;
-  var eventKey='',eventReady=false,guardTimer=0,cableAgain=false,lastFull=0;
-  function cableVisible(){
-    return cableActive && _timer && !document.hidden && _currentPage==='home';
-  }
-  function cancelStream(){
-    clearTimeout(guardTimer);
-    var old=eventKey;
-    eventKey='';eventReady=false;
-    if(old)execSafe("sh '"+CTL+"' cable-stop "+old+" 2>/dev/null");
-  }
-  function sampleCable(){
-    if(!cableVisible())return;
-    clearTimeout(cableTimer);
-    if(cableBusy){cableAgain=true;return;}
-    cableBusy=true;
-    var gen=cableGeneration;
-    execSafe("sh '"+CTL+"' cable-check 2>/dev/null").then(function(r){
-      if(gen===cableGeneration && cableVisible() && r.errno===0)
-        acceptCable(parseKV(r.out).USB);
-    }).finally(function(){
-      cableBusy=false;
-      if(!cableVisible())return;
-      if(cableAgain){cableAgain=false;sampleCable();}
-      else if(!eventKey)cableTimer=setTimeout(sampleCable,1500);
-    });
-  }
-  function retryStream(){
-    if(!cableVisible() || typeof ksu.spawn!=='function' || streamRetry)return;
-    streamRetry=setTimeout(function(){streamRetry=0;subscribeCable();},streamDelay);
-    streamDelay=Math.min(60000,streamDelay*2);
-  }
-  function subscribeCable(){
-    if(!cableVisible() || eventKey)return;
-    if(typeof ksu.spawn!=='function'){sampleCable();return;}
-    var key=String(Date.now())+String(Math.floor(Math.random()*1000000));
-    eventKey=key;
-    var start=Date.now();
-    function fail(){
-      if(key!==eventKey)return;
-      cancelStream();
-      if(cableVisible()){sampleCable();retryStream();}
-    }
-    guardTimer=setTimeout(fail,1800);
-    try{
-      var proc=__ksuLib.spawn('sh',[CTL,'cable-events',key]);
-      proc.stdout.on('data',function(chunk){
-        if(key!==eventKey || !cableVisible())return;
-        var msg=String(chunk);
-        if(msg.includes('READY') && !eventReady){
-          eventReady=true;clearTimeout(guardTimer);clearTimeout(cableTimer);
-          guardTimer=setTimeout(fail,33000);
-          sampleCable();
-        }
-        if(msg.includes('CHANGE'))sampleCable();
-      });
-      proc.on('error',fail);
-      proc.on('exit',function(){
-        if(key!==eventKey)return;
-        if(!eventReady || Date.now()-start<27000){fail();return;}
-        streamDelay=5000;clearTimeout(guardTimer);eventReady=false;eventKey='';
-        if(cableVisible())subscribeCable();
-      });
-    }catch(e){fail();}
-  }
-  function setCablePolling(enabled) {
-    if(enabled===cableActive)return;
-    cableActive=enabled;cableGeneration++;cableAgain=false;
-    clearTimeout(cableTimer);clearTimeout(cableSettle);clearTimeout(streamRetry);streamRetry=0;streamDelay=5000;cancelStream();
-    if(enabled)cableTimer=setTimeout(subscribeCable,100);
-  }
-  window.addEventListener('pagehide',stopTimer);
-  window.addEventListener('pageshow',function(e){
-    if(e.persisted && hasBridge() && !document.hidden && _currentPage==='home'){
-      startTimer();probeWatcher(0);freshStatus();
-    }
-  });
-  var watcherSeq=0;
-  function drawWatcher(kv) {
-    if (_timer && !document.hidden && _currentPage==='home') setCablePolling(true);
-    if (kv.WATCHER==='0' && Date.now()<restartUntil) setPill('stWatch','启动中','warn');
-    else if (kv.WATCHER === '1') setPill('stWatch', '运行中', 'on');
+    if (kv.DEV === '1') setPill('stDev', '已开启', 'on');
+    else if (kv.DEV === '0') setPill('stDev', '已关闭', 'off');
+    else setPill('stDev', '未知', 'warn');
+
+    if (kv.WATCHER === '1') setPill('stWatch', '运行中', 'on');
     else if (kv.WATCHER === '0') {
       if (kv.WATCHER_NEEDED === '0') setPill('stWatch', '未启用', 'off');
       else setPill('stWatch', '未运行', 'warn');
     } else setPill('stWatch', '未知', 'warn');
 
-  }
-  // 仅在打开、回到主页、手动刷新及重启时单独查询，不另设常驻轮询。
-  async function probeWatcher(tries) {
-    if (!hasBridge() || document.hidden || _currentPage!=='home') return;
-    var seq=++watcherSeq;
-    var r=await execSafe("sh '" + CTL + "' watcher-check 2>/dev/null");
-    if(seq!==watcherSeq || r.errno!==0 || document.hidden || _currentPage!=='home')return;
-    var kv=parseKV(r.out);
-    if(!/^[01]$/.test(kv.WATCHER))return;
-    acceptCable(kv.USB);
-    drawWatcher(kv);
-    if(tries && kv.WATCHER==='0' && kv.WATCHER_NEEDED==='1'){
-      setTimeout(function(){ if(seq===watcherSeq)probeWatcher(tries-1); },140);
+    if (kv.INTE === '0') setPill('stInte', '已卸载', 'on');
+    else if (kv.INTE === '1') setPill('stInte', '仍在内核', 'warn');
+    else setPill('stInte', '未知', 'warn');
+
+    var usbFuncs = kv.USBFUNCS || '';
+    if (usbFuncs && usbFuncs !== 'unknown') {
+      setPill('stUsbMode', usbFuncs, 'on');
+    } else {
+      setPill('stUsbMode', '未知', 'warn');
     }
   }
+
   var _statusRequest = null;
   var _manualPending = false;
   var _resumeRefresh = null;
@@ -3471,71 +3304,33 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     try {
       await execSafe("sh '" + CTL + "' restart-watcher 2>/dev/null");
     } catch (e) {}
-    probeWatcher(3);
-    scheduleStatus(250);
+    setTimeout(refreshStatus, 800);
   }
 
   // 合并同一轮状态请求。返回本次回读的数据，失败时不拿缓存冒充最新状态。
-  // 自动轮询合并请求，操作后的强制刷新必须等旧请求结束再取一次。
-  var statusEpoch=0, statusFollow=null, syncCount=0, restartUntil=0;
-  function scheduleStatus(ms) {
-    clearTimeout(statusFollow);
-    statusFollow=setTimeout(function(){
-      var seq=statusEpoch;
-      (_statusRequest||Promise.resolve()).then(function(){if(seq===statusEpoch)refreshStatus();});
-    },ms);
-  }
-  function freshStatus() {
-    statusEpoch++;
-    return (_statusRequest || Promise.resolve()).then(refreshStatus);
-  }
   function refreshStatus() {
     if (_statusRequest) return _statusRequest;
     if (_interacting > 0 || document.hidden || _currentPage !== 'home') return Promise.resolve(null);
-    _statusRequest = readStatus(statusEpoch).finally(function () { _statusRequest = null; });
+    _statusRequest = readStatus().finally(function () { _statusRequest = null; });
     return _statusRequest;
   }
 
-  async function readStatus(epoch) {
-    var cableAtStart=cableVersion;
-    lastFull=Date.now();
+  async function readStatus() {
     try {
       var r = await execSafe("sh '" + CTL + "' status 2>/dev/null");
-      if(epoch!==statusEpoch)return null;
       var kv = parseKV(r.out);
       if (r.errno === 0 && (kv.USB || kv.ADB || kv.DEV || kv.WATCHER)) {
-        // 慢查询开始后若拿到了更新的线缆读数，禁止回写旧值。
-        if(cableActive && cableVersion!==cableAtStart && latestCable && kv.USB!==latestCable){
-          kv.USB=latestCable;
-          if(kv.WATCHER==='1'){
-            kv.PENDING='1';
-            delete kv.TARGET; delete kv.REASON; delete kv.REMAIN;
-          }
-        }
-        else if(cableActive && eventReady && latestCable && kv.USB && kv.USB!==latestCable){
-          // 订阅成功但 ROM 漏发事件。退回低频读数，不再等到下次整页校准。
-          cancelStream();clearTimeout(cableTimer);cableTimer=setTimeout(sampleCable,1500);retryStream();
-        }
-        var restarting=Date.now()<restartUntil && kv.WATCHER!=='1';
-        if(kv.WATCHER==='1')restartUntil=0;
-        var drift=kv.TARGET==='0' && kv.ADB==='1' && kv.MANUAL!=='1';
-        var pending=restarting || kv.PENDING==='1' || (kv.WATCHER==='1' && !kv.REASON) ||
-          (drift && kv.VERIFY!=='failed');
-        if(pending && syncCount<3){
-          kv.PENDING='1';
-          scheduleStatus([300,550,850][syncCount++]);
-        }else if(!pending)syncCount=0;
         if(!document.hidden && _currentPage==='home')renderStatus(kv);
         saveStatusCache(kv);
         if(kv.WATCHER==='1')_watcherKickChecked=false;
-        if (!_actionBusy && !restarting && kv.WATCHER === '0' && kv.WATCHER_NEEDED === '1' && (!_watcherKickChecked || Date.now()-_lastWatcherKick>90000)) {
+        if (kv.WATCHER === '0' && kv.WATCHER_NEEDED === '1' && (!_watcherKickChecked || Date.now()-_lastWatcherKick>90000)) {
           _watcherKickChecked = true;
           setTimeout(ensureWatcherRunning, 0);
         }
         return kv;
       }
     } catch (e) {}
-    if (epoch===statusEpoch && !document.hidden && _currentPage==='home' && !loadStatusCache()) renderStatus({});
+    if (!document.hidden && _currentPage==='home' && !loadStatusCache()) renderStatus({});
     return false;
   }
 
@@ -3557,8 +3352,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     try {
       if (_interacting && _statusRequest) await _statusRequest;
       while (_interacting) await new Promise(function (resolve) { _resumeRefresh = resolve; });
-      probeWatcher(0);
-      var result = await freshStatus();
+      var result = await refreshStatus();
       if (result !== null) toastMsg(result ? '状态已刷新' : '刷新失败，请稍后重试');
     } finally {
       _manualPending = false;
@@ -3592,25 +3386,12 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     var modeEl = $('diagUsbMode');
     var methodEl = $('diagUsbMethod');
     var logEl = $('diagLog');
-    $('diagRuntime').textContent='检测中…';
     if (funcsEl) funcsEl.textContent = '检测中…';
     try {
       var r = await execSafe("sh '" + CTL + "' status --full 2>/dev/null");
       var statusOK = r.errno === 0 && /^USBFUNCS=/m.test(r.out);
       if (statusOK) {
         var kv = parseKV(r.out);
-        var known=function(v){return v && v!=='unknown'?v:'未知';};
-        var uid=function(v){return v==='0'?'0 (root)':known(v);};
-        var flag=function(v){return v==='1'?'开':v==='0'?'关':'未知';};
-        var channel={READY:'内核事件',SYSFS:'节点监听',POLL:'轮询，等待重连',HYBRID:'事件 + 短间隔校准',off:'未运行'}[kv.EVENT_MODE] || '未知';
-        $('diagRuntime').textContent=[
-          '监听方式 · '+channel,
-          '控制脚本 UID · '+uid(kv.MODULE_UID)+'  /  监听 UID · '+uid(kv.WATCH_UID),
-          'USB 调试 · '+flag(kv.ADB)+'  /  无线调试 · '+flag(kv.WIFI_ADB),
-          'adbd 服务 · '+known(kv.ADBD_SERVICE),
-          'adbd PID · '+known(kv.ADBD_PID)+'  /  UID · '+uid(kv.ADBD_UID),
-          'USB 请求 · '+known(kv.USB_CONFIG)+'  /  实际 · '+known(kv.USB_STATE)
-        ].join('\n');
         if (funcsEl) funcsEl.textContent = kv.USBFUNCS || '未知';
         if (modeEl) modeEl.textContent = kv.USBMODE || 'keep';
         if (methodEl) {
@@ -3619,7 +3400,6 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
           methodEl.textContent = m + (label ? ' · ' + translateString(label) : '');
         }
       } else {
-        $('diagRuntime').textContent='读取失败';
         if (funcsEl) funcsEl.textContent = '读取失败';
         if (modeEl) modeEl.textContent = '读取失败';
         if (methodEl) methodEl.textContent = '读取失败';
@@ -3628,7 +3408,6 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       if (logEl) logEl.textContent = lr.errno !== 0 ? '读取失败' : (String(lr.out || '').replace(/\r/g, '') || '（暂无日志）');
       return statusOK && lr.errno === 0;
     } catch (e) {
-      $('diagRuntime').textContent='读取失败';
       if (logEl) logEl.textContent = '诊断失败：' + String(e);
       return false;
     }
@@ -3637,7 +3416,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   /* ---------- 备份与恢复 ---------- */
 
   var BACKUP_CONFIG_KEYS = [
-    'AUTO_SWITCH', 'PLUG_ADB_ON', 'UNPLUG_ADB_OFF', 'STOP_ADBD', 'APP_GUARD',
+    'AUTO_SWITCH', 'PLUG_ADB_ON', 'UNPLUG_ADB_OFF', 'APP_GUARD',
     'APP_GUARD_MODE', 'APP_GUARD_USB_MODE', 'USB_MODE', 'RESTORE_USB_MODE',
     'LOCK_CLOSE_ADB', 'ADB_TIMEOUT', 'PLUG_KEEP_AWAKE', 'UNPLUG_DELAY',
     'BOOT_UNLOAD_INTE', 'UNLOAD_MODULES', 'BOOT_CLOSE_ADB', 'BOOT_CLOSE_DEV'
@@ -3973,11 +3752,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     }
 
     var sort = $('sortApps') ? $('sortApps').value : 'selected';
-    var lang=document.documentElement.lang||'zh-CN';
-    if(typeof Intl!=='undefined' && Intl.Collator && lang!==appSortLang){
-      appCollator=new Intl.Collator(lang);appSortLang=lang;
-    }
-    var collator=appCollator;
+    var collator = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator(document.documentElement.lang || 'zh-CN') : null;
     list.sort(function (a, b) {
       if (sort === 'package') return a.pkg.localeCompare(b.pkg);
       var sa = _selected.has(a.pkg) ? 0 : 1;
@@ -4015,15 +3790,6 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
         var start=Math.max(0,Math.min(list.length-20,top-7));
         if(start===first)return;
         first=start;
-        if(!pool.size && !canvas.childElementCount){
-          var html='';
-          for(var index=start;index<start+20;index++)html+=rowHTML(list[index]);
-          canvas.innerHTML=html;
-          for(var z=0;z<20;z++){
-            var el=canvas.children[z];el.dataset.n=start+z;el.style.top=(height*(start+z))+'px';
-          }
-          return;
-        }
         var existing=new Map();
         Array.from(canvas.children).forEach(function(row){
           var n=Number(row.dataset.n);
@@ -4096,7 +3862,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     return map;
   }
 
-  var appSortLang='',appCollator=null,inputBusyUntil=0;
+  var inputBusyUntil=0;
   function idleBatch(){
     return new Promise(function(done){
       function turn(){
@@ -4377,43 +4143,20 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
 
   // 手动操作只执行一次。系统写入可能被拒绝或延迟，以返回的目标字段为准。
   var _actionBusy = false;
-  function showForced(active) {
-    $('forceBanner').hidden=!active;
-    document.querySelector('[data-action="adb-on"]').disabled=_actionBusy || active;
-  }
   async function runAction(action, okMsg) {
     if (_actionBusy) return;
     _actionBusy = true;
-    if(action==='restart-watcher') {
-      watcherSeq++;
-      restartUntil=Date.now()+2500;
-      setPill('stWatch','重启中…','warn');
-    }
-    statusEpoch++; syncCount=0;
     var buttons = document.querySelectorAll('button[data-action]');
     buttons.forEach(function (btn) { btn.disabled = true; });
     try {
       var r = await execSafe("sh '" + CTL + "' " + action);
       if (r.errno !== 0) {
-        if(action==='restart-watcher'){ restartUntil=0;probeWatcher(0);scheduleStatus(200); }
-        if(action==='force-release') {
-          freshStatus();
-        }
         toastMsg('操作失败：' + (r.err || ('错误 ' + r.errno)));
         return;
       }
-      if(action==='force-release'){
-        var result=parseKV(r.out);
-        if(/^[01]$/.test(result.FORCED)) showForced(result.FORCED==='1');
-        toastMsg(result.FORCED==='0'?'已解除，恢复原有规则':'解除未确认，请刷新状态');
-        freshStatus();scheduleStatus(700);return;
-      }
       if (action === 'restart-watcher') {
         toastMsg(/WATCHER=started/.test(r.out) ? '已请求重启监听' : '总开关已关闭，监听未启用');
-        restartUntil=/WATCHER=started/.test(r.out)?Date.now()+2500:0;
-        probeWatcher(3);
-        freshStatus();
-        scheduleStatus(250);
+        setTimeout(refreshStatus, 1200);
         return;
       }
       var key = action.indexOf('adb-') === 0 ? 'ADB' : 'DEV';
@@ -4421,20 +4164,18 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       // adb-on 会同时返回 ADB 和 DEV，不能按整行截取等号后的字符串。
       var match = String(r.out).match(new RegExp('(?:^|\\s)' + key + '=([01])(?=\\s|$)'));
       if (match && match[1] === expected) {
-        toastMsg(action==='adb-on' && !/ADBD_SERVICE=running/.test(r.out) ? '调试开关已开启，adbd 服务尚未确认运行' : okMsg);
-        freshStatus();
-        scheduleStatus(450);
+        toastMsg(okMsg);
+        setTimeout(refreshStatus, 350);
         return;
       }
       await new Promise(function (resolve) { setTimeout(resolve, 350); });
       if (_statusRequest) await _statusRequest;
       var status = await refreshStatus();
       var value = status && status[key];
-      toastMsg(action==='adb-off' && value==='1' && status.ADBD_SERVICE==='stopped' ? 'adbd 已停止，系统开关仍开启' : value === expected ? okMsg : action==='adb-off' && value==='1' ? 'USB 调试仍开启，请查看全局日志' : value === '0' || value === '1' ? '操作未生效' : '无法确认操作结果，请刷新状态');
+      toastMsg(value === expected ? okMsg : value === '0' || value === '1' ? '操作未生效' : '无法确认操作结果，请刷新状态');
     } finally {
       _actionBusy = false;
       buttons.forEach(function (btn) { btn.disabled = false; });
-      showForced(!$('forceBanner').hidden);
     }
   }
 
@@ -4835,8 +4576,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       el.addEventListener('click', function () {
         var action = el.getAttribute('data-action');
         if (action === 'adb-on') runAction('adb-on', 'USB 调试已开启');
-        else if (action === 'adb-off') runAction('adb-off', 'USB 调试开关已关闭');
-        else if (action === 'force-release') runAction('force-release');
+        else if (action === 'adb-off') runAction('adb-off', 'USB 调试已关闭');
         else if (action === 'dev-on') runAction('dev-on', '开发者选项已开启');
         else if (action === 'dev-off') runAction('dev-off', '开发者选项已关闭');
         else if (action === 'restart-watcher') runAction('restart-watcher', '监听服务已重启');
@@ -5184,29 +4924,8 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
 
     var checkUpdateBtn = $('btnCheckUpdate');
     if (checkUpdateBtn) checkUpdateBtn.addEventListener('click', checkUpdate);
+    initUpdateChannel();
 
-
-    var globalBusy=false;
-    async function loadGlobal(clear) {
-      if(globalBusy)return;
-      var pre=$('globalText');
-      if(!hasBridge()){pre.textContent='需要在模块管理器中查看';return;}
-      globalBusy=true;
-      $('globalRefresh').disabled=$('globalClear').disabled=true;
-      $('clearCheck').hidden=true;
-      try {
-        var reply=await execSafe("sh '" + CTL + "' " + (clear?'global-clear':'global-log'));
-        if(reply.errno!==0 || (clear && String(reply.out).trim()!=='OK'))throw Error();
-        pre.textContent=clear?'全局日志已清空':String(reply.out || '').trim() || '暂无全局日志';
-        pre.scrollTop=pre.scrollHeight;
-      } catch(e){pre.textContent=clear?'清空失败':'读取失败';}
-      finally{globalBusy=false;$('globalRefresh').disabled=$('globalClear').disabled=false;}
-    }
-    $('globalPanel').ontoggle=function(){if(this.open)loadGlobal(false);else $('clearCheck').hidden=true;};
-    $('globalRefresh').onclick=function(){loadGlobal(false);};
-    $('globalClear').onclick=function(){$('clearCheck').hidden=false;};
-    $('cancelClear').onclick=function(){$('clearCheck').hidden=true;};
-    $('confirmClear').onclick=function(){if(!$('clearCheck').hidden)loadGlobal(true);};
     var exportLogsBtn = $('btnExportLogs');
     if (exportLogsBtn) {
       exportLogsBtn.addEventListener('click', async function () {
@@ -5225,8 +4944,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
           }
           var line = String(r.out || '').trim().split('\n').pop() || '';
           var path = line.indexOf('=') >= 0 ? line.slice(line.indexOf('=') + 1).trim() : line;
-          if(!/^LOG=\//.test(line)) throw Error('未收到日志保存路径');
-          if (resEl) resEl.textContent = '日志已导出：' + path;
+          if (resEl) resEl.textContent = path ? ('日志已导出：' + path) : '日志已导出';
           toastMsg('日志已导出');
         } catch (e) {
           if (resEl) resEl.textContent = '导出失败：' + String(e);
@@ -5766,7 +5484,6 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     var target = { width: width, height: height, left: left, top: top };
     var changed = !prev || prev.left !== left || prev.width !== width || prev.height !== height || prev.top !== top;
     indicator.style.opacity = '1';
-    if(!changed && indicator.style.transform==='translate3d(' + left + 'px, 0px, 0px)')return;
     indicator.style.width = width + 'px';
     indicator.style.height = height + 'px';
     indicator.style.top = top + 'px';
@@ -5782,15 +5499,12 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   }
 
   // 使用单个 requestAnimationFrame 合并多次更新请求，减少页面切换时的布局抖动。
-  var pendingNavAnimation=false;
   function scheduleNavIndicator(animate) {
     if (typeof requestAnimationFrame === 'function') {
-      pendingNavAnimation=pendingNavAnimation||!!animate;
-      if (_navIndicatorRaf) return;
+      if (_navIndicatorRaf) cancelAnimationFrame(_navIndicatorRaf);
       _navIndicatorRaf = requestAnimationFrame(function () {
         _navIndicatorRaf = 0;
-        var animateFrame=pendingNavAnimation;pendingNavAnimation=false;
-        updateNavIndicator(animateFrame);
+        updateNavIndicator(animate);
       });
       return;
     }
@@ -5801,7 +5515,8 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   var _navDragEndTime = 0;
 
   // 缓存每个导航按钮的几何信息，供拖拽时连续计算胶囊位置。
-  function navButtonMetrics(nav,navRect) {
+  function navButtonMetrics(nav) {
+    var navRect = nav.getBoundingClientRect();
     return Array.prototype.map.call(nav.querySelectorAll('.nav-btn'), function (btn) {
       var rect = btn.getBoundingClientRect();
       var width = btn.offsetWidth || rect.width;
@@ -5837,8 +5552,8 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     }
     indicator.style.opacity = '1';
     if(!_navIndicatorState||_navIndicatorState.width!==metric.width)indicator.style.width = metric.width + 'px';
-    if(!_navIndicatorState||_navIndicatorState.height!==metric.height)indicator.style.height=metric.height+'px';
-    if(!_navIndicatorState||_navIndicatorState.top!==metric.top)indicator.style.top=metric.top+'px';
+    indicator.style.height = metric.height + 'px';
+    indicator.style.top = metric.top + 'px';
     indicator.style.transform = 'translate3d(' + metric.left + 'px, 0, 0)';
     _navIndicatorState = {
       width: metric.width,
@@ -5914,7 +5629,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       if (e.touches.length !== 1) { finishNavDrag(true, e); return; }
       var touch = e.touches[0];
       var navRect = nav.getBoundingClientRect();
-      var metrics = navButtonMetrics(nav,navRect);
+      var metrics = navButtonMetrics(nav);
       var scale = (navRect.width && nav.offsetWidth) ? nav.offsetWidth / navRect.width : 1;
       var pressedBtn = e.target && e.target.closest ? e.target.closest('.nav-btn') : null;
       nav.classList.add('nav-holding');
@@ -5998,19 +5713,12 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     settings: '模块设置与更新检查'
   };
   var featureKey='',featureY=0,featurePin='',motionTimer=0;
-  var motionUntil=0;
-  function endMotion(){
-    var left=motionUntil-performance.now();
-    if(left>1){motionTimer=setTimeout(endMotion,left);return;}
-    motionTimer=0;document.documentElement.classList.remove('moving-ui');
-  }
   function lightMotion(){
     if(!_appearance || _appearance.performanceMode || !(_appearance.liquidGlass || _appearance.blur || _appearance.navRender==='glass'||_wallpaper))return;
     if(!$('prefAdaptToggle') || !$('prefAdaptToggle').checked)return;
-    motionUntil=performance.now()+210;
-    if(motionTimer)return;
-    document.documentElement.classList.add('moving-ui');
-    motionTimer=setTimeout(endMotion,210);
+    if(!motionTimer)document.documentElement.classList.add('moving-ui');
+    clearTimeout(motionTimer);
+    motionTimer=setTimeout(function(){motionTimer=0;document.documentElement.classList.remove('moving-ui')},210);
   }
   function featureSummary(){
     var list=$('featureMenu');
@@ -6182,7 +5890,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   function showSettingsTab(name) {
     if (name !== 'general' && name !== 'appearance') name = 'general';
     if(name!==_settingsTab)lightMotion();
-    if (lookGroup && name !== 'appearance') showLook('',false);
+    if (name !== 'appearance') showLook('',false);
     _settingsTab = name;
 
     var general = $('settingsGeneral');
@@ -6195,9 +5903,9 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    if (!nearbyDiagnostics && name === 'general' && _currentPage === 'settings' && hasBridge()) {
+    if (name === 'general' && _currentPage === 'settings' && hasBridge()) {
       deferTask(function () {
-        if (!document.hidden && _currentPage === 'settings' && _settingsTab === 'general' && Date.now()-diagTime>12000) refreshDiagnostics();
+        if (!nearbyDiagnostics && _currentPage === 'settings' && _settingsTab === 'general') refreshDiagnostics();
       }, 300);
     }
   }
@@ -6403,8 +6111,6 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   function showPage(name, opts) {
     if (name !== 'home' && name !== 'functions' && name !== 'settings') name = 'home';
     var prevPage = _currentPage;
-    var needsReset=window.scrollY!==0 || window.scrollX!==0;
-    if(name!==prevPage)inputBusyUntil=performance.now()+140;
     var fromHistory = !!(opts && opts.fromHistory);
     if(featureKey)openFeature('',false);
     if(name!==prevPage)lightMotion();
@@ -6418,7 +6124,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     if (home) home.classList.toggle('active', name === 'home');
     if (functions) functions.classList.toggle('active', name === 'functions');
     if (settings) settings.classList.toggle('active', name === 'settings');
-    if (name === 'settings' && !nearbyDiagnostics) showSettingsTab(_settingsTab);
+    if (name === 'settings') showSettingsTab(_settingsTab);
 
     document.querySelectorAll('.nav-btn').forEach(function (btn) {
       var active = btn.getAttribute('data-page') === name;
@@ -6429,22 +6135,16 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
 
     var title = $('appTitle');
     var sub = $('appSub');
-    if (title && title.textContent!==PAGE_TITLES[name]) title.textContent = PAGE_TITLES[name] || PAGE_TITLES.home;
-    if (sub && sub.textContent!==PAGE_SUBS[name]) sub.textContent = PAGE_SUBS[name] || PAGE_SUBS.home;
+    if (title) title.textContent = PAGE_TITLES[name] || PAGE_TITLES.home;
+    if (sub) sub.textContent = PAGE_SUBS[name] || PAGE_SUBS.home;
 
     if (name === 'home' && hasBridge()) {
       startTimer();
-      // 切回主页短暂防抖后刷新一次，避免显示总开关切换前的旧状态；
-      // 首次启动由 initDeferredData 刷新。
-      if (prevPage !== 'home') {
-        var homeEpoch=statusEpoch;
-        homeRefresh=setTimeout(function(){
-          if(_currentPage!=='home' || document.hidden || homeEpoch!==statusEpoch)return;
-          probeWatcher(0);freshStatus();
-        },150);
-      }
-    } else if(prevPage==='home' || _timer) stopTimer();
-    if(needsReset)resetPageScroll();
+      // 切回主页立即刷新一次，避免显示总开关切换前的旧状态；
+      // 首次启动由 initDeferredData 在读取配置后刷新，避免重复查询。
+      if (prevPage !== 'home') refreshStatus();
+    } else stopTimer();
+    resetPageScroll();
     if (_appearance.predictiveBack && !fromHistory && name !== prevPage) {
       try {
         if (history && history.pushState) history.pushState({ adbPage: name }, '');
@@ -6469,35 +6169,45 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     for (var i = 0; i < 3; i++) {
       if (pa[i] !== pb[i]) return pa[i] - pb[i];
     }
-    function suffix(v){
-      var m=String(v).match(/\d+\.\d+\.\d+-([^+\s]+)/);
-      return m ? m[1].split('.') : [];
-    }
-    var x=suffix(a), y=suffix(b);
-    if(!x.length || !y.length)return Number(!x.length)-Number(!y.length);
-    for(var j=0;j<Math.min(x.length,y.length);j++){
-      if(x[j]===y[j])continue;
-      var xn=/^\d+$/.test(x[j]),yn=/^\d+$/.test(y[j]);
-      if(xn&&yn)return Number(x[j])-Number(y[j]);
-      if(xn!==yn)return xn?-1:1;
-      return x[j]<y[j]?-1:1;
-    }
-    return x.length-y.length;
+    return 0;
+  }
+
+  function initUpdateChannel() {
+    var sel = $('updateChannel');
+    if (!sel) return;
+    try {
+      var saved = localStorage.getItem('adb_control_update_channel');
+      if (saved === 'stable' || saved === 'prerelease') sel.value = saved;
+    } catch (e) {}
+    var hint = $('prereleaseHint');
+    if (hint) hint.hidden = sel.value === 'stable';
+    sel.addEventListener('change', function () {
+      _updateRevision++;
+      _latestUpdate = null;
+      if (hint) hint.hidden = sel.value === 'stable';
+      var result = $('updateResult');
+      if (result) { result.hidden = true; result.textContent = ''; }
+      $('updateStatus').textContent = '上次检测：未检测过';
+      $('btnCheckUpdate').disabled = false;
+      try { localStorage.setItem('adb_control_update_channel', sel.value); } catch (e) {}
+    });
   }
 
   var _latestUpdate = null;
   var _updateRevision = 0;
 
   // 检测更新：从 GitHub Releases API 拉取发布列表，
-  // 只检查正式版，取版本号最高的一条与当前版本比较。
+  // 根据“正式版/预发布版”渠道筛选，取版本号最高的一条与当前版本比较。
   // 只做比较和显示，不会自动安装；用户点击“内置下载”才会下载 ZIP。
   async function checkUpdate() {
     var revision = ++_updateRevision;
     _latestUpdate = null;
     var btn = $('btnCheckUpdate');
+    var sel = $('updateChannel');
     var resultEl = $('updateResult');
     var statusEl = $('updateStatus');
-    var channelLabel = '正式版';
+    var channel = sel && sel.value === 'stable' ? 'stable' : 'prerelease';
+    var channelLabel = channel === 'stable' ? '正式版' : '预发布版';
 
     if (btn) btn.disabled = true;
     if (statusEl) statusEl.textContent = '正在检测…';
@@ -6519,7 +6229,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
 
       var candidates = list.filter(function (r) {
         if (!r || r.draft) return false;
-        return r.prerelease === false && /^v[1-9]\d*\.\d+\.\d+$/.test(r.tag_name || '');
+        return channel === 'stable' ? !r.prerelease : !!r.prerelease;
       });
       candidates.sort(function (a, b) {
         return compareVersion(b.tag_name || b.name, a.tag_name || a.name);
@@ -6647,32 +6357,21 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
 
   /* ---------- 定时刷新 ---------- */
 
-  var _timer = null, deferredStatus=0;
+  var _timer = null;
 
-  var homeRefresh=0;
   function startTimer() {
     if (_timer || document.hidden || _currentPage !== 'home') return;
-    function idleRefresh(){
-      deferredStatus=0;
-      if(!_timer || document.hidden || _currentPage!=='home' || _actionBusy || _statusRequest || performance.now()<inputBusyUntil)return;
-      var interval=!eventReady ? 5000 : _cfg.AUTO_SWITCH==='开启'?10000:15000;
-      if(Date.now()-lastFull>=interval-100)refreshStatus();
-    }
-    _timer=setInterval(function(){
-      if(deferredStatus || performance.now()<inputBusyUntil)return;
-      if(window.requestIdleCallback)deferredStatus=requestIdleCallback(idleRefresh,{timeout:1100});
-      else idleRefresh();
-    },5000);
-    setCablePolling(true);
+    _timer = setInterval(function () {
+      if(performance.now()<inputBusyUntil)return;
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(function () { if (_timer && !document.hidden) refreshStatus(); }, { timeout: 1200 });
+      } else {
+        refreshStatus();
+      }
+    }, 8000);
   }
 
   function stopTimer() {
-    clearTimeout(homeRefresh);
-    if(deferredStatus && window.cancelIdleCallback)cancelIdleCallback(deferredStatus);
-    deferredStatus=0;watcherSeq++;
-    statusEpoch++;
-    setCablePolling(false);
-    clearTimeout(statusFollow);
     if (_timer) {
       clearInterval(_timer);
       _timer = null;
@@ -6691,8 +6390,8 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   // 首屏绘制完成后再执行的后台任务：系统取色、读取配置、状态与应用列表
   function initDeferredData() {
     deferTask(refreshSystemColors, 1200);
-    refreshStatus();
     loadConfig(true).then(function () {
+      refreshStatus();
       // 应用列表文件很小，直接读取以更新已选数量与角标；耗时的包名枚举仍按需加载。
       loadAppList();
     });
@@ -6702,19 +6401,17 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       if (document.hidden) {
         stopTimer();
       } else if (_currentPage === 'home') {
-        probeWatcher(0);
-        freshStatus();
-        loadConfig(false);
+        loadConfig(false).then(refreshStatus);
         startTimer();
       }
     });
   }
 
   function init() {
-    // 优先由管理器避让状态栏，兼容未提供顶部安全区的 WebView。
+    // 启用边到边沉浸：让页面背景延伸到状态栏和手势导航栏后方，去掉底部白色底条。
     // KernelSU 会注入 --safe-area-inset-* 变量，页面再用它们为内容保留安全区。
     try {
-      if (typeof enableEdgeToEdge === 'function') enableEdgeToEdge(false);
+      if (typeof enableEdgeToEdge === 'function') enableEdgeToEdge(true);
     } catch (e) {}
     _appearance = loadAppearance();
     loadWallpaper();
@@ -6738,7 +6435,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     buildLook();
     watchPanels();
     updateAppCount();
-    if (hasBridge()) { loadStatusCache(); probeWatcher(0); }
+    if (hasBridge()) loadStatusCache();
     initI18n();
     try {
       var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');

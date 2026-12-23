@@ -934,31 +934,17 @@ html.ui-liquid #lookMenu{background:var(--glass-bg);border:1px solid var(--glass
 html.ui-liquid #lookMenu .look-entry{background:none!important}
 html.ui-liquid .card,html.ui-liquid .app-picker-sticky{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.ui-liquid .bottom-nav,html.ui-liquid .topbar{box-shadow:inset 0 1px var(--glass-highlight),0 3px 12px #0000000a!important}
-html.moving-ui .bottom-nav,html.moving-ui .topbar,html.moving-ui .app-picker-sticky,html.moving-ui:not(.ui-liquid) .card,html.moving-ui .nav-indicator,html.moving-ui .nav-indicator::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+html.moving-ui .bottom-nav,html.moving-ui .topbar,html.moving-ui .app-picker-sticky,html.moving-ui .card,html.moving-ui .nav-indicator,html.moving-ui .nav-indicator::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 html.moving-ui .bottom-nav,html.moving-ui.ui-liquid .topbar,html.moving-ui .app-picker-sticky{background:var(--card)!important;transition:none!important}
-/* 固定壁纸沿用静态滤镜，滚动时不重复生成整屏背景。 */
+html.moving-ui body.has-paper::before{filter:none!important}
 html.ui-smooth-page #pageSettings.active,html.ui-smooth-page #pageFunctions.active{animation:none!important}
 html.ui-smooth-page:not(.ui-performance) .featureDetail:not([hidden]){animation:feature-in .15s ease-out}
 @keyframes feature-in{from{opacity:.82;transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){html .featureDetail{animation:none!important}}
 
-
+html.ui-liquid.moving-ui .card{background-color:var(--card)!important}
 html.ui-liquid.moving-ui .bottom-nav,html.nav-glass.moving-ui .bottom-nav{background:var(--card)!important}
 html.moving-ui .nav-indicator::before{animation:none!important}
 html.moving-ui .topbar::after{opacity:0}
 html.ui-liquid:not(.moving-ui) .bottom-nav{backdrop-filter:blur(min(var(--nav-blur,16px),16px)) saturate(145%);-webkit-backdrop-filter:blur(min(var(--nav-blur,16px),16px)) saturate(145%)}
 html.ui-performance .bottom-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-
-/* 切页保留子树布局缓存。旧版 WebView 继续使用 display:none。 */
-@supports (content-visibility:hidden) {
-  .page:not(.active) {
-    display:block;
-    position:absolute;
-    inset:0 0 auto 0;
-    height:0;
-    overflow:hidden;
-    visibility:hidden;
-    pointer-events:none;
-    content-visibility:hidden;
-  }
-}

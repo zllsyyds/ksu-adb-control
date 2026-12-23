@@ -138,7 +138,6 @@ fi
 
 # 读取 config.prop，把 AUTO_SWITCH、PLUG_ADB_ON 等开关读进变量里。
 load_config
-global_log BOOT "service start"
 
 # ---------------------------------------------------------
 # 按配置卸载 inte 等内核模块（具体列表由 UNLOAD_MODULES 决定）。
@@ -188,8 +187,7 @@ load_config
 # 这里只负责“开机时恢复默认关闭状态”，插线后是否开启由后台监听决定。
 # ---------------------------------------------------------
 if [ "$BOOT_CLOSE_ADB" = "开启" ]; then
-    set_adb 0
-    global_log BOOT "close_adb readback=$(adb_get)"
+    settings put global adb_enabled 0 2>/dev/null || true
 fi
 
 if [ "$BOOT_CLOSE_DEV" = "开启" ]; then

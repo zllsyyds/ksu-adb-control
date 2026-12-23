@@ -1,13 +1,15 @@
 # 构建与检查
 
-仓库已附带五种架构的监听器和 observer.dex。仅修改 WebUI 或脚本时，在仓库根目录运行以下命令即可。需要 Python 3.10+ 和 Node.js 20+。
+当前 main 分支对应正式版 2.0.0，不包含原生监听器，无需 Android SDK 或 NDK。仅修改 WebUI 或脚本时，在仓库根目录运行以下命令即可。需要 Python 3.10+ 和 Node.js 20+。
 
 ```sh
 python3 scripts/build_zip.py
 python3 scripts/check_package.py
 ```
 
-修改 bin/cable-event.c 或 bin/AdbObserver.java 后，先重编监听器。使用 Linux x86_64、JDK 17、Android SDK Platform 35、Build Tools 35.0.0 和 NDK r27c。将 ANDROID_SDK_ROOT 指向 SDK；若 NDK 单独安装，另设 ANDROID_NDK_HOME。
+## 含原生监听器的版本
+
+以下步骤仅适用于包含监听器源码的版本，2.0.0 请跳过。修改 bin/cable-event.c 或 bin/AdbObserver.java 后，先重编监听器。使用 Linux x86_64、JDK 17、Android SDK Platform 35、Build Tools 35.0.0 和 NDK r27c。将 ANDROID_SDK_ROOT 指向 SDK；若 NDK 单独安装，另设 ANDROID_NDK_HOME。
 
 ```sh
 bash scripts/build_events.sh
