@@ -58,3 +58,17 @@
   .card .app-tool-actions {flex-wrap:wrap}
   #clockRange input {flex:1 1 90px; padding:5px}
 }
+
+.quick-adb [data-action="adb-force-off"],#forceConfirm,#forceResult{grid-column:1/-1}
+.quick-adb [data-action="adb-force-off"],#sendForce,#globalClear,#confirmClear{color:var(--danger)}
+.quick-adb [data-action="adb-force-off"]{background:transparent;border:1px solid var(--line);box-shadow:none}
+#forceConfirm .tool-line{justify-content:flex-end}
+#globalPanel{border-top:1px solid var(--line);padding:10px 0 4px}
+#globalText{max-height:42vh;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#forceBanner[hidden],#forceConfirm[hidden],#forceResult[hidden],#clearCheck[hidden]{display:none!important}
+
+#forceBanner .mini-btn,#btnExportLogs {flex:none;white-space:nowrap;min-width:60px;min-height:44px}
+#quickCard [data-action="adb-force-off"] {color:var(--danger)!important;background:transparent!important}
+#forceConfirm {scroll-margin-block-end:104px}
+#forceConfirm .mini-btn {min-height:44px}
+#forceBanner .row > div{flex:1}

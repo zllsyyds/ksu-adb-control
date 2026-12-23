@@ -4,7 +4,7 @@ name: Telegram Release Publisher
 
 on:
   release:
-    # GitHub 在正式版和预发布版本发布时都会触发 published。
+    # 仅同步正式版，预发布包由维护者在频道单独上传。
     types: [published]
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   publish:
     # v2.0.0 仅在 GitHub 发布，其余版本和手动补发保持原样。
-    if: github.event_name != 'release' || github.event.release.tag_name != 'v2.0.0'
+    if: github.event_name != 'release' || (!github.event.release.prerelease && github.event.release.tag_name != 'v2.0.0')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

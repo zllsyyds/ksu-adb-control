@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const reasons = {
+    force_off:'已暂停自动开启',
     network:'连接条件未满足',screen_off:'熄屏超时',screen_unknown:'无法确认屏幕状态',invalid_rules:'环境配置异常',battery:'电量保护',calendar:'日期限制',combined:'电量与日期保护',battery_unknown:'电量未知，自动关闭',locked:'设备已锁屏', guard:'应用保护生效', quiet:'处于定时关闭时段', timeout:'插线已超时',
     disconnect_wait:'等待拔线延迟结束', unplug:'数据线已拔出', stop:'已请求关闭', expired:'临时调试已到期',
     pause:'自动开启已暂停', filtered:'未确认数据连接', delay:'等待延迟开启', temporary:'临时调试',
@@ -81,18 +82,20 @@
       $('ruleForm').disabled = !api.bridge;
     }
     function status(kv,cached) {
-      $('sessionGroup').disabled = !api.bridge || cached || kv.USB !== '1' || kv.WATCHER !== '1';
+      const forced = !cached && kv.FORCED === '1';
+      $('sessionGroup').disabled = !api.bridge || forced || cached || kv.USB !== '1' || kv.WATCHER !== '1';
       const active = !cached && kv.WATCHER === '1';
-      const manual = !cached && /^[01]$/.test(kv.MANUAL);
-      const reason = manual ? reasons[kv.MANUAL === '1' ? 'manual_on' : 'manual_off'] : active && reasons[kv.REASON];
-      const mismatch = reason && /^[01]$/.test(kv.TARGET) && /^[01]$/.test(kv.ADB) && kv.ADB !== kv.TARGET;
-      $('decision').hidden = !reason && !(kv.WATCHER === '0' && kv.WATCHER_NEEDED === '1');
-      text('decisionText', reason === reasons.temporary && kv.SESSION === 'plug' ? reason + ' · 直到拔线' : reason || '监听未运行，请重启监听');
+      const manual = !forced && !cached && /^[01]$/.test(kv.MANUAL);
+      const reason = forced ? reasons.force_off : manual ? reasons[kv.MANUAL === '1' ? 'manual_on' : 'manual_off'] : active && reasons[kv.REASON];
+      const pending = !forced && active && kv.PENDING === '1';
+      const mismatch = forced ? kv.ADB === "1" : !manual && !pending && reason && /^[01]$/.test(kv.TARGET) && /^[01]$/.test(kv.ADB) && kv.ADB !== kv.TARGET;
+      $('decision').hidden = !pending && !reason && !(kv.WATCHER === '0' && kv.WATCHER_NEEDED === '1');
+      text('decisionText', pending ? (kv.VERIFY === 'retry' && kv.TARGET === '0' ? '正在关闭 USB 调试…' : '正在同步连接状态…') : reason === reasons.temporary && kv.SESSION === 'plug' ? reason + ' · 直到拔线' : reason || '监听未运行，请重启监听');
       const link = {data:'数据连接',charger:'充电器',unknown:'连接类型未知'}[kv.LINK];
       const stamp = manual ? kv.MANUAL_AT : kv.CHANGED;
-      text('decisionMeta', [mismatch ? '实际状态与规则不一致' : '',link,stamp ? new Date(Number(stamp)*1000).toLocaleTimeString() : ''].filter(Boolean).join(' · '));
+      text('decisionMeta', pending ? '' : [mismatch ? '实际状态与规则不一致' : '',link,stamp ? new Date(Number(stamp)*1000).toLocaleTimeString() : ''].filter(Boolean).join(' · '));
       text('wirelessState', '无线调试：' + (cached ? '未知' : ({0:'已关闭',1:'已开启'}[kv.WIFI_ADB] || '未知')));
-      deadline = active && Number(kv.REMAIN)>0 ? Date.now()+Number(kv.REMAIN)*1000 : 0;
+      deadline = !forced && active && Number(kv.REMAIN)>0 ? Date.now()+Number(kv.REMAIN)*1000 : 0;
       drawClock();
       if (!cached && valid(values(kv))) {
         const changed = String(rules) !== String(values(kv));
@@ -285,7 +288,7 @@
       try {
         const reply = await run('session '+arg);
         if (!reply.startsWith('REQUEST=')) throw Error('请求未确认');
-        api.toast('已提交，等待监听器更新'); setTimeout(api.refresh,2300);
+        api.toast('已提交，等待监听器更新'); setTimeout(api.refresh,350); setTimeout(api.refresh,1300);
       } catch (err) { api.toast(err.message); } finally { sending=false; }
     });
     const adbOn = document.querySelector('[data-action="adb-on"]');

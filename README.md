@@ -2,7 +2,9 @@
 
 [下载 v2.0.0](https://github.com/zllsyyds/ksu-adb-control/releases/download/v2.0.0/disable_adb_inte-v2.0.0.zip) · [更新记录](CHANGELOG.md) · [使用说明](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
 
-**预发布版与 CI 版下载** · [Telegram 频道 @ksuadb](https://t.me/ksuadb)
+GitHub 只发布正式版。想试新功能，请到 [Telegram 频道 @ksuadb](https://t.me/ksuadb) 下载预发布版和 CI 版。
+
+**2.1 预发布版** · 新增 USB 插拔和调试开关事件监听。拔线后如果调试又被打开，模块会按当前规则重新检查。遇到关不掉的情况，可以先导出全局日志。强停 adbd 默认关闭，无线调试开启或状态无法确认时会跳过强停。
 
 插上数据线开始调试，拔掉就关。如果只是偶尔用 ADB，可以在主页选「10 分钟」或「直到拔线」，不用每次跑到系统设置里找开关。
 
@@ -49,6 +51,6 @@
 
 ## 从源码打包
 
-在项目根目录运行 `python3 scripts/build_zip.py`。安装包位于 `dist/`，`packages/` 中的版本包供 WebUI 更新使用。
+在项目根目录运行 `python3 scripts/build_zip.py`。安装包位于 `dist/`。只有正式版会写进 `packages/`，供 WebUI 下载。[重新编译监听器](docs/build.md)
 
 [贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE) · [历史版本](https://github.com/zllsyyds/ksu-adb-control/releases)

@@ -47,7 +47,7 @@ fi
 
 # 安装包必须包含运行所需文件；缺少关键文件时尽早中止，避免装出一个不能启动的模块。
 for _adb_file in action.sh module.prop config.prop service.sh hotinstall.sh \
-    bin/common.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/health.sh bin/policy.sh \
+    bin/observer.dex bin/events-aarch64.so bin/events-armv7a.so bin/events-x86_64.so bin/events-i686.so bin/events-riscv64.so bin/common.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/health.sh bin/policy.sh \
     webroot/index.html webroot/locales.js webroot/controls-l10n.js webroot/controls.css webroot/controls.js \
     webroot/preferences.js webroot/preferences.css; do
     if [ ! -f "$MODPATH/$_adb_file" ]; then
@@ -69,7 +69,7 @@ done
 # 退回 chmod；只处理脚本文件，不触碰 webroot。
 # 0755 = 所有者可读可写可执行，其他人可读可执行；0644 = 普通文件权限。
 # ---------------------------------------------------------
-for _adb_file in action.sh service.sh customize.sh hotinstall.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh; do
+for _adb_file in action.sh service.sh customize.sh hotinstall.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/cable-event-aarch64 bin/cable-event-armv7a bin/cable-event-i686 bin/cable-event-x86_64 bin/cable-event-riscv64; do
     [ -f "$MODPATH/$_adb_file" ] || continue
     if command -v set_perm >/dev/null 2>&1; then
         set_perm "$MODPATH/$_adb_file" 0 0 0755 2>/dev/null || chmod 0755 "$MODPATH/$_adb_file" 2>/dev/null || true
@@ -77,6 +77,7 @@ for _adb_file in action.sh service.sh customize.sh hotinstall.sh bin/usb_watch.s
         chmod 0755 "$MODPATH/$_adb_file" 2>/dev/null || true
     fi
 done
+chmod 0444 "$MODPATH/bin/observer.dex" "$MODPATH"/bin/events-*.so || abort "observer.dex missing"
 if [ -f "$MODPATH/bin/common.sh" ]; then
     if command -v set_perm >/dev/null 2>&1; then
         set_perm "$MODPATH/bin/common.sh" 0 0 0644 2>/dev/null || chmod 0644 "$MODPATH/bin/common.sh" 2>/dev/null || true
@@ -154,7 +155,7 @@ if [ -n "$_adb_sdk" ] && [ "$_adb_sdk" -lt 33 ] 2>/dev/null; then
     ui_print "- 提示：当前系统低于 Android 13，本版本主要针对 Android 13+ 优化"
 fi
 
-ui_print "- ADB 智能控制 v2.0.0（versionCode 62，正式版）已安装"
+ui_print "- ADB 智能控制 v2.1.0-beta.2（versionCode 68，预发布版）已安装"
 ui_print "- 插线自动开启 USB 调试，拔线自动关闭"
 ui_print "- 提供自动开关 USB 调试总开关，关闭后停止监听，仍可编辑规则"
 ui_print "- 提供开发者选项独立开启/关闭按钮"

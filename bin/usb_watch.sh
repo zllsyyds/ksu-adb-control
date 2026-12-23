@@ -2,29 +2,17 @@
 # SPDX-License-Identifier: MIT
 # =========================================================
 # USB 数据线监听脚本
-# 每 2 秒检测一次插拔状态，只在状态或配置变化时执行设置
+# 监听插拔事件，超时后轮询兜底；关闭操作回读确认
 # 本进程由 service.sh 或 WebUI 启动，独立常驻后台
 # 调用关系：由 common.sh 的 start_watcher 启动（service.sh / hotinstall.sh /
 #           bin/apply.sh / ctl.sh restart-watcher 都会间接调用它）。
 # 输入：$1 为模块目录（可选，不传则按脚本路径推导）；
-#       每 2 秒重新读取 config.prop 与 applist.txt。
+#       每轮重新读取 config.prop 与 applist.txt。
 # 输出：无标准输出；日志追加到 state/watcher.log，PID 写入 state/watcher.pid。
 # 依赖：bin/common.sh、config.prop、applist.txt、系统 settings/ps/dumpsys/sysfs。
 # 修改注意：保持循环内的操作轻量；不要在循环里做全量 /proc 扫描或长时间阻塞。
 # =========================================================
 #
-# 【给第一次看代码的人】
-# 这个脚本会一直运行（常驻后台），像一个每 2 秒醒一次的“值班员”：
-#   1. 看看数据线有没有插着（usb_state）；
-#   2. 看看你选中的应用是不是在前台（foreground_pkg / is_pkg_selected）；
-#   3. 如果状态和上一次不一样，才去改系统的 USB 调试开关（apply_state）。
-# 变量说明：
-#   $$        当前脚本自己的进程号（PID），写进 watcher.pid 方便以后停止它。
-#   $1        启动脚本时传入的第一个参数，这里是模块目录。
-#   while true; do ...; done  无限循环，除非内部 exit。
-#   sleep 2   暂停 2 秒，避免一直占用 CPU。
-# =========================================================
-
 MODDIR="${1:-}"
 if [ -z "$MODDIR" ]; then
     # 未显式传入模块目录时，按脚本所在位置推导出模块根目录。
@@ -64,13 +52,81 @@ fi
 echo $$ > "$WATCHER_PID_FILE" 2>/dev/null
 
 # 退出清理：只有 PID 文件仍指向自己时才删除，避免误删新监听进程写入的 PID。
+unified=0
+compat=0
+merged_failures=0
+obs_pid=
+obs_pipe=0
+obs_at=0
+obs_wait=5
+obs_ready=0
+stop_observer() {
+    if [ -n "$obs_pid" ] && [ -r "/proc/$obs_pid/status" ] &&
+       [ "$(awk '/^PPid:/{print $2;exit}' "/proc/$obs_pid/status" 2>/dev/null)" = "$$" ];then
+        kill -TERM "$obs_pid" 2>/dev/null || :
+    fi
+    obs_pid=
+    obs_ready=0
+}
+monitor_settings() {
+    if [ -n "$obs_pid" ];then
+        if kill -0 "$obs_pid" 2>/dev/null;then
+            if [ "$obs_ready" = 1 ];then
+                if [ $((now-obs_since)) -ge 60 ];then obs_wait=5;fi
+                return
+            fi
+            [ $((now-obs_since)) -lt 15 ] && return
+            stop_observer
+        else
+            wait "$obs_pid" 2>/dev/null || :
+            obs_pid=
+            obs_ready=0
+        fi
+        obs_at=$((now+obs_wait))
+        log "adb_observer=fallback retry=${obs_wait}s"
+        obs_wait=$((obs_wait*2))
+        [ "$obs_wait" -le 900 ] || obs_wait=900
+    fi
+    [ "$now" -ge "$obs_at" ] || return
+    if ! command -v app_process >/dev/null 2>&1 || [ ! -r "$MODDIR/bin/observer.dex" ];then
+        obs_at=$((now+900))
+        return
+    fi
+    # 同一匿名管道，写端仅交给子进程；不落盘、不轮询设置。
+    obs_fd=8
+    if [ "$event_running" = 0 ];then
+        if [ "$obs_pipe" = 0 ];then
+            tmp_pipe="$STATE_DIR/.adb-events.$$"
+            if ! (printf 'ok\n' | read -r -t 1 token) 2>/dev/null ||
+               ! (umask 077; mkfifo "$tmp_pipe") 2>/dev/null;then
+                obs_at=$((now+300));return
+            fi
+            exec 6<>"$tmp_pipe"
+            rm -f "$tmp_pipe"
+            obs_pipe=1
+        fi
+        obs_fd=6
+    fi
+    (export CLASSPATH="$MODDIR/bin/observer.dex"
+     exec app_process /system/bin --nice-name=adb_usb_observer AdbObserver "$$"
+    ) 2>/dev/null >"/proc/$$/fd/$obs_fd" 8<&- 6<&- &
+    obs_pid=$!
+    obs_since=$now
+}
 cleanup() {
+    stop_observer
+    if [ "$event_running" = 1 ]; then
+        exec 8<&-
+        if [ -r "/proc/$event_pid/status" ] && [ "$(awk '/^PPid:/{print $2;exit}' "/proc/$event_pid/status" 2>/dev/null)" = "$$" ];then
+            kill -TERM "$event_pid" 2>/dev/null || :
+        fi
+    fi
     cur=""
     read -r cur < "$WATCHER_PID_FILE" 2>/dev/null
     if [ "$cur" = "$$" ]; then
         read_session "$$"
         case "$session" in timer|plug) set_adb 0;; esac
-        rm -f "$WATCHER_PID_FILE" 2>/dev/null
+        rm -f "$STATE_DIR/events.mode" "$WATCHER_PID_FILE" 2>/dev/null
     fi
     exit 0
 }
@@ -84,6 +140,7 @@ trap cleanup TERM INT
 # 参数：$* 为要写入日志的文字。
 # 返回：无。
 log() {
+    global_log WATCH "$*"
     echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$WATCHER_LOG" 2>/dev/null
     sz=$(wc -c < "$WATCHER_LOG" 2>/dev/null | tr -d ' ')
     [ -n "$sz" ] || sz=0
@@ -93,8 +150,9 @@ log() {
     fi
 }
 
-log "watcher started (pid $$)"
+log "watcher started (pid $$) uid=$(process_uid "$$")"
 
+daemon_boot=$(boot_token)
 prev_usb=""
 prev_guard=""
 prev_lock=""
@@ -107,6 +165,171 @@ timeout_done=0
 unplug_pending=0
 unplug_since=""
 
+event_running=0
+missed=0
+wake_reason=start
+# 读端在 shell 存活期间一直打开。通过已打开的描述符传给子进程后立即删除管道文件。
+event_at=0
+event_delay=2
+event_since=0
+event_mode() {
+    printf '%s %s\n' "$$" "$1" > "$STATE_DIR/events.$$" && mv -f "$STATE_DIR/events.$$" "$STATE_DIR/events.mode"
+}
+event_failed() {
+    if [ "$unified" = 1 ];then
+        if [ $(( $(ticks)-event_since )) -ge 60 ];then merged_failures=0;fi
+        merged_failures=$((merged_failures+1))
+        if [ "$merged_failures" -ge 2 ];then compat=1;fi
+    fi
+    unified=0
+    if [ "$event_running" = 1 ];then stop_observer;fi
+    event_running=0
+    event_mode POLL
+    event_at=$(( $(ticks) + event_delay ))
+    log "subscription down cause=$1 rc=${2:-unknown} fallback=poll retry=${event_delay}s"
+    event_delay=$((event_delay*2))
+    [ "$event_delay" -le 300 ] || event_delay=300
+}
+start_events() {
+    start_rc=unavailable
+    case "$(uname -m)" in
+        aarch64|arm64*) abi=aarch64;; arm*) abi=armv7a;;
+        x86_64) abi=x86_64;; i?86) abi=i686;; riscv64) abi=riscv64;; *) return 1;;
+    esac
+    helper="$MODDIR/bin/cable-event-$abi"
+    [ -x "$helper" ] || return 1
+    (printf 'ok\n' | read -r -t 1 token) 2>/dev/null || return 1
+    pipe="$STATE_DIR/.usb-events.$$"
+    (umask 077; mkfifo "$pipe") 2>/dev/null || return 1
+    exec 7<>"$pipe"
+    exec 8<"$pipe"
+    exec 9>"$pipe"
+    rm -f "$pipe"
+    unified=0
+    if [ "$compat" = 0 ] && [ "$obs_pipe" = 0 ] && [ -r "$MODDIR/bin/events-$abi.so" ] &&
+       [ -r "$MODDIR/bin/observer.dex" ] && command -v app_process >/dev/null 2>&1;then
+        unified=1
+        (export CLASSPATH="$MODDIR/bin/observer.dex"
+         exec app_process /system/bin --nice-name=adb_usb_events AdbObserver "$$" "$DATA_DIR" "$STATE_DIR" "$MODDIR" "$abi"
+        ) >&9 7>&- 8<&- 9>&- 2>/dev/null &
+    else
+        "$helper" --watch "$$" "$DATA_DIR" "$STATE_DIR" "$MODDIR" >&9 7>&- 8<&- 9>&- 2>/dev/null &
+    fi
+    event_pid=$!
+    exec 7>&- 9>&-
+    if IFS= read -r -t 2 msg <&8 && { [ "$msg" = READY ] || [ "$msg" = SYSFS ]; }; then
+        event_running=1
+        event_since=$(ticks)
+        event_at=0
+        missed=0
+        channel=$msg
+        event_mode "$channel"
+        if [ "$unified" = 1 ];then
+            log "adb_observer=ready mode=unified pid=$event_pid cable=$channel"
+            check_at=0
+        else log "USB event subscription ready ($msg) mode=compat";fi
+        return 0
+    fi
+    exec 8<&-
+    start_rc=handshake
+    if [ "$unified" = 1 ];then
+        compat=1
+        unified=0
+        log "unified startup failed, using compatibility mode"
+    fi
+    # 握手超时后只清理本轮亲自启动且父进程仍匹配的订阅助手。
+    if [ -r "/proc/$event_pid/status" ] &&
+       [ "$(awk '/^PPid:/{print $2;exit}' "/proc/$event_pid/status" 2>/dev/null)" = "$$" ];then
+        kill -TERM "$event_pid" 2>/dev/null || :
+    fi
+    if ! kill -0 "$event_pid" 2>/dev/null; then
+        wait "$event_pid" 2>/dev/null; start_rc=$?
+    fi
+    return 1
+}
+startup_pending=1
+wait_usb() {
+    wake_reason=timer
+    if [ "$fast_checks" -gt 0 ]; then
+        fast_checks=$((fast_checks-1))
+        sleep 0.35 2>/dev/null || sleep 1
+        return
+    fi
+    interval=2
+    if [ "$usb" = 1 ] || [ "$delay_pending" = 1 ]; then interval=1; fi
+    if [ "$event_running" = 1 ]; then
+        if [ "$missed" = 0 ]; then
+            interval=15
+            if [ "$usb" = 1 ]; then interval=5; fi
+            if [ "$stats_on" = 1 ] && [ "$interval" -gt 10 ]; then interval=10; fi
+            if [ "$net" != - ] || [ "$radio" != - ] || [ "$low" != 0 ] || [ "$full" = 1 ]; then interval=5; fi
+        fi
+        # 没有可靠内核通知的规则，只在用户启用后提高采样频率。
+        # 拔线并已确认关闭时，应用/锁屏切换不可能进一步关闭调试。
+        # 手动开启会触发 manual.v1 通知，下一轮立即恢复敏感规则的检查频率。
+        if [ "$usb" != 0 ] || [ "$UNPLUG_ADB_OFF" != 开启 ] || [ "$delay_pending" = 1 ] ||
+           [ "$verify" = retry ] || [ -e "$STATE_DIR/manual.v1" ]; then
+            if [ "$LOCK_CLOSE_ADB" = 开启 ] || [ "$idle_sec" != 0 ] ||
+               { [ "$APP_GUARD" = 开启 ] && [ -s "$APP_LIST_FILE" ]; }; then interval=1; fi
+        fi
+        if [ "$qs" != - ] || [ "$days" != all ]; then
+            sec=$(date +%S); sec=${sec#0}
+            case "$sec" in ''|*[!0-9]*) interval=1;;
+                *) if [ $((60-sec)) -lt "$interval" ]; then interval=$((60-sec));fi;;
+            esac
+        fi
+        if IFS=" ." read -r current_tick rest_tick < /proc/uptime;then :;else current_tick=$(ticks);fi
+        obs_deadline=0
+        if [ "$unified" = 1 ];then obs_deadline=0
+        elif [ -n "$obs_pid" ] && [ "$obs_ready" = 0 ];then obs_deadline=$((obs_since+5))
+        elif [ -z "$obs_pid" ];then obs_deadline=$obs_at;fi
+        for deadline in "$obs_deadline" "${resume_at:-0}" "${daemon_check:-0}" "$retry_at" "$due" "$until_tick" "${sample_next:-0}"; do
+            if [ "$deadline" -gt "$now" ] && [ $((deadline-current_tick)) -lt "$interval" ]; then interval=$((deadline-current_tick)); fi
+        done
+        [ "$interval" -gt 0 ] || return 0
+        msg=
+        if IFS= read -r -t "$interval" msg <&8; then
+            if [ "$msg" = USB ] && [ "$missed" = 1 ];then missed=0;event_mode "$channel";fi
+            if [ "$msg" = ADB_READY ];then
+                obs_ready=1
+                log "adb_observer=ready key=adb_enabled"
+                msg=ADB
+            fi
+            wake_reason=$msg
+            return
+        fi
+        if kill -0 "$event_pid" 2>/dev/null; then
+            # EOF 与子进程退出可能不同步，避免失效管道空转。
+            if [ "$(ticks)" -le "$current_tick" ];then sleep 0.2 2>/dev/null || sleep 1;fi
+            wake_reason=timeout;return
+        fi
+        exec 8<&-
+        wait "$event_pid" 2>/dev/null; event_rc=$?
+        event_failed exit "$event_rc"
+        return
+    fi
+    if [ "$obs_pipe" = 1 ];then
+        if IFS= read -r -t "$interval" msg <&6;then
+            if [ "$msg" = ADB_READY ];then
+                obs_ready=1
+                log "adb_observer=ready key=adb_enabled cable=poll"
+            fi
+            wake_reason=ADB
+        fi
+        return
+    fi
+    sleep "$interval"
+}
+manual_starting() {
+    [ -r "$STATE_DIR/manual.pending" ] && read -r mpid mtick < "$STATE_DIR/manual.pending" || return 1
+    case "$mpid:$mtick" in *[!0-9:]*|:*|*:) return 1;; esac
+    [ "$now" -le $((mtick+3)) ] && kill -0 "$mpid" 2>/dev/null
+}
+fast_checks=0
+check_at=0
+attempts=0
+retry_at=0
+verify=ok
 while true; do
     # 每一轮都重新读取配置，这样 WebUI 改开关后不用重启监听也能生效。
     load_config
@@ -121,16 +344,16 @@ while true; do
 
     usb=$(usb_state 2>/dev/null)
     [ "$usb" = "1" ] || usb=0
-    now=$(ticks)
+    # 若校准时才发现插拔，说明驱动漏发通知；自动缩短后续兜底间隔。
+    if [ "$event_running" = 1 ] && [ "$wake_reason" = timeout ] && [ -n "$prev_usb" ] && [ "$usb" != "$prev_usb" ]; then
+        missed=1
+        event_mode HYBRID
+        log "cable notification missed, using shorter fallback"
+    fi
+    if IFS=" ." read -r now rest_tick < /proc/uptime;then :;else now=$(ticks);fi
     [ -n "$now" ] || now=0
 
-    # 插拔状态变化时刷新一次 USB 功能缓存，供 WebUI 快速状态显示；
-    # 不放在每轮循环里，避免频繁启动 svc 造成卡顿。
-    if [ "$usb" != "$prev_usb" ]; then
-        usb_funcs=$(usb_functions_get)
-        usb_functions_cache_write "$usb_funcs"
-    fi
-
+    if [ "$event_running" = 1 ] && [ $((now-event_since)) -ge 60 ];then event_delay=2;fi
     # 应用保护：黑名单模式检查选中应用是否在前台；
     # 白名单模式只有选中应用在前台时才不触发保护。
     guard=0
@@ -181,7 +404,8 @@ while true; do
     else
         if [ "$prev_usb" = "1" ]; then
             # 拔线瞬间：若配置了延迟关闭 ADB，则进入等待状态。
-            if [ "$UNPLUG_DELAY" -gt 0 ] 2>/dev/null && [ "$AUTO_SWITCH" = "开启" ] && [ "$UNPLUG_ADB_OFF" = "开启" ] && [ "$(adb_get)" = "1" ]; then
+            if [ "$UNPLUG_DELAY" -gt 0 ] 2>/dev/null && [ "$AUTO_SWITCH" = "开启" ] && [ "$UNPLUG_ADB_OFF" = "开启" ] &&
+               { [ "$STOP_ADBD" = 开启 ] || [ "$(adb_get)" = "1" ]; }; then
                 unplug_pending=1
                 unplug_since="$now"
             else
@@ -238,41 +462,191 @@ while true; do
         session=none
     fi
     read_env
-    if [ "$usb" != "$prev_usb" ];then ctx_sig=;fi
+    if [ "$usb" != "$prev_usb" ];then
+        ctx_sig=
+        if [ "$usb" = 1 ];then
+            for old in "$STATE_DIR"/stop[12].*;do
+                [ -d "$old" ] && [ ! -L "$old" ] || continue
+                rm -f "$old/done";rmdir "$old" 2>/dev/null
+            done
+        fi
+    fi
     context_reason=
     if context_stop;then context_reason=$reason;fi
     decide
     if [ "$usb" = 0 ] && [ "${end_session:-0}" = 1 ]; then
         reason=unplug target=0 due=0
     fi
+    if force_active; then
+        reason=force_off target=0 due=0 delay_pending=0 unplug_pending=0
+    fi
     sig="$sig|$target|$reason|$due|$link|$session"
-    if [ "${close_retry:-0}" -gt 0 ] && [ "$now" -ge "$close_retry" ] && [ "$target" = 0 ];then prev_sig=;fi
-    # 只在 USB、保护、锁屏、超时、延迟或配置变化时执行 apply_state，
-    # 避免每 2 秒重复写入系统设置。
+    # 规则未变也要检查系统回弹。仅对关闭目标纠偏，手动开启保持到下一次规则变化。
+    changed=0
     if [ "$usb" != "$prev_usb" ] || [ "$guard" != "$prev_guard" ] || [ "$locked" != "$prev_lock" ] || [ "$sig" != "$prev_sig" ] || [ "$timeout_done" != "$prev_timeout" ] || [ "$delay_pending" != "$prev_delay" ]; then
+        changed=1
+        attempts=0
+        daemon_check=0
+        daemon_follow=0
+        stable_at=0
+        retry_at=0
+        fast_checks=2
+        verify=ok
+    fi
+    repair=0
+    recovered=0
+    sampled_adb=
+    if [ "$changed" = 0 ] && [ "$target" = 0 ] && { [ "$now" -ge "$check_at" ] || [ "$wake_reason" = CONFIG ] || [ "$wake_reason" = ADB ]; }; then
+        observed=$(adb_get)
+        sampled_adb=$observed
+        check_at=$((now+5))
+        # 线缆仍按原周期校准；近期拔线、手动覆盖和异常期间保留快速回读。
+        if [ "$event_running" = 1 ] && [ "$missed" = 0 ] && [ "$usb" = 0 ] &&
+           [ "$reason" = unplug ] && [ "$verify" = ok ] && [ "$observed" = 0 ] &&
+           [ "$attempts" = 0 ] && [ "$fast_checks" = 0 ] && [ "$stats_on" = 0 ] &&
+           [ "$LOCK_CLOSE_ADB" != 开启 ] && [ ! -s "$APP_LIST_FILE" ] &&
+           [ "$STOP_ADBD" != 开启 ] && [ ! -f "$STATE_DIR/manual.v1" ];then
+            check_at=$((now+29))
+        fi
+        if [ "$retry_at" -gt "$now" ] && [ "$retry_at" -lt "$check_at" ];then check_at=$retry_at;fi
+        if [ "$fast_checks" -gt 0 ]; then check_at=0; fi
+        override=
+        if [ -r "$STATE_DIR/manual.v1" ]; then read -r override ignored < "$STATE_DIR/manual.v1"; fi
+        if [ "$override" = 1 ] && [ "$observed" = 0 ]; then rm -f "$STATE_DIR/manual.v1"; fi
+        if manual_starting;then override=1;check_at=$((now+2));fi
+        if [ "$reason" = force_off ]; then override=; fi
+        if [ "$observed" = 0 ]; then
+            if [ "$verify" != ok ]; then recovered=1; fi
+            verify=ok
+            # 避免反复开关导致持续密集重试，连续稳定后才重置预算。
+            if [ "$now" -ge "${stable_at:-0}" ];then attempts=0; retry_at=0;fi
+        elif [ "$override" != 1 ] && [ "$now" -ge "$retry_at" ] &&
+             { [ "$observed" = 1 ] || [ "$verify" != ok ]; };then
+            if [ "$verify" = ok ];then global_log VERIFY "switch_changed expected=0 actual=${observed:-unknown} source=unknown wake=$wake_reason";fi
+            repair=1
+        fi
+    fi
+    if [ "$changed" = 1 ] || [ "$repair" = 1 ] || [ "$recovered" = 1 ]; then
         # USB 模式切换的辅助函数也有 target 变量，不允许污染裁决值。
         before_automatic=unknown
-        if [ "$stats_on" = 1 ]; then before_automatic=$(adb_get);fi
-        (apply_state "$usb" "$guard" "$locked" "$timeout_done" "$delay_pending" "$target")
-        rm -f "$STATE_DIR/manual.v1"
-        printf '%s %s %s %s %s %s %s\n' "$$" "$reason" "$target" "$due" "$link" "$session" "$(date +%s)" > "$DECISION.$$" && mv -f "$DECISION.$$" "$DECISION"
+        if [ "$stats_on" = 1 ]; then before_automatic=${sampled_adb:-$(adb_get)};fi
+        if [ "$changed" = 1 ]; then
+            if [ "$target" = 1 ] && [ "$(usb_state)" != 1 ];then prev_usb=;continue;fi
+            rm -f "$STATE_DIR/manual.v1"
+            if [ "$target" = 0 ];then
+                observed=${sampled_adb:-$(adb_get)}
+                log_close auto_before "$observed"
+                if [ "$(usb_state)" != "$usb" ];then continue;fi
+            fi
+            (apply_state "$usb" "$guard" "$locked" "$timeout_done" "$delay_pending" "$target")
+        elif [ "$repair" = 1 ]; then
+            # 不重复切换 USB 模式，也不把上一次拔线的重试带入新连接。
+            if [ "$(usb_state)" != "$usb" ] || [ -e "$MODDIR/disable" ] || [ -e "$MODDIR/remove" ]; then continue; fi
+            if [ "$reason" != force_off ] && [ -r "$STATE_DIR/manual.v1" ] && read -r latest stamp < "$STATE_DIR/manual.v1" && [ "$latest" = 1 ];then continue;fi
+            if [ "$reason" != force_off ] && manual_starting;then continue;fi
+            attempts=$((attempts+1))
+            global_log VERIFY "retry=$attempts target=0 before=${observed:-unknown}"
+            if [ $((attempts % 2)) = 0 ] && command -v cmd >/dev/null 2>&1; then
+                adb_write cmd 0 || :
+            else set_adb 0; fi
+        fi
         actual_after=$(adb_get)
-        if [ "$usb" = 0 ] && [ "$actual_after" = 0 ]; then end_session=0;fi
+        if [ "$STOP_ADBD" = 开启 ] && [ "$usb" = 0 ] && [ "$reason" = unplug ] &&
+           { [ "$actual_after" = 0 ] || [ "$attempts" = 3 ]; };then
+            daemon_check=$(( $(ticks)+1 ))
+            daemon_follow=1
+        fi
+        sampled_adb=$actual_after
+        verify=ok
+        if [ "$target" = 1 ] && [ "$actual_after" != 1 ];then
+            verify=failed
+            global_log VERIFY "enable_failed readback=${actual_after:-unknown}"
+        fi
+        if [ "$target" = 0 ]; then
+            check_at=0
+            if [ "$repair" = 1 ];then
+                stable_at=$((now+30))
+                case "$attempts" in 1|2) pause=0;;3) pause=10;;4) pause=30;;5) pause=90;;*) pause=300;;esac
+                retry_at=$(( $(ticks) + pause ))
+                [ "$pause" = 0 ] || global_log VERIFY "readback=${actual_after:-unknown} cooldown=${pause}s"
+                fast_checks=2
+            fi
+            log_close auto_after "$actual_after"
+            if [ "$actual_after" != 0 ]; then
+                if [ "$attempts" -ge 3 ]; then verify=failed; check_at=$((now+5))
+                else verify=retry; fast_checks=2; fi
+                log "close=$verify attempt=$attempts readback=${actual_after:-unknown}"
+            elif [ "$usb" = 0 ]; then end_session=0; fi
+            if [ "$verify" = failed ] || [ "$changed" = 1 ] || [ "$recovered" = 1 ];then
+                global_log DIAG "$(adb_diag | tr '\n' ' ')"
+            fi
+        fi
+        # 先完成回读，再原子发布同一轮的线缆、规则及验证结果。
+        printf '%s %s %s %s %s %s %s %s %s\n' "$$" "$reason" "$target" "$due" "$link" "$session" "$(date +%s)" "$usb" "$verify" > "$DECISION.$$" && mv -f "$DECISION.$$" "$DECISION"
         count_change "$before_automatic" "$actual_after"
         record_event "$reason" "$actual_after" "$usb"
         # apply_state 内部会重新加载配置，这里使用最新值记录日志
-        log "USB=$usb guard=$guard lock=$locked timeout=$timeout_done delay=$delay_pending rule=$reason"
+        log "USB=$usb guard=$guard lock=$locked timeout=$timeout_done delay=$delay_pending rule=$reason target=$target readback=${actual_after:-unknown} verify=$verify"
         prev_usb="$usb"
         prev_guard="$guard"
         prev_lock="$locked"
         prev_sig="$sig"
-        close_retry=0
-        if [ "$target" = 0 ] && [ "$actual_after" != 0 ]; then close_retry=$((now+10));fi
+        # 缓存原来在切换前写入，会一直显示旧的 adb 模式。
+        usb_functions_cache_write "$(current_usb_functions)"
         prev_timeout="$timeout_done"
         prev_delay="$delay_pending"
     fi
 
-    # 每 2 秒检查一次；这个间隔足够及时发现插拔，又不会明显耗电。
+    # 只恢复本次启动中本模块停止的服务。重试前重新经过规则裁决。
+    if [ "$changed" = 1 ];then resume_at=0;resume_count=0;fi
+    if [ -s "$STATE_DIR/adbd.stopped" ] && [ "$now" -ge "${resume_at:-0}" ];then
+        start_for=
+        if wifi_requested;then start_for=wireless
+        elif [ "$target" = 1 ] && [ "$usb" = 1 ];then start_for=auto;fi
+        if [ "${last_start:-}" != "$start_for" ];then resume_count=0;last_start=$start_for;fi
+        resume_at=0
+        if [ -n "$start_for" ] && [ "${resume_count:-0}" -lt 3 ];then
+            resume_count=$((resume_count+1))
+            if ! resume_owned_adbd "$start_for";then
+                case "$resume_count" in
+                    1) resume_at=$(( $(ticks)+1 ));;
+                    2) resume_at=$(( $(ticks)+3 ));;
+                    *) global_log ADBD "resume=$start_for limit=3 record=retained";;
+                esac
+            fi
+        else resume_at=$((now+30));fi
+    fi
+    # 沿用事件等待的超时，复查期间插线可以立即取消。
+    if [ "$STOP_ADBD" != 开启 ] || [ "$reason" != unplug ] || [ "$usb" != 0 ];then
+        daemon_check=0
+    elif [ "$now" -ge "${daemon_check:-0}" ];then
+        daemon_check=$((now+30))
+        if [ "${daemon_follow:-0}" = 1 ];then
+            daemon_follow=0
+            daemon_check=$((now+2))
+        fi
+        if [ ! -d "$STATE_DIR/stop2.$daemon_boot" ] && [ "$(diag_prop init.svc.adbd)" = running ];then
+            current_switch=${sampled_adb:-$(adb_get)}
+            if [ "$current_switch" = 0 ] || [ "$attempts" -ge 3 ];then
+                adbd_fallback auto 0 "$current_switch"
+            fi
+        fi
+    fi
     sample_stats
-    sleep 2
+    # 首轮先执行规则，避免 ART 冷启动延迟首次拔线保护。
+    if [ "$startup_pending" = 1 ];then
+        startup_pending=0
+        start_events || event_failed startup "$start_rc"
+    fi
+    # 先处理本轮拔线，再重连，避免握手超时拖慢关闭。
+    if [ "$event_running" = 0 ] && [ "$now" -ge "$event_at" ] && [ "$fast_checks" = 0 ];then
+        if start_events;then
+            if [ "$obs_pipe" = 1 ];then stop_observer;exec 6>&-;obs_pipe=0;fi
+            wake_reason=reconnect;continue
+        else event_failed restart "$start_rc";fi
+    fi
+    if [ "$unified" = 0 ] && { [ "$merged_failures" = 0 ] || [ "$compat" = 1 ] || [ "$event_running" = 1 ] || [ "$event_delay" -ge 16 ]; };then
+        monitor_settings
+    fi
+    wait_usb
 done

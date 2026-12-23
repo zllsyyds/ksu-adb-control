@@ -2,7 +2,9 @@
 
 [Download v2.0.0](https://github.com/zllsyyds/ksu-adb-control/releases/download/v2.0.0/disable_adb_inte-v2.0.0.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v2.0.0) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
 
-**Pre-release and CI builds** · [Download on Telegram @ksuadb](https://t.me/ksuadb)
+GitHub hosts stable releases only. Get preview and CI builds from [@ksuadb on Telegram](https://t.me/ksuadb).
+
+**2.1 preview** · The module listens for cable and USB debugging changes. If debugging turns back on after you unplug, it checks your rules again. Export the module log to troubleshoot. Force-stopping adbd is off by default and is skipped when wireless debugging is active or its state is unknown.
 
 Turn USB debugging on when you plug in your phone and off when you disconnect it. For a quick debugging session, choose a time limit or keep ADB on until you unplug. The module runs in the background on rooted Android devices. All controls live in the manager’s WebUI. No companion APK is required.
 
@@ -36,6 +38,6 @@ You can install over an older release. Export your settings first. Check the app
 
 Development focuses on Android 13 and later. The WebUI requires a manager with a working `ksu.exec` bridge. USB modes, network details, Bluetooth and foreground app detection depend on your ROM.
 
-Run `python3 scripts/build_zip.py` from the repository root. Installable ZIPs go to `dist/`. The in-app updater uses the versioned copy in `packages/`.
+Run `python3 scripts/build_zip.py` from the repository root. Installable ZIPs go to `dist/`. Only stable builds are copied to `packages/` for the WebUI updater. [Rebuild the listeners](docs/build.md)
 
 [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)

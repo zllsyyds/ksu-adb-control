@@ -138,9 +138,18 @@ policy_status() {
     printf 'DELAY=%s\nDATA_ONLY=%s\nQUIET_START=%s\nQUIET_END=%s\n' "$delay" "$data_only" "$qs" "$qe"
     [ "${alive:-1}" = 1 ] && [ -r "$DECISION" ] && [ -r "$WATCHER_PID_FILE" ] || return 0
     read -r daemon < "$WATCHER_PID_FILE" || return 0
-    read -r pid why want due_tick cable kind stamp < "$DECISION" || return 0
+    IFS= read -r line_now < "$DECISION" || return 0
+    read -r pid why want due_tick cable kind stamp decided_usb verify <<EOF
+$line_now
+EOF
+    # 读取系统设置期间发生插拔或后台决策更替时，不返回跨轮次的规则。
+    if [ "${snapshot_check:-0}" = 1 ] && { [ "$line_before" != "$line_now" ] || [ "$decided_usb" != "$usb" ]; }; then
+        echo PENDING=1
+        return 0
+    fi
     [ "$daemon" = "$pid" ] || return 0
     case "$due_tick" in ''|*[!0-9]*) return 0;; esac
+    printf 'VERIFY=%s\n' "${verify:-unknown}"
     remain=$((due_tick - $(ticks))); [ "$remain" -gt 0 ] || remain=0
     printf 'REASON=%s\nTARGET=%s\nREMAIN=%s\nLINK=%s\nSESSION=%s\nCHANGED=%s\n' "$why" "$want" "$remain" "$cable" "$kind" "$stamp"
 }
@@ -155,6 +164,7 @@ policy_cmd() {
             echo POLICY=1;;
         policy-status) policy_status;;
         session)
+            if force_active; then echo '请先解除强制关闭' >&2;return 1;fi
             watcher_needed && watcher_alive 0 && [ "$(usb_state)" = 1 ] && read -r daemon < "$WATCHER_PID_FILE" || return 1
             read_session "$daemon"
             deadline=0
@@ -237,7 +247,7 @@ sample_stats() {
     if [ -n "${last_sample:-}" ]; then elapsed_sample=$((now-last_sample));fi
     last_sample=$now
     [ "$elapsed_sample" -le 25 ] || elapsed_sample=0
-    active_adb=$(adb_get)
+    active_adb=${sampled_adb:-$(adb_get)}
     live_sec=0 seen_sec=0
     dayfile="$STATE_DIR/day.$today"
     if [ -r "$dayfile" ];then read -r live_sec seen_sec < "$dayfile" || return 1;fi

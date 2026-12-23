@@ -4,6 +4,12 @@
 
 [下载正式版](https://github.com/zllsyyds/ksu-adb-control/releases/latest) · [项目主页](https://github.com/zllsyyds/ksu-adb-control) · [提交反馈](https://github.com/zllsyyds/ksu-adb-control/issues)
 
+## 版本与更新
+
+GitHub 和 WebUI 只提供正式版更新。预发布版和 CI 版由维护者发在 [Telegram 频道 @ksuadb](https://t.me/ksuadb)。从频道下载 ZIP 后，直接在管理器里安装。切换版本前建议导出配置。
+
+2.1 预发布版会尝试在同一个进程里监听数据线和 USB 调试开关，设备不支持时自动回退。关闭自动开关后，首页仍可显示线缆状态。拔线后调试仍开启时，先检查临时调试和手动开启记录，再导出全局日志。强停 adbd 默认关闭，只有在确认无线调试未启用时才会尝试。
+
 ## 第一次使用
 
 在 KernelSU、Magisk 或 APatch 里安装 Release 附件中的模块 ZIP，按提示热安装或重启。打开 WebUI，在主页确认监听服务正在运行。接上可信电脑，观察数据线和 USB 调试状态，再拔线确认调试关闭。

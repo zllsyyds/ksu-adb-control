@@ -84,7 +84,7 @@ CR=$(printf '\r')
 # 参数：无
 # 返回：无（目录创建失败时静默忽略，后面读取配置会走默认值）
 ensure_data_dir() {
-    mkdir -p "$DATA_DIR" "$STATE_DIR" 2>/dev/null
+    [ -d "$STATE_DIR" ] || mkdir -p "$DATA_DIR" "$STATE_DIR" 2>/dev/null
     if [ ! -s "$CONFIG" ] && [ -s "$DATA_DIR/upgrade.last/config.prop" ] && grep -q '^AUTO_SWITCH=' "$DATA_DIR/upgrade.last/config.prop";then
         (umask 077; cp "$DATA_DIR/upgrade.last/config.prop" "$CONFIG.restore.$$" && mv -f "$CONFIG.restore.$$" "$CONFIG") || true
     fi
@@ -105,11 +105,13 @@ load_config() {
     PLUG_ADB_ON=开启
     UNPLUG_ADB_OFF=开启
     APP_GUARD=开启
+    has_mode_key=0
     USB_MODE=keep
     RESTORE_USB_MODE=关闭
     APP_GUARD_MODE=blacklist
     APP_GUARD_USB_MODE=keep
     LOCK_CLOSE_ADB=关闭
+    STOP_ADBD=关闭
     ADB_TIMEOUT=0
     PLUG_KEEP_AWAKE=关闭
     UNPLUG_DELAY=0
@@ -134,12 +136,13 @@ load_config() {
                 AUTO_SWITCH) AUTO_SWITCH="$cfg_val";;
                 PLUG_ADB_ON) PLUG_ADB_ON="$cfg_val";;
                 UNPLUG_ADB_OFF) UNPLUG_ADB_OFF="$cfg_val";;
-                USB_MODE) USB_MODE="$cfg_val";;
+                USB_MODE) has_mode_key=1; USB_MODE="$cfg_val";;
                 RESTORE_USB_MODE) RESTORE_USB_MODE="$cfg_val";;
                 APP_GUARD) APP_GUARD="$cfg_val";;
                 APP_GUARD_MODE) APP_GUARD_MODE="$cfg_val";;
                 APP_GUARD_USB_MODE) APP_GUARD_USB_MODE="$cfg_val";;
                 LOCK_CLOSE_ADB) LOCK_CLOSE_ADB="$cfg_val";;
+                STOP_ADBD) STOP_ADBD="$cfg_val";;
                 ADB_TIMEOUT) ADB_TIMEOUT="$cfg_val";;
                 PLUG_KEEP_AWAKE) PLUG_KEEP_AWAKE="$cfg_val";;
                 UNPLUG_DELAY) UNPLUG_DELAY="$cfg_val";;
@@ -168,6 +171,7 @@ load_config() {
     APP_GUARD_MODE=${APP_GUARD_MODE%"$CR"}
     APP_GUARD_USB_MODE=${APP_GUARD_USB_MODE%"$CR"}
     LOCK_CLOSE_ADB=${LOCK_CLOSE_ADB%"$CR"}
+    STOP_ADBD=${STOP_ADBD%"$CR"}
     ADB_TIMEOUT=${ADB_TIMEOUT%"$CR"}
     PLUG_KEEP_AWAKE=${PLUG_KEEP_AWAKE%"$CR"}
     UNPLUG_DELAY=${UNPLUG_DELAY%"$CR"}
@@ -199,6 +203,7 @@ load_config() {
         *) APP_GUARD_USB_MODE=keep ;;
     esac
     case "$LOCK_CLOSE_ADB" in 开启|关闭) ;; *) LOCK_CLOSE_ADB=关闭 ;; esac
+    case "$STOP_ADBD" in 开启|关闭) ;; *) STOP_ADBD=关闭 ;; esac
     case "$PLUG_KEEP_AWAKE" in 开启|关闭) ;; *) PLUG_KEEP_AWAKE=关闭 ;; esac
     case "$ADB_TIMEOUT" in 0?*) ADB_TIMEOUT=$(printf '%s' "$ADB_TIMEOUT" | sed 's/^0*//');; esac
     case "$ADB_TIMEOUT" in
@@ -216,7 +221,7 @@ load_config() {
 
     # 兼容旧配置：如果 config.prop 没有 USB_MODE 行，但旧版本开启了某个模式开关，
     # 就把它迁移为新的 USB_MODE 值，并写回配置文件一次（后续 WebUI 也能读到）。
-    if [ -f "$CONFIG" ] && ! grep -q '^USB_MODE=' "$CONFIG" 2>/dev/null; then
+    if [ -f "$CONFIG" ] && [ "$has_mode_key" = 0 ]; then
         legacy=keep
         [ "$AUTO_MTP" = "开启" ] && legacy=mtp
         [ "$legacy" = "keep" ] && [ "$AUTO_PTP" = "开启" ] && legacy=ptp
@@ -233,7 +238,7 @@ load_config() {
 
     # 开机卸载的内核模块名列表：默认 inte，支持空格/逗号分隔
     [ -n "$UNLOAD_MODULES" ] || UNLOAD_MODULES=inte
-    UNLOAD_MODULES=$(printf '%s' "$UNLOAD_MODULES" | tr ',' ' ')
+    case "$UNLOAD_MODULES" in *,*) UNLOAD_MODULES=$(printf '%s' "$UNLOAD_MODULES" | tr ',' ' ');;esac
 }
 
 # 是否还需要后台监听进程：
@@ -263,7 +268,17 @@ settings_cmd() {
 # 参数：无
 # 返回：通过标准输出打印 1、0 或空字符串。
 adb_get() {
-    settings_cmd get global adb_enabled 2>/dev/null | tr -d '\r\n '
+    adb_value=$(settings_cmd get global adb_enabled 2>/dev/null)
+    adb_value=${adb_value%"$CR"}
+    case "$adb_value" in *' '*) adb_value=$(printf '%s' "$adb_value" | tr -d ' ');;esac
+    case "$adb_value" in
+        0|1) printf '%s' "$adb_value";;
+        *) if command -v cmd >/dev/null 2>&1;then
+               adb_value=$(cmd settings get global adb_enabled 2>/dev/null | tr -d '\r\n ')
+               case "$adb_value" in 0|1) printf '%s' "$adb_value";;esac
+           fi;;
+    esac
+    return 0
 }
 
 # 读取当前开发者选项总开关状态（1/0/空字符串）。
@@ -273,11 +288,297 @@ dev_get() {
     settings_cmd get global development_settings_enabled 2>/dev/null | tr -d '\r\n '
 }
 
-# 写入 USB 调试开关状态；失败时静默忽略，由调用方稍后通过状态刷新确认。
-# 参数：$1 为 1（开启）或 0（关闭）。
-# 返回：无。
+# 只写模块运行事件，不抓 logcat。单个文件约 64 KiB，保留上一份。
+GLOBAL_LOG="$STATE_DIR/global.log"
+FORCE_FILE="$STATE_DIR/force_off.v1"
+# 完整诊断只在导出、诊断页和关闭验证时采集。绝不以 UID 推断 USB 是否可用。
+diag_prop() {
+    dp=$(getprop "$1" 2>/dev/null)
+    case "$dp" in ''|*[!a-zA-Z0-9_,.-]*) echo unknown;; *) printf '%.80s' "$dp";; esac
+}
+process_uid() {
+    case "$1" in ''|*[!0-9]*) echo unknown;return;;esac
+    duid=$(awk '/^Uid:/{print $3;exit}' "/proc/$1/status" 2>/dev/null)
+    case "$duid" in ''|*[!0-9]*) echo unknown;; *) echo "$duid";;esac
+}
+adb_diag() (
+    svcstate=$(diag_prop init.svc.adbd)
+    apid=unknown
+    for ap in $(pidof adbd 2>/dev/null);do
+        case "$ap" in ''|*[!0-9]*) continue;;esac
+        apid=$ap;break
+    done
+    wp=$(watcher_pid)
+    mode=off
+    if [ "$wp" = "$$" ] || watcher_matches "$wp"; then
+        mode=unknown
+        if [ -r "$STATE_DIR/events.mode" ] && read -r own val < "$STATE_DIR/events.mode" && [ "$own" = "$wp" ];then
+            case "$val" in READY|SYSFS|POLL|HYBRID) mode=$val;;esac
+        fi
+    else wp=;fi
+    printf 'MODULE_UID=%s\nWATCH_UID=%s\nEVENT_MODE=%s\nADBD_SERVICE=%s\nADBD_PID=%s\nADBD_UID=%s\nUSB_STATE=%s\nUSB_CONFIG=%s\n' \
+      "$(process_uid "$$")" "$(process_uid "$wp")" "$mode" "$svcstate" "$apid" "$(process_uid "$apid")" "$(diag_prop sys.usb.state)" "$(diag_prop sys.usb.config)"
+)
+log_close() (
+    global_log CHECK "phase=$1 switch=${2:-unknown} uid=$(process_uid "$$") service=$(diag_prop init.svc.adbd) usb=$(diag_prop sys.usb.state) config=$(diag_prop sys.usb.config)"
+)
+global_log() { (
+    [ -d "$STATE_DIR" ] || exit 0
+    umask 077
+    gl_size=$(wc -c 2>/dev/null < "$GLOBAL_LOG") || gl_size=0
+    if [ "${gl_size:-0}" -ge 65536 ]; then
+        mv -f "$GLOBAL_LOG" "$GLOBAL_LOG.1" 2>/dev/null || :
+    fi
+    printf '%s [%s] %.320s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" "$2" >> "$GLOBAL_LOG"
+) 2>/dev/null || :; }
+
+# 只在本次开机抑制自动开启；若 ROM 屏蔽 boot_id，使用 btime 作为启动标识。
+boot_token() {
+    if [ -r /proc/sys/kernel/random/boot_id ] && IFS= read -r bt_id < /proc/sys/kernel/random/boot_id && [ -n "$bt_id" ];then
+        printf '%s' "$bt_id"
+    else
+        awk '$1=="btime"{print $2; exit}' /proc/stat 2>/dev/null
+    fi
+}
+force_active() {
+    [ -s "$FORCE_FILE" ] || return 1
+    IFS= read -r held_boot < "$FORCE_FILE" || return 1
+    [ -n "$held_boot" ] && [ "$held_boot" = "$(boot_token)" ]
+}
+# 只记录状态码，不把系统异常里的路径、包名和其他原文写入日志。
+adb_write() {
+    write_method=$1
+    write_rc=0
+    if [ "$write_method" = cmd ]; then
+        write_reply=$(cmd settings put global adb_enabled "$2" 2>&1) || write_rc=$?
+    else
+        write_reply=$(settings_cmd put global adb_enabled "$2" 2>&1) || write_rc=$?
+    fi
+    case "$write_reply" in
+        *Permission*|*denied*|*SecurityException*|*not\ allowed*) write_status=denied;;
+        *Exception*|*Error*|*Failed*) write_status=error;;
+        *) case "$write_rc" in 0) write_status=sent;;127) write_status=missing;;*) write_status=error;;esac;;
+    esac
+    global_log ADB "uid=$(process_uid "$$") method=$write_method target=$2 rc=$write_rc result=$write_status"
+    [ "$write_status" = sent ]
+}
+# 同时保护安装、启动、快捷操作和监听器。最终成功与否由系统读回值决定。
+# USB 与无线共用 adbd。无法核实无线状态时不停止服务。
+wireless_clear() {
+    wifi_flag=$(settings_cmd get global adb_wifi_enabled 2>/dev/null) || return 1
+    [ "$wifi_flag" = 0 ] || return 1
+    for prop_name in persist.adb.tls_server.enable service.adb.tls.port service.adb.tcp.port persist.adb.tcp.port;do
+        port_val=$(getprop "$prop_name" 2>/dev/null) || return 1
+        case "$port_val" in ''|0|-1|false) ;; *) return 1;;esac
+    done
+}
+# 保留现场信息，只有模块停止过且后续规则请求开启时才恢复。
+wifi_requested() {
+    [ "$(settings_cmd get global adb_wifi_enabled 2>/dev/null)" = 1 ] && return 0
+    case "$(diag_prop persist.adb.tls_server.enable)" in 1|true) return 0;;esac
+    for prop in service.adb.tls.port service.adb.tcp.port persist.adb.tcp.port;do
+        port=$(diag_prop "$prop")
+        case "$port" in ''|*[!0-9]*|??????*) continue;;esac
+        if [ "$port" -gt 0 ] && [ "$port" -le 65535 ];then return 0;fi
+    done
+    return 1
+}
+resume_owned_adbd() (
+    owner_file="$STATE_DIR/adbd.stopped"
+    [ -s "$owner_file" ] || exit 0
+    read -r owner_boot ticket < "$owner_file" || exit 1
+    if [ "$owner_boot" != "$(boot_token)" ];then rm -f "$owner_file";exit 0;fi
+    reason_start=$1
+    case "$reason_start" in
+        wireless) wifi_requested || exit 1;;
+        auto|manual)
+            [ "$(adb_get)" = 1 ] && ! force_active || exit 1
+            if [ "$reason_start" = auto ];then
+                [ "$(usb_state)" = 1 ] && [ "$(watcher_pid)" = "$$" ] || exit 1
+                if [ -r "$STATE_DIR/manual.v1" ] && read -r act stamp < "$STATE_DIR/manual.v1" && [ "$act" = 0 ];then exit 1;fi
+            fi;;
+        *) exit 1;;
+    esac
+    [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] || exit 1
+    rc=observe
+    if [ "$(diag_prop init.svc.adbd)" = stopped ];then
+        setprop ctl.start adbd 2>/dev/null; rc=$?
+    fi
+    sleep 0.25 2>/dev/null || sleep 1
+    state_now=$(diag_prop init.svc.adbd)
+    pid_now=$(adbd_pid)
+    if [ "$state_now" = running ] && [ -n "$pid_now" ];then
+        sleep 0.15 2>/dev/null || sleep 1
+        if [ "$(diag_prop init.svc.adbd)" = running ] && [ "$(adbd_pid)" = "$pid_now" ];then
+            if read -r newer tag < "$owner_file" && [ "$newer:$tag" = "$owner_boot:$ticket" ];then
+                rm -f "$owner_file"
+            fi
+            global_log ADBD "resume=$reason_start rc=$rc verified=running pid=$pid_now"
+            exit 0
+        fi
+    fi
+    global_log ADBD "resume=$reason_start rc=$rc unconfirmed=$state_now pid=${pid_now:-unknown}"
+    exit 1
+)
+# 分开检查服务和进程。无线、开关状态不明确时不停止。
+adbd_pid() {
+    pids=$(pidof adbd 2>/dev/null) || return 1
+    case "$pids" in ''|0*|1|*[!0-9]*) return 1;; esac
+    printf '%s' "$pids"
+}
+adbd_fallback() (
+    [ "${STOP_ADBD:-关闭}" = 开启 ] || exit 0
+    source_kind=$1
+    initial_usb=$2
+    initial_switch=$3
+    skip_stop(){ global_log ADBD "source=$source_kind skip=$1";exit 0; }
+    case "$initial_switch" in 0|1) ;;*) skip_stop unknown_switch;;esac
+    [ "$(id -u 2>/dev/null)" = 0 ] || skip_stop not_root
+    boot=$(boot_token)
+    [ -n "$boot" ] || skip_stop unknown_boot
+    for round in 1 2;do
+        if [ "$source_kind" = auto ];then
+            [ "$round" = 1 ] || exit 0
+        elif [ "$round" = 1 ];then sleep 0.65 2>/dev/null || sleep 1
+        else sleep 1.25 2>/dev/null || sleep 2;fi
+        service_now=$(diag_prop init.svc.adbd)
+        if [ "$service_now" != running ];then
+            exit 0
+        fi
+        pid_before=$(adbd_pid) || skip_stop ambiguous_pid
+        wireless_clear || skip_stop wireless_or_unknown
+        sleep 0.25 2>/dev/null || sleep 1
+        load_config
+        [ "$STOP_ADBD" = 开启 ] && [ ! -e "$MODDIR/disable" ] && [ ! -e "$MODDIR/remove" ] || exit 0
+        if [ "$source_kind" = auto ];then
+            [ "$AUTO_SWITCH" = 开启 ] && [ "$UNPLUG_ADB_OFF" = 开启 ] && [ "$(watcher_pid)" = "$$" ] || skip_stop rule_changed
+        fi
+        if [ -r "$STATE_DIR/manual.v1" ] && read -r last stamp < "$STATE_DIR/manual.v1" && [ "$last" = 1 ];then skip_stop manual_on;fi
+        sw=$(adb_get)
+        case "$sw" in 0|1) ;;*) skip_stop unknown_switch;;esac
+        [ "$sw" != 1 ] || [ "$initial_switch" = 1 ] || skip_stop switch_changed
+        [ "$(diag_prop init.svc.adbd)" = running ] && [ "$(adbd_pid)" = "$pid_before" ] || skip_stop process_changed
+        [ "$(usb_state)" = "$initial_usb" ] || skip_stop cable_changed
+        wireless_clear || skip_stop wireless_changed
+        # 同一次断开共用两个原子名额，避免手动操作和监听器同时重复停止。
+        slot=$round
+        if [ "$initial_usb" = 0 ];then
+            slot=1
+            if ! mkdir "$STATE_DIR/stop1.$boot" 2>/dev/null;then
+                [ -f "$STATE_DIR/stop1.$boot/done" ] || exit 0
+                slot=2
+                mkdir "$STATE_DIR/stop2.$boot" 2>/dev/null || exit 0
+            fi
+        fi
+        # 最后检查拔插与无线状态。先持久化恢复信息，防止停止后监听被重启。
+        if [ "$(usb_state)" != "$initial_usb" ] || ! wireless_clear;then
+            if [ "$initial_usb" = 0 ];then rmdir "$STATE_DIR/stop$slot.$boot" 2>/dev/null || :;fi
+            skip_stop cable_or_wireless_changed
+        fi
+        owner_file="$STATE_DIR/adbd.stopped"
+        ticket="$$-$(ticks)-$slot"
+        (umask 077;printf '%s %s\n' "$boot" "$ticket" > "$owner_file.$$" && mv -f "$owner_file.$$" "$owner_file") || skip_stop no_recovery_record
+        setprop ctl.stop adbd 2>/dev/null; rc=$?
+        sleep 0.35 2>/dev/null || sleep 1
+        service_now=$(diag_prop init.svc.adbd)
+        actual_now=$(adb_get)
+        global_log ADBD "source=$source_kind attempt=$slot before=$sw pid=$pid_before stop_rc=$rc service=$service_now switch=${actual_now:-unknown}"
+        if [ "$initial_usb" = 0 ] && [ "$slot" = 1 ];then : > "$STATE_DIR/stop1.$boot/done" 2>/dev/null || :;fi
+        if [ "$rc" != 0 ] && [ "$service_now" = running ];then
+            if read -r old_boot old_ticket < "$owner_file" && [ "$old_ticket" = "$ticket" ];then rm -f "$owner_file";fi
+        fi
+        if ! wireless_clear;then
+            if wifi_requested;then
+                resume_owned_adbd wireless || resume_owned_adbd wireless || :
+            fi
+            exit 0
+        fi
+        [ "$slot" != 2 ] || exit 0
+    done
+    exit 0
+)
+
 set_adb() {
-    settings_cmd put global adb_enabled "$1" 2>/dev/null || true
+    if [ "$1" = 1 ] && force_active; then
+        global_log ADB "blocked=force_off"
+        return 0
+    fi
+    if ! adb_write settings "$1"; then
+        printf '%s adb_enabled=%s result=%s rc=%s\n' "$(date +%T)" "$1" "$write_status" "$write_rc" >> "$WATCHER_LOG" 2>/dev/null
+        if [ "$1" = 0 ] && command -v cmd >/dev/null 2>&1; then adb_write cmd 0 || :; fi
+    fi
+    return 0
+}
+
+# 恢复数据传输模式时剥离旧快照中的 adb 标记。只保留其他功能。
+without_adb() (
+    case "$1" in ''|*[!a-z_,]*) return 1;; esac
+    IFS=,
+    clean=
+    for fn in $1; do
+        case "$fn" in adb|none|'') continue;; esac
+        clean=${clean:+$clean,}$fn
+    done
+    printf '%s' "${clean:-none}"
+)
+
+# 仅用户点“强制关闭”且读回仍含 adb 时，尝试刷新公开的 USB 功能组合。
+# 不更改授权、无线调试、开发者选项，也不强停系统服务。
+current_usb_functions() {
+    live_funcs=$(getprop sys.usb.state 2>/dev/null)
+    case "$live_funcs" in ''|*[!a-z_,]*) usb_functions_get live;; *) printf '%s' "$live_funcs";; esac
+}
+force_close() {
+    token_now=$(boot_token)
+    [ -n "$token_now" ] || { echo '无法确认本次启动标识' >&2; return 1; }
+    (umask 077;printf '%s\n' "$token_now" > "$FORCE_FILE.$$" && mv -f "$FORCE_FILE.$$" "$FORCE_FILE") || return 1
+    rm -f "$STATE_DIR/manual.v1" "$STATE_DIR/connection.v1"
+    before=$(adb_get)
+    global_log FORCE "start adb=${before:-unknown} usb=$(usb_state)"
+    # 按回读结果尝试，不能把命令返回 0 当作开关已关闭。
+    for attempt in 1 2 3; do
+        force_active || return 1
+        if [ "$attempt" = 2 ] && command -v cmd >/dev/null 2>&1;then
+            adb_write cmd 0 || :
+        else
+            set_adb 0
+        fi
+        sleep 0.25 2>/dev/null || sleep 1
+        actual=$(adb_get)
+        global_log FORCE "attempt=$attempt readback=${actual:-unknown}"
+        if [ "$actual" = 0 ]; then
+            sleep 0.4 2>/dev/null || sleep 1
+            actual=$(adb_get)
+            [ "$actual" = 0 ] && break
+            global_log FORCE "rebound=${actual:-unknown}"
+        fi
+    done
+    funcs=$(current_usb_functions)
+    global_log FORCE "before_refresh adb=${actual:-unknown} funcs=${funcs:-unknown}"
+    case ",$funcs," in
+        *,adb,*)
+            clean_funcs=$(without_adb "$funcs")
+            case "$clean_funcs" in
+                none|mtp|ptp|midi|rndis|ncm|uvc|audio_source)
+                    if force_active;then
+                        usb_run_svc "$clean_funcs"; force_rc=$?
+                        global_log FORCE "usb_refresh=$clean_funcs rc=$force_rc"
+                        sleep 0.45 2>/dev/null || sleep 1
+                    fi;;
+                *) global_log FORCE "usb_refresh=skipped_custom_mode";;
+            esac;;
+    esac
+    actual=$(adb_get)
+    funcs=$(current_usb_functions)
+    if [ -z "$funcs" ] || [ "$funcs" = unknown ];then rm -f "$USB_FUNCS_CACHE_FILE";else usb_functions_cache_write "$funcs";fi
+    case "$actual" in
+        0) case ",$funcs," in *,adb,*) verdict=transport;; *,unknown,*|,,) verdict=setting_only;; *) verdict=off;; esac;;
+        1) verdict=still_on;;
+        *) verdict=unknown;;
+    esac
+    global_log FORCE "result=$verdict adb=${actual:-unknown} funcs=${funcs:-unknown}"
+    record_event force_off "${actual:-unknown}" "$(usb_state)"
+    printf 'ADB=%s\nFORCED=1\nRESULT=%s\n' "${actual:-unknown}" "$verdict"
 }
 
 # 写入开发者选项开关状态；失败时静默忽略。
@@ -302,7 +603,10 @@ usb_functions_get() {
 
     # 旧版 Android 或部分厂商不提供 svc usb getFunctions，回退读取 sys.usb.state/config。
     if [ -z "$out" ]; then
-        for prop in sys.usb.state sys.usb.config; do
+        # config 是请求值，验证时只接受实际状态或 svc 的返回。
+        props=sys.usb.state
+        if [ "${1:-}" != live ]; then props="$props sys.usb.config";fi
+        for prop in $props; do
             if command -v getprop >/dev/null 2>&1; then
                 out=$(getprop "$prop" 2>/dev/null | tr -d '\r\n ')
             elif [ -x /system/bin/getprop ]; then
@@ -328,7 +632,7 @@ usb_functions_match() {
     case ",$current," in *",$mode,"*) has_mode=1 ;; esac
     case ",$current," in *,adb,*) has_adb=1 ;; esac
     [ "$has_mode" = "1" ] || return 1
-    if [ "$adb_want" = "1" ] && [ "$has_adb" != "1" ]; then
+    if [ "$adb_want" != "$has_adb" ]; then
         return 1
     fi
     return 0
@@ -397,7 +701,7 @@ usb_functions_cache_write() {
     case "$val" in
         unknown|*[!a-z_,]*) return 0 ;;
     esac
-    printf '%s' "$val" > "$USB_FUNCS_CACHE_FILE" 2>/dev/null || true
+    printf '%s' "$val" > "$USB_FUNCS_CACHE_FILE.$$" && mv -f "$USB_FUNCS_CACHE_FILE.$$" "$USB_FUNCS_CACHE_FILE"
 }
 
 # 恢复自动切换前保存的 USB 功能列表；只有保存过原始值时才执行。
@@ -409,6 +713,12 @@ usb_restore_mode() {
         ''|*[!a-z_,]*) rm -f "$USB_PREV_FILE" 2>/dev/null; return 0 ;;
     esac
     current=$(usb_functions_get)
+    # 即使系统尚未完成关闭也不能从旧快照重新打开调试。
+    if [ "${block_adb:-0}" = 1 ] || force_active || [ "$(adb_get)" != 1 ]; then
+        saved_funcs=$prev
+        prev=$(without_adb "$prev") || return 0
+        if [ "$prev" != "$saved_funcs" ]; then global_log USB "restore stripped_adb target=$prev";fi
+    fi
     if [ "$current" = "$prev" ]; then
         rm -f "$USB_PREV_FILE" 2>/dev/null
         usb_method_record restore
@@ -423,8 +733,10 @@ usb_restore_mode() {
     fi
     if [ "$current" != "$prev" ]; then
         usb_run_cmd "$prev" || true
-        usb_run_unlocked "$prev" || true
-        usb_run_setprop "$prev" || true
+        if [ "$prev" != none ] && [ "$(usb_functions_get)" != "$prev" ]; then
+            usb_run_unlocked "$prev" || true
+            usb_run_setprop "$prev" || true
+        fi
     fi
     current=$(usb_functions_get)
     if [ "$current" = "$prev" ]; then
@@ -442,7 +754,7 @@ usb_apply_named_mode() {
     mode="$1"
     [ "$mode" != "keep" ] || return 0
     adb_state=$(adb_get)
-    if [ "$adb_state" = "1" ]; then
+    if [ "$adb_state" = 1 ] && [ "${block_adb:-0}" != 1 ] && ! force_active; then
         adb_want=1
         target="$mode,adb"
     else
@@ -639,6 +951,7 @@ export_dir() {
 # 参数：无
 # 返回：成功时打印 LOG=文件路径 并返回 0；失败返回 1。
 export_logs() {
+    umask 077
     ts=$(date '+%Y%m%d-%H%M%S')
     exp_dir=$(export_dir)
     mkdir -p "$exp_dir" 2>/dev/null || true
@@ -656,33 +969,23 @@ export_logs() {
         cat "$MODDIR/module.prop" 2>/dev/null
         echo
         echo "===== status ====="
-        sh "$MODDIR/bin/ctl.sh" status 2>/dev/null
+        sh "$MODDIR/bin/ctl.sh" status --full 2>/dev/null
         echo
-        echo "===== config.prop ====="
-        cat "$CONFIG" 2>/dev/null
-        echo
-        echo "===== applist.txt ====="
-        cat "$APP_LIST_FILE" 2>/dev/null
-        echo
-        echo "===== watcher.log ====="
-        tail -n 200 "$WATCHER_LOG" 2>/dev/null
-        echo
-        echo "===== configured kernel modules ====="
-        names=$(printf '%s' "$UNLOAD_MODULES" | tr ',' ' ')
-        [ -n "$names" ] || names=inte
-        for m in $names; do
-            case "$m" in
-                ''|*[!A-Za-z0-9_-]*) continue ;;
-            esac
-            if grep -q "^${m} " /proc/modules 2>/dev/null; then
-                echo "$m: loaded"
-            else
-                echo "$m: not loaded"
-            fi
+        echo "===== module log ====="
+        for gl in "$GLOBAL_LOG.1" "$GLOBAL_LOG";do
+            if [ -f "$gl" ];then cat "$gl";fi
         done
-    } >> "$out" 2>/dev/null
+        echo
+        echo "===== rules ====="
+        grep -E '^(AUTO_SWITCH|PLUG_ADB_ON|UNPLUG_ADB_OFF|STOP_ADBD|RESTORE_USB_MODE|USB_MODE|LOCK_CLOSE_ADB|APP_GUARD|ADB_TIMEOUT|UNPLUG_DELAY)=' "$CONFIG"
+        echo "===== watcher ====="
+        # 只导出已知格式的运行记录，不导出第三方错误原文和应用清单。
+        if [ -r "$WATCHER_LOG" ];then grep -E ' (USB=[01] guard=|close=|USB (event )?subscription|watcher (started|stopped))' "$WATCHER_LOG" | tail -n 100;fi
+        echo
+    } >> "$out" 2>/dev/null || return 1
+    [ -s "$out" ] || return 1
 
-    chmod 644 "$out" 2>/dev/null || true
+    chmod 600 "$out" 2>/dev/null || true
     echo "LOG=$out"
     return 0
 }
@@ -716,8 +1019,15 @@ apply_state() {
     fi
     [ -n "$locked" ] || locked=0
 
+    block_adb=0
+    if [ "${6:-}" = 0 ] || { [ "$locked" = 1 ] && [ "$LOCK_CLOSE_ADB" = 开启 ]; } ||
+       { [ "$guarded" = 1 ] && [ "$APP_GUARD" = 开启 ]; } ||
+       { [ "$state" = 0 ] && [ "$UNPLUG_ADB_OFF" = 开启 ] && [ "$delay_pending" != 1 ]; }; then block_adb=1; fi
     # 1) 锁屏关闭优先于所有 ADB 自动规则。
-    if [ "$LOCK_CLOSE_ADB" = "开启" ] && [ "$locked" = "1" ]; then
+    if force_active; then
+        block_adb=1
+        [ "$(adb_get)" = 0 ] || set_adb 0
+    elif [ "$LOCK_CLOSE_ADB" = "开启" ] && [ "$locked" = "1" ]; then
         [ "$(adb_get)" = "0" ] || set_adb 0
     elif [ "$guarded" = 1 ] && [ "$APP_GUARD" = 开启 ]; then
         [ "$(adb_get)" = 0 ] || set_adb 0
@@ -881,6 +1191,10 @@ app_guard_active() {
 # 参数：$1 为读取到的文本，如 1 / true / yes / connected / configured。
 # 返回：0 表示为开启/连接，1 表示否。
 value_is_on() {
+    case "$1" in
+        1|true|TRUE|yes|YES|on|ON|connected|CONNECTED|configured|CONFIGURED|usb_connected|USB_CONNECTED) return 0;;
+        0|false|FALSE|off|OFF|disconnected|DISCONNECTED|'') return 1;;
+    esac
     case "$(printf '%s' "$1" | tr 'A-Z' 'a-z')" in
         1|true|yes|on|connected|configured|usb_connected) return 0 ;;
     esac
@@ -1007,7 +1321,7 @@ usb_state() {
     fi
 
     # 3. sysfs 都不可用时用 dumpsys 兜底（兼容不同输出格式）
-    if dumpsys usb 2>/dev/null | grep -Eqi 'mUsbConnected=true|mConnected=true|usbconnected=true|connected=true|state=CONNECTED|state=CONFIGURED'; then
+    if dumpsys usb 2>/dev/null | grep -Eqi '(^|[^[:alnum:]_])((m?usbconnected|m?connected)[ :=]+true|state[ :=]+(CONNECTED|CONFIGURED))([^[:alnum:]_]|$)'; then
         echo 1
     else
         echo 0

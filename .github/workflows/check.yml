@@ -1,0 +1,16 @@
+name: 检查模块
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检查脚本及安装包
+        run: |
+          for f in *.sh bin/*.sh; do sh -n "$f"; done
+          bash -n scripts/build_events.sh
+          python3 -m py_compile scripts/*.py
+          python3 scripts/build_zip.py
+          python3 scripts/check_package.py

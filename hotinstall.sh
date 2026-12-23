@@ -117,6 +117,7 @@ fi
 . "$MODDIR/bin/common.sh"
 
 load_config
+global_log INSTALL "hotinstall 2.1.0-beta.2"
 
 # 按配置卸载内核模块（默认 inte 反作弊模块，失败忽略）
 unload_modules

@@ -3,7 +3,7 @@
 """把 GitHub Release 自动同步到 Telegram 频道 @ksuadb。
 
 【文件作用】
-GitHub Actions 在 Release 发布（含预发布和正式版）后执行本脚本：
+GitHub Actions 在正式版发布后执行本脚本：
 1. 读取 Release 信息与安装包；
 2. 从 ZIP 内 module.prop 读取 versionCode；
 3. 计算安装包 SHA256；
@@ -299,7 +299,13 @@ def main() -> int:
     dry_run = "--dry-run" in sys.argv or os.environ.get("DRY_RUN") == "1"
     release = load_release()
 
+    if (release.get("draft") or release.get("prerelease") or
+            not re.fullmatch(r"v[1-9]\d*\.\d+\.\d+", release.get("tag_name") or "")):
+        print("跳过非正式版")
+        return 0
     asset = select_asset(release)
+    if asset.get("name") not in ("disable_adb_inte.zip", "disable_adb_inte-" + release["tag_name"] + ".zip"):
+        raise ValueError("附件与正式版标签不一致")
     asset_name = str(asset.get("name") or "disable_adb_inte.zip")
 
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -310,6 +316,10 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="tg-release-") as temp_dir:
         asset_path = Path(temp_dir) / asset_name
         download_asset(asset, asset_path)
+        with zipfile.ZipFile(asset_path) as archive:
+            props = archive.read("module.prop").decode("utf-8").splitlines()
+            if "version=" + release["tag_name"] not in props or "id=disable_adb_inte" not in props:
+                raise ValueError("安装包版本或模块 ID 不匹配，已取消同步")
         version_code = read_version_code(asset_path)
         sha256 = sha256_file(asset_path)
         caption = build_caption(release, asset_name, version_code, sha256)
