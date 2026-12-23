@@ -2,6 +2,8 @@
 
 [Download v2.0.0](https://github.com/zllsyyds/ksu-adb-control/releases/download/v2.0.0/disable_adb_inte-v2.0.0.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v2.0.0) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
 
+**Pre-release and CI builds** · [Download on Telegram @ksuadb](https://t.me/ksuadb)
+
 Turn USB debugging on when you plug in your phone and off when you disconnect it. For a quick debugging session, choose a time limit or keep ADB on until you unplug. The module runs in the background on rooted Android devices. All controls live in the manager’s WebUI. No companion APK is required.
 
 <p align="center">

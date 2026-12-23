@@ -2,6 +2,8 @@
 
 [下载 v2.0.0](https://github.com/zllsyyds/ksu-adb-control/releases/download/v2.0.0/disable_adb_inte-v2.0.0.zip) · [更新记录](CHANGELOG.md) · [使用说明](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
 
+**预发布版与 CI 版下载** · [Telegram 频道 @ksuadb](https://t.me/ksuadb)
+
 插上数据线开始调试，拔掉就关。如果只是偶尔用 ADB，可以在主页选「10 分钟」或「直到拔线」，不用每次跑到系统设置里找开关。
 
 这是一个运行在已 Root 安卓设备上的模块。规则由后台脚本执行，设置都在管理器的 WebUI 里，关掉页面也能继续工作。**只需安装一个 ZIP，无需额外 APK。**
