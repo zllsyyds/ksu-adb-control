@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+"""离线核对许可正文、内联组件、源码标识及分发文件。上游版本变化时重新审核。"""
+import hashlib
+import sys
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from build_zip import ROOT, OUT_DIR, LICENSES, read_version, verify_licenses
+
+for path in ROOT.rglob('*'):
+    if path.suffix not in {'.js','.css','.py','.sh','.html','.java','.c'} or not path.is_file():
+        continue
+    rel = path.relative_to(ROOT)
+    if rel.parts[0] not in {'scripts','tests','bin','webroot'} and len(rel.parts)>1:
+        continue
+    spdx = 'MIT AND Apache-2.0' if str(rel) == 'webroot/index.html' else 'MIT'
+    if 'SPDX-License-Identifier: '+spdx not in path.read_text()[:2048]:
+        raise ValueError(f'{rel}: SPDX 声明不符')
+
+for doc in ['README.md','README_zh_en.md']:
+    for name in LICENSES:
+        assert f']({name})' in (ROOT/doc).read_text(), (doc, name)
+
+version = read_version(ROOT/'module.prop')
+with zipfile.ZipFile(OUT_DIR/f'disable_adb_inte-v{version}.zip') as z:
+    data = {n:z.read(n) for n in [*LICENSES,'webroot/index.html']}
+    verify_licenses(data)
+    for name, body in data.items():
+        assert body == (ROOT/name).read_bytes(), name
+        assert f'{hashlib.sha256(body).hexdigest()}  {name}' in z.read('files.sha256').decode().splitlines()
+    damaged = data.copy()
+    damaged['webroot/index.html'] = damaged['webroot/index.html'].replace(b'END OF TERMS AND CONDITIONS', b'', 1)
+    try:
+        verify_licenses(damaged)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('未发现页面里的许可正文被截断')
+    for name in LICENSES:
+        for replacement in (None,b'incomplete'):
+            broken = data.copy()
+            if replacement is None:
+                del broken[name]
+            else:
+                broken[name] = replacement
+            try:
+                verify_licenses(broken)
+            except (ValueError, KeyError):
+                continue
+            raise AssertionError('未拒绝缺失或错误正文 '+name)
+print('许可正文、第三方声明、SPDX、离线页面和安装包检查通过')

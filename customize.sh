@@ -48,7 +48,7 @@ if [ -z "${MODPATH:-}" ] || [ ! -f "$MODPATH/module.prop" ]; then
 fi
 
 # 安装包必须包含运行所需文件；缺少关键文件时尽早中止，避免装出一个不能启动的模块。
-for _adb_file in action.sh module.prop config.prop service.sh hotinstall.sh \
+for _adb_file in LICENSE THIRD_PARTY_NOTICES.md licenses/Apache-2.0.txt action.sh module.prop config.prop service.sh hotinstall.sh \
     uninstall.sh \
     bin/plus.sh bin/limits.sh bin/modes.sh bin/suite.sh bin/rules13.sh bin/runtime13.sh bin/integrity13.sh files.sha256 webroot/languages11.js webroot/suite.js webroot/suite.css bin/bridge.dex bin/observer.dex bin/events-aarch64.so bin/events-armv7a.so bin/events-x86_64.so bin/events-i686.so bin/events-riscv64.so bin/common.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/health.sh bin/policy.sh \
     webroot/index.html webroot/locales.js webroot/locales13.js webroot/controls-l10n.js webroot/controls.css webroot/controls.js \

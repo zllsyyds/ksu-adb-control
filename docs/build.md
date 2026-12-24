@@ -9,6 +9,7 @@
 ```sh
 python3 scripts/build_zip.py --sync
 python3 scripts/check_package.py
+python3 tests/licenses.py
 python3 tests/package.py
 ```
 
@@ -42,3 +43,10 @@ CHROMIUM="$(command -v google-chrome)" python3 tests/webui.py
 ```
 
 Linux 测试使用临时目录模拟 USB 插拔、无线调试、进程退出和配置迁移。浏览器测试使用模拟管理器。发版前仍需真机验证授权、重启、插拔、无线调试与不同管理器。检查工作流没有发布权限。
+
+
+## 分发许可
+
+构建器从仓库根目录读取 `LICENSE`、`THIRD_PARTY_NOTICES.md` 和 `licenses/Apache-2.0.txt`。每次构建会生成 WebUI 的离线许可区，并把三份文件及其校验值写入安装包。缺少正文或正文摘要不符时会停止构建。
+
+更新依赖或版权信息时，先核对上游发布包与修改记录，再同步修改声明和 `scripts/build_zip.py` 内的校验基准。Apache-2.0 英文正文取自 [Apache Software Foundation](https://www.apache.org/licenses/LICENSE-2.0.txt)。本次变更不重写已发布的历史 ZIP。

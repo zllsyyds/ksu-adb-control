@@ -69,3 +69,9 @@ python3 scripts/check_package.py
 ```
 
 [构建说明](docs/build.md) · [贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+
+## 开源许可
+
+项目自有代码采用 [MIT 许可证](LICENSE)，版权归 zllsyyds 所有。WebUI 内联了 weishu 的 [kernelsu 3.3.0](https://www.npmjs.com/package/kernelsu/v/3.3.0)，该部分采用 [Apache-2.0](licenses/Apache-2.0.txt)。来源和改动见[第三方开源声明](THIRD_PARTY_NOTICES.md)。
+
+主分支构建可在「设置 → 通用 → 关于模块 → 关于 ADB 智能控制」离线查看协议。已发布的 2.0.0 和 3.0.0 安装包没有附带这些文件，转发旧包时请一并提供上面三份文件。

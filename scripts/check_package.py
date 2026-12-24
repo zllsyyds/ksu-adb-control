@@ -2,7 +2,7 @@
 """逐项核对包内内容、安装器校验清单、权限、版本和历史正式包。"""
 from html.parser import HTMLParser
 import hashlib, stat, subprocess, zipfile
-from build_zip import ABIS, FILES, DIRS, ROOT, OUT_DIR, PACKAGES_DIR, metadata, manifest, sources
+from build_zip import ABIS, FILES, DIRS, ROOT, OUT_DIR, PACKAGES_DIR, metadata, manifest, sources, verify_licenses
 
 
 def verify(path, expected):
@@ -11,6 +11,7 @@ def verify(path, expected):
         if z.testzip() or len(names) != len(set(names)) or set(names) != set(FILES) | set(DIRS):
             raise ValueError('包内路径、重复条目或 CRC 异常')
         actual = {n: z.read(n) for n in FILES}
+        verify_licenses(actual)
         if actual['files.sha256'] != manifest(actual):
             raise ValueError('安装器摘要不匹配')
         for n in FILES:

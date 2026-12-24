@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """读取 module.prop 和模块清单，在 dist 中生成安装包。仅显式归档正式版时写入 packages。"""
-import argparse, hashlib, re
+import argparse, hashlib, html, re
 import stat
 import zipfile
 from pathlib import Path
@@ -11,7 +11,13 @@ OUT_DIR = ROOT / "dist"
 PACKAGES_DIR = ROOT / "packages"
 
 # 需要打入模块 ZIP 的文件及权限（不需要把 README、.github 等仓库文件打进去）
+LICENSES = {
+    "LICENSE": "MIT · ADB 智能控制",
+    "licenses/Apache-2.0.txt": "Apache-2.0 · kernelsu 3.3.0",
+    "THIRD_PARTY_NOTICES.md": "第三方声明 / Third-party notices",
+}
 FILES: dict[str, int] = {
+    **dict.fromkeys(LICENSES, 0o644),
     "files.sha256": 0o644,
     "bin/limits.sh": 0o644,
     "bin/modes.sh": 0o644,
@@ -64,7 +70,7 @@ FILES: dict[str, int] = {
 }
 HAS_EVENTS = True
 ABIS = ("aarch64", "armv7a", "i686", "x86_64", "riscv64")
-DIRS = ("bin/", "webroot/")
+DIRS = ("bin/", "webroot/", "licenses/")
 
 
 def metadata(raw):
@@ -97,6 +103,43 @@ def manifest(data):
                    for n in sorted(data) if n != 'files.sha256').encode()
 
 
+def render_licenses(page, data):
+    # WebView 未必能打开模块根目录。把同一份协议转成纯文本嵌入页面，离线也能读。
+    start, end = '<!-- LICENSES:START -->', '<!-- LICENSES:END -->'
+    source = page.decode()
+    if source.count(start) != 1 or source.count(end) != 1 or source.index(start) >= source.index(end):
+        raise ValueError('关于页面许可区标记异常')
+    sections = []
+    for name, title in LICENSES.items():
+        body = data[name].decode()
+        if not body.strip():
+            raise ValueError('空许可文件 ' + name)
+        sections.append(f'<details><summary>{html.escape(title)}</summary>'
+                        f'<pre tabindex="0" dir="ltr"><span>{html.escape(body)}</span></pre></details>')
+    return (source.partition(start)[0] + start + chr(10) + chr(10).join(sections)
+            + chr(10) + end + source.partition(end)[2]).encode()
+
+
+# 固定已审阅的文本，防止截断或误改。MIT 版权行变更时也需要重新确认。
+PINNED_LICENSES = {
+    'LICENSE': 'cffa6e1b746067486454b20020825e921d4d85227db4633acccc30330f634b5e',
+    'licenses/Apache-2.0.txt': 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30',
+}
+
+
+def verify_licenses(data):
+    for name, digest in PINNED_LICENSES.items():
+        if hashlib.sha256(data[name]).hexdigest() != digest:
+            raise ValueError(name)
+    notice = data['THIRD_PARTY_NOTICES.md'].decode()
+    page = data['webroot/index.html']
+    for phrase in ['kernelsu@3.3.0','weishu','Apache-2.0','__ksuLib']:
+        if phrase not in notice or phrase.encode() not in page.split(b'<!-- LICENSES:END -->')[-1]:
+            raise ValueError(phrase)
+    if 'modified by' not in page.decode() or render_licenses(page, data) != page:
+        raise ValueError('内联声明或离线协议缺失')
+
+
 def sources():
     data = {n: (ROOT / n).read_bytes() for n in FILES if n != 'files.sha256'}
     version, _ = metadata(data['module.prop'])
@@ -104,7 +147,8 @@ def sources():
                           f"var CURRENT_VERSION = 'v{version}';".encode(), data['webroot/index.html'])
     if count != 1:
         raise ValueError('WebUI 版本入口缺失或重复')
-    data['webroot/index.html'] = page
+    data['webroot/index.html'] = render_licenses(page, data)
+    verify_licenses(data)
     data['files.sha256'] = manifest(data)
     return data
 

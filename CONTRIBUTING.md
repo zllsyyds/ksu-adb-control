@@ -5,7 +5,9 @@
 ## 许可证
 
 本项目使用 [MIT License](LICENSE)。提交贡献即表示你同意你的贡献同样以 MIT License 发布。
-所有源码文件必须保留 `SPDX-License-Identifier: MIT` 许可证标识。
+自有源码使用 `SPDX-License-Identifier: MIT`。第三方代码保留原许可与署名。混合文件按实际组成标识，例如 `webroot/index.html` 使用 `MIT AND Apache-2.0`。
+
+引入或修改外部组件时，核对上游许可证、版权及 NOTICE 文件，在 [第三方开源声明](THIRD_PARTY_NOTICES.md) 记录来源、版本、使用位置和修改内容。同步更新打包清单和许可测试，运行 `python3 scripts/build_zip.py --sync` 更新离线正文与摘要，再运行 `python3 tests/licenses.py`。不要手工编辑生成区。
 
 ## 代码与注释规则
 

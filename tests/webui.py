@@ -24,6 +24,19 @@ with sync_playwright() as pw:
   for page in ('functions','records','settings','home','settings'):
    t.locator('[data-page='+page+']').first.click()
    assert t.evaluate('port31.scrollWidth <= port31.clientWidth + 1')
+  # 断网打开关于页面，逐字比对协议原文，包括开头的空行和尖括号。
+  t.context.set_offline(True)
+  t.get_by_text('关于模块',exact=True).first.click()
+  t.locator('#aboutRow').click()
+  for i,name in enumerate(['LICENSE','licenses/Apache-2.0.txt','THIRD_PARTY_NOTICES.md']):
+   item = t.locator('#licenseInfo details').nth(i)
+   item.locator('summary').click()
+   assert item.locator('pre').is_visible()
+   assert item.locator('pre').text_content() == (Path(__file__).resolve().parents[1]/name).read_text()
+   assert t.locator('#aboutModal .modal-panel').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+   item.locator('summary').click()
+  t.locator('#aboutClose').click()
+  t.context.set_offline(False)
   t.locator('[data-settings-tab=appearance]').click()
   t.locator('[data-look=motion]').first.click()
   t.locator('#scroll29 + span').click()
@@ -59,6 +72,8 @@ with sync_playwright() as pw:
   t.evaluate("languageSelect.value='en';languageSelect.dispatchEvent(new Event('change'))")
   t.wait_for_function("document.documentElement.lang==='en'")
   assert t.evaluate("Array.from(document.querySelectorAll('[data-module-version]')).every(el=>el.textContent.startsWith(window.ADB_MODULE_VERSION+' ') && !el.textContent.includes('正式版'))")
+  assert t.locator('#licenseHeading').text_content()=='Open source licenses'
+  assert t.locator('#licenseInfo pre').nth(1).text_content()==(Path(__file__).resolve().parents[1]/'licenses/Apache-2.0.txt').read_text()
   assert not errors,errors
   print(width,'导航、滚动条和更新检查通过')
   t.close()

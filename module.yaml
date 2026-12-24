@@ -13,7 +13,6 @@ metamodule: false
 authors:
   - name: zllsyyds
     url: https://github.com/zllsyyds
-  - name: deepseekv4.1Flash
 compatibility:
   # 监听器构建下限为 API 23；主要适配 Android 13+，低版本按能力降级。
   androidMinApi: 23

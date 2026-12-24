@@ -397,7 +397,7 @@
 
 **新增**
 - WebUI 右上角新增「关于」入口按钮，与主题切换按钮并排。
-- 「关于」弹窗展示开发者信息（zllsyyds）、贡献者信息（deepseekv4.1Flash）和仓库地址（https://github.com/zllsyyds/ksu-adb-control）。
+- 「关于」弹窗展示开发者信息（zllsyyds）和仓库地址（https://github.com/zllsyyds/ksu-adb-control）。
 - 弹窗支持点击关闭按钮、点击遮罩、按 Esc 关闭，并锁定背景滚动。
 
 **文档**
@@ -546,7 +546,7 @@
    - `v0.2.2`：`disable_adb_inte-v0.2.2.zip`
    - `v0.2.3`：`disable_adb_inte-v0.2.3.zip`、`disable_adb_inte.zip`
 6. README 增加“历史版本”表格，链接到各版本 Release。
-7. README 增加“贡献者”区块，加入 `deepseekv4.1Flash`。
+7. README 增加“贡献者”区块。
 8. 用户反馈安装后仍需重启；按 KernelSU 官方热安装文档修复，发布 v0.2.4。
 9. 将 `v0.1.0`–`v0.2.4` 全部 Release 标记为 Pre-release，并取消 Latest 标记，明确当前均非正式版。
 10. 按用户要求，将所有版本统一改为 `0.x.y` 形式：`v0.1.0`、`v0.2.0`、`v0.2.1`、`v0.2.2`、`v0.2.3`、`v0.2.4`；同步更新标签、Release、安装包文件名与文档。

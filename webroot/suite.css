@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* 子菜单样式。控制二级菜单和表单布局。弹性换行用来避免长标题把按钮挤到屏幕外。 */
 .suite .sx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .suite .sx span{flex:1;min-width:0}
