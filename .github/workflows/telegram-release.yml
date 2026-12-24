@@ -22,8 +22,8 @@ concurrency:
 
 jobs:
   publish:
-    # v2.0.0 仅在 GitHub 发布，其余版本和手动补发保持原样。
-    if: github.event_name != 'release' || (!github.event.release.prerelease && github.event.release.tag_name != 'v2.0.0')
+    # v2.0.0 和 v3.0.1 仅在 GitHub 发布，其余版本和手动补发保持原样。
+    if: github.event_name != 'release' || (!github.event.release.prerelease && github.event.release.tag_name != 'v2.0.0' && github.event.release.tag_name != 'v3.0.1')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

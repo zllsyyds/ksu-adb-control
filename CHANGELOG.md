@@ -2,7 +2,7 @@
 
 [下载最新正式版](https://github.com/zllsyyds/ksu-adb-control/releases/latest) · [使用说明](docs/description.md)
 
-## 未发布
+## v3.0.1
 
 - 重新整理外观译文和历史来源记录，补齐离线许可文件。
 - 修复频道同步可能选错附件的问题，发送前校验下载内容。

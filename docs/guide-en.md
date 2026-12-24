@@ -1,4 +1,4 @@
-# ADB Control 3.0.0 · User guide
+# ADB Control 3.0.1 · User guide
 
 [Overview](../README_zh_en.md) · [简体中文](description.md) · [Stable downloads](https://github.com/zllsyyds/ksu-adb-control/releases/latest) · [Preview and CI builds](https://t.me/ksuadb)
 
@@ -8,7 +8,7 @@ A fresh install enables USB debugging on cable connection and disables it immedi
 
 **Boot actions run independently of the automatic switch.** By default the module tries to disable USB debugging and Developer options at boot and unload the kernel module named `inte`. If you rely on either, review the boot options in Features. Plugging in a cable does not automatically turn on the Developer options master switch.
 
-Export your settings before upgrading. Install `disable_adb_inte-v3.0.0.zip` in KernelSU, Magisk or APatch over the existing version. Follow the manager’s reboot prompt. The installer blocks an in-place downgrade when it detects a higher installed version code.
+Export your settings before upgrading. Install `disable_adb_inte-v3.0.1.zip` in KernelSU, Magisk or APatch over the existing version. Follow the manager’s reboot prompt. The installer blocks an in-place downgrade when it detects a higher installed version code.
 
 ## Check your first connection
 

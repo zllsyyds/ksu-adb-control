@@ -11,8 +11,9 @@
 - [09affee](https://github.com/zllsyyds/ksu-adb-control/tree/09affee) 的更新说明记载复用 CustomMyKeymint 设置译文。[cb16dc5](https://github.com/zllsyyds/ksu-adb-control/commit/cb16dc5) 删除说明时词典未变。无法从记录锁定当时采用的上游文件和授权范围。此次重写通用设置词条，不追溯改变旧包的许可。
 - Android 系统接口、管理器和设备命令属于运行环境。Actions、Playwright、requests 和 Android 构建工具用于测试、同步或编译，未作为独立依赖装入模块。
 
+- 维护者确认，署名为 deepseekv4.1Flash 的 42 次提交由本人使用工具完成，GitHub 未关联账号。其余 14 次提交关联 zllsyyds。该确认说明提交者身份，外部素材来源仍需单独核查。
+
 ## 仍需原始材料确认
 
-- 42 次提交使用 deepseekv4.1Flash 署名，未关联 GitHub 账号。其余 14 次关联 zllsyyds。署名本身无法说明代码的创作过程，需维护者确认原始来源。
 - 早期 README 图标、9d11bb4 引入的 icon.png 和内联图形缺少逐项创作记录。没有据此给第三方素材重新指定许可。
 - aa995d8 引入的二进制随后回退，1be3847 再次包含 DEX 和原生程序。仓库有构建源文件，但缺少每个历史产物的完整工具链、构建记录与可复现证明。文件哈希一致只能说明文件内容相同。

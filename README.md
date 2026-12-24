@@ -1,6 +1,6 @@
 # ADB 智能控制
 
-[下载 v3.0.0 正式版](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.0/disable_adb_inte-v3.0.0.zip) · [本次更新](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.0) · [使用说明与排查](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
+[下载 v3.0.1 正式版](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.1/disable_adb_inte-v3.0.1.zip) · [本次更新](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.1) · [使用说明与排查](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
 
 插上电脑时打开 USB 调试，拔掉线就关。换线时想让调试开关保持开启，可以留几秒宽限时间。只想临时用一次，在主页选「10 分钟」或「直到拔线」就行。
 
@@ -39,6 +39,10 @@
 
 找不到某项时，先把功能页的筛选切到「专家 · 全部功能」，再搜关键词。常用项目可以置顶。
 
+## 3.0.1 维护更新
+
+补齐离线许可和译文来源说明，修复更新包校验与版本检查。已有配置可保留，升级前建议导出备份。
+
 ## 3.0.0 改了什么
 
 - **插拔和调试开关一起监听。** 拔线后如果别的应用又把 USB 调试打开，模块会重新判断当前规则。系统不提供事件时，改用定时复查。关闭自动监听后，主页仍可查看线缆状态。
@@ -74,6 +78,6 @@ python3 scripts/check_package.py
 
 项目自有代码采用 [MIT 许可证](LICENSE)，版权归 zllsyyds 所有。WebUI 内联了 weishu 的 [kernelsu 3.3.0](https://www.npmjs.com/package/kernelsu/v/3.3.0)，该部分采用 [Apache-2.0](licenses/Apache-2.0.txt)。来源和改动见[第三方开源声明](THIRD_PARTY_NOTICES.md)。
 
-主分支构建可在「设置 → 通用 → 关于模块 → 关于 ADB 智能控制」离线查看协议。已发布的 1.0.0、1.0.1、2.0.0 和 3.0.0 安装包没有附带这些文件，转发旧包时请一并提供上面三份文件。
+从 3.0.1 起可在「设置 → 通用 → 关于模块 → 关于 ADB 智能控制」离线查看协议。已发布的 1.0.0、1.0.1、2.0.0 和 3.0.0 安装包没有附带这些文件，转发旧包时请一并提供上面三份文件。
 
 [历史来源与旧版校验值](docs/provenance.md)

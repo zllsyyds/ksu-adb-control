@@ -1,4 +1,4 @@
-# ADB 智能控制 3.0.0 使用说明
+# ADB 智能控制 3.0.1 使用说明
 
 [项目首页](../README.md) · [English guide](guide-en.md) · [正式版下载](https://github.com/zllsyyds/ksu-adb-control/releases/latest) · [预发布与 CI](https://t.me/ksuadb)
 
@@ -17,7 +17,7 @@
 
 **开机行为单独生效。** 如果你平时需要保留开发者选项，或正在用 `inte`，请在「功能」里搜索「开机行为」，关闭不需要的项目。仅关掉自动开关不会取消开机操作。
 
-下载 `disable_adb_inte-v3.0.0.zip`，在 KernelSU、Magisk 或 APatch 中从本地安装。支持热安装时按管理器提示操作，其他情况重启。升级前先备份，直接覆盖安装。安装器检测到现有版本码更高时会阻止降级。
+下载 `disable_adb_inte-v3.0.1.zip`，在 KernelSU、Magisk 或 APatch 中从本地安装。支持热安装时按管理器提示操作，其他情况重启。升级前先备份，直接覆盖安装。安装器检测到现有版本码更高时会阻止降级。
 
 ## 2. 确认插拔正常
 

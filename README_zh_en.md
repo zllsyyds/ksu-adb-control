@@ -1,6 +1,6 @@
 # ADB Control
 
-[Download v3.0.0](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.0/disable_adb_inte-v3.0.0.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.0) · [User guide](docs/guide-en.md) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
+[Download v3.0.1](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.1/disable_adb_inte-v3.0.1.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.1) · [User guide](docs/guide-en.md) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
 
 Turn USB debugging on when you connect a cable and off when you unplug it. Set a short delay if you often swap cables. For a one-off session, choose 10 minutes or keep debugging on until you unplug.
 
@@ -39,6 +39,10 @@ Install the ZIP on a rooted Android device with KernelSU, Magisk or APatch. Conf
 
 If a setting is missing, switch the feature filter to show all features and search again. Pin frequently used settings for faster access.
 
+## 3.0.1 maintenance update
+
+Includes offline licenses, revised translations and improved package and version checks. Back up your settings before updating in place.
+
 ## Changes since 2.0.0
 
 - A single listener watches cable events and changes to the USB debugging switch. If an app turns debugging back on after you unplug, the module checks your rules again. It falls back to periodic checks when events are unavailable. You can still check cable status on the home page with automatic switching off.
@@ -74,6 +78,6 @@ python3 scripts/check_package.py
 
 The project's own code is copyright zllsyyds and licensed under [MIT](LICENSE). The WebUI embeds a modified copy of [kernelsu 3.3.0](https://www.npmjs.com/package/kernelsu/v/3.3.0) by weishu under [Apache-2.0](licenses/Apache-2.0.txt). See [third-party notices](THIRD_PARTY_NOTICES.md) for the source and modifications.
 
-Builds from main include offline license texts in Settings → General → About. The original 1.0.0, 1.0.1, 2.0.0 and 3.0.0 ZIPs did not include these files. Please supply all three documents when redistributing those builds.
+Starting with 3.0.1, builds include offline license texts in Settings → General → About. The original 1.0.0, 1.0.1, 2.0.0 and 3.0.0 ZIPs did not include these files. Please supply all three documents when redistributing those builds.
 
 [Source history and archive checksums (Chinese)](docs/provenance.md)
