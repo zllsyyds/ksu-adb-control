@@ -17,3 +17,9 @@ We minified and embedded the JavaScript library in the WebUI. We adapted command
 
 分发模块时，请保留适用的版权和许可声明，并随包提供 LICENSE、本文件及 licenses/Apache-2.0.txt。
 When redistributing the module, retain applicable copyright and attribution notices and include LICENSE, this file and licenses/Apache-2.0.txt.
+
+## 历史翻译 / Historical translations
+
+v0.7.0 的更新记录提到复用了 CustomMyKeymint 的设置译文。原始版本、具体词条和适用许可缺少记录。本次重新编写了 22 份词典中的 31 个通用设置词条，常用词可能相同。历史记录见 https://github.com/zllsyyds/ksu-adb-control/blob/main/docs/provenance.md
+
+The v0.7.0 changelog credited CustomMyKeymint for settings translations. The revision, exact scope and license were not recorded. We rewrote 31 settings entries across 22 dictionaries. Common terms may coincide.

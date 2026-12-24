@@ -74,4 +74,6 @@ python3 scripts/check_package.py
 
 The project's own code is copyright zllsyyds and licensed under [MIT](LICENSE). The WebUI embeds a modified copy of [kernelsu 3.3.0](https://www.npmjs.com/package/kernelsu/v/3.3.0) by weishu under [Apache-2.0](licenses/Apache-2.0.txt). See [third-party notices](THIRD_PARTY_NOTICES.md) for the source and modifications.
 
-Builds from main include offline license texts in Settings → General → About. The original 2.0.0 and 3.0.0 ZIPs did not include these files. Please supply all three documents when redistributing those builds.
+Builds from main include offline license texts in Settings → General → About. The original 1.0.0, 1.0.1, 2.0.0 and 3.0.0 ZIPs did not include these files. Please supply all three documents when redistributing those builds.
+
+[Source history and archive checksums (Chinese)](docs/provenance.md)

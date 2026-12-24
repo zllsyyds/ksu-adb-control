@@ -38,7 +38,6 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-import requests
 
 # Telegram 单条媒体消息 caption 的硬限制是 1024 个字符。
 MAX_CAPTION = 1024
@@ -88,6 +87,7 @@ def load_release() -> dict[str, Any]:
         raise RuntimeError("缺少 RELEASE_TAG，无法查询 Release")
 
     url = f"https://api.github.com/repos/{repo}/releases/tags/{tag}"
+    import requests
     response = requests.get(url, headers=_github_headers(), timeout=30)
     if response.status_code != 200:
         raise RuntimeError(
@@ -99,34 +99,24 @@ def load_release() -> dict[str, Any]:
 def select_asset(release: dict[str, Any]) -> dict[str, Any]:
     """选择版本化安装包，避免重复上传固定文件名安装包。"""
     assets = release.get("assets") or []
+    for name in ("disable_adb_inte-" + release["tag_name"] + ".zip", "disable_adb_inte.zip"):
+        for asset in assets:
+            if asset.get("name") == name:
+                return asset
+    raise RuntimeError("没有找到该版本的模块附件")
 
-    versioned = [
-        asset
-        for asset in assets
-        if re.fullmatch(r"disable_adb_inte-v.+\.zip", asset.get("name", ""))
-    ]
-    if versioned:
-        return versioned[0]
 
-    zips = [
-        asset
-        for asset in assets
-        if asset.get("name", "").endswith(".zip")
-        and asset.get("name") != "disable_adb_inte.zip"
-    ]
-    if zips:
-        return zips[0]
-
-    fixed = [
-        asset
-        for asset in assets
-        if asset.get("name") == "disable_adb_inte.zip"
-    ]
-    if fixed:
-        return fixed[0]
-
-    names = ", ".join(asset.get("name", "?") for asset in assets) or "（无附件）"
-    raise RuntimeError(f"Release 中没有可发送的 ZIP 安装包：{names}")
+def verify_download(asset, path):
+    if asset.get("size") is not None and path.stat().st_size != asset["size"]:
+        raise ValueError("附件大小不符")
+    digest = sha256_file(path)
+    if asset.get("digest") and asset["digest"] != "sha256:" + digest:
+        raise ValueError("附件摘要不符")
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)) or archive.testzip() is not None:
+            raise ValueError("安装包存在重复路径或损坏文件")
+    return digest
 
 
 def download_asset(asset: dict[str, Any], destination: Path) -> None:
@@ -140,6 +130,7 @@ def download_asset(asset: dict[str, Any], destination: Path) -> None:
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
+    import requests
     with requests.get(url, headers=headers, stream=True, timeout=(30, 120)) as response:
         if response.status_code != 200:
             raise RuntimeError(
@@ -266,6 +257,7 @@ def send_to_telegram(
     for attempt in range(1, 4):
         try:
             with asset_path.open("rb") as document:
+                import requests
                 response = requests.post(
                     url,
                     data={"chat_id": chat_id, "caption": caption},
@@ -316,12 +308,12 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="tg-release-") as temp_dir:
         asset_path = Path(temp_dir) / asset_name
         download_asset(asset, asset_path)
+        sha256 = verify_download(asset, asset_path)
         with zipfile.ZipFile(asset_path) as archive:
             props = archive.read("module.prop").decode("utf-8").splitlines()
             if "version=" + release["tag_name"] not in props or "id=disable_adb_inte" not in props:
                 raise ValueError("安装包版本或模块 ID 不匹配，已取消同步")
         version_code = read_version_code(asset_path)
-        sha256 = sha256_file(asset_path)
         caption = build_caption(release, asset_name, version_code, sha256)
 
         if dry_run:

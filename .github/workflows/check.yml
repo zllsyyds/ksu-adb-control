@@ -19,7 +19,10 @@ jobs:
           git diff --exit-code -- files.sha256 webroot/index.html packages
           python3 tests/package.py
       - name: 校验源码、WebUI 和分发包的开源许可
-        run: python3 tests/licenses.py
+        run: |
+          python3 tests/licenses.py
+          node tests/locales.js
+          python3 tests/release.py
       - name: 配置迁移与恢复
         run: python3 tests/linux/integrity13_migration.py
       - name: 插拔、监听异常退出与恢复

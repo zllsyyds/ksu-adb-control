@@ -1,0 +1,1040 @@
+{
+  "history": [
+    {
+      "commit": "a6e73aa9136ea2a396d0050a65166572af10032d",
+      "tree": "11dca9fbbbeeffe4d6d365b5112cf86edf4f42fb",
+      "changed": {
+        "module.prop": "1f2635f0ac6c927f54cbf6ac326f29e5b9ecb4fdca0c1a6ca42026cbd88edd77",
+        "service.sh": "d570a2963aaccd30f046694116cdf0bbee9ebc3d290b0b97f32d990a755cdd66"
+      }
+    },
+    {
+      "commit": "863c16826a642c1297f4d8e2b0c6eef3473987a5",
+      "tree": "03f27b68c036d292e2d1d310818f8b00c8d8bdb0",
+      "changed": {
+        "bin/common.sh": "b3a715f7342fa6e91756875edce3efab9b438dc1c098d1c95b1e3567118cd06b",
+        "bin/ctl.sh": "37bd054f695865eade7a8940c2e23b5432598089807050f562d49d17b50bab85",
+        "bin/usb_watch.sh": "ad7b8c0149957828be9a50cc4bd734cdde4de1b745d6fcbf17bea43ddc2ce7e0",
+        "config.prop": "df4d98905bf541250416dfb4e179e063a0f115c479a3e2d9878bfe98cd0dbd3d",
+        "customize.sh": "21bcb9f966e279d12c628b391ca451e0fa25991bc577043c0e1656277ce0f062",
+        "module.prop": "d146cbf3639ffbb433261f9503e81a3ec7c6d929d62d3cd68ad8776bd43cea3d",
+        "webroot/index.html": "81c71e1c5d580ec2e95c6627846f071e8c38abb8011b1cd46e39abc8c5ebe26d"
+      }
+    },
+    {
+      "commit": "b90a859d46529e01216d33c86cf94f8e8e6800be",
+      "tree": "3c369647edbf07bd4a97cc2a67ceb6ef27dab6be",
+      "changed": {
+        "bin/common.sh": "d5b60466de763d30fabc95c5131ab895e4468f883070c28e8da79d6b6127114d",
+        "config.prop": "a8245ebca4609460a2c96bfd0ab231cd3ecdfc071c9b314a7c53e27aafd1106b",
+        "module.prop": "0a36c0f7685e82bc4225576f8fcda0be9899ba2dd1d1602b57465695d3c1d071",
+        "webroot/index.html": "7fc06dbe568eb10e5ea192558c9f6a2a8af08f84721743a13751e1cd70783c6b"
+      }
+    },
+    {
+      "commit": "d8167d4f1d400e4c9ca8e0d2ef07d7f46ac0368a",
+      "tree": "e6b0b66bb64c0b480c5b1a50ceef782b0ff565e4",
+      "changed": {
+        "module.prop": "0779d5a1ffc3fb87255e1e20f34e4ef6993606454441b9468d7b9f601da0978e",
+        "webroot/index.html": "66ee70216fdc1872b8f67c5b004adbf20de510c988a4239cc50719e927c5a41a"
+      }
+    },
+    {
+      "commit": "dcab6fcd7227468c013152bd0dd6c43101624d4c",
+      "tree": "9c5cd31f1e514b514f9791a629b2f1eb576d9515",
+      "changed": {
+        ".gitignore": "edee03336ce05e72142af757087fefd19268be3eabb6d3550d1df88e6d8fc227",
+        "LICENSE": "cffa6e1b746067486454b20020825e921d4d85227db4633acccc30330f634b5e",
+        "README.md": "6943ed3e90bae8ca062b940c1208658eeee6e1659ad52e0fc53d0a01a94ad878",
+        "bin/apply.sh": "b1d3fd928fed177dac786377cae28047be4038c1b1b0e667b6b6d0a8a7765ba4",
+        "bin/common.sh": "697d9d604d563300859e8bd116f6a7c543044b712a87a1762845ca9f4e889ac0",
+        "module.prop": "86c681669b5b96bbafb1951764241441bb6229cd6f466c417a2653cbd162efe6",
+        "scripts/build_zip.py": "3d0b2ee24403e693ae49ef154be529c9e920ba74f5b6ae0909762f297ab1dec2",
+        "webroot/index.html": "aa864a8eeda3ceea48554ef0a1b7e12e898aa3a277c17d2cd7b5019a80cdca30"
+      }
+    },
+    {
+      "commit": "bf2eebae16f3b5e1e3aaa9b5ee5e6b4c7600f7ac",
+      "tree": "490c2d39e83343d0d5e0f2766aa64d9d2d61a729",
+      "changed": {
+        "CHANGELOG.md": "dc3681e1d1fe43f1bbb6039be5e034927fd1a4ace5fb0e01c6f51a0daa739ad3",
+        "README.md": "1bb8347f333b4e8f7c4ad03970f7512050b8e839d2f9eaab7ef3ce9583612254",
+        "hotinstall.sh": "f04e7226ef03e7725429f6d3fdd88a452a6f94078ccc41cfa51b6e7656435ee1",
+        "module.prop": "f8cc1b88f788b7fc18bfa1dfa6766c51c67007c32c1bb17f0177788397454530",
+        "scripts/build_zip.py": "df20dc5b4a92d0b581c372715b05e967141ef6a26732c76ff34abe3faa88dd93",
+        "webroot/index.html": "55c3dd23a580671628a59352baaf23065697c59e96d43010b4e55ce2dcb5b481"
+      }
+    },
+    {
+      "commit": "162a58193f3a6bfbe182f7beb51b11bf3baac1db",
+      "tree": "67d9639aea5be5b1e1610f8aa6b280cec2e41f1b",
+      "changed": {
+        "CHANGELOG.md": "8aa5879a7ececa3b67f5ee4fa93de8b324a61946fa51d1df08c43bc34642e43b",
+        "README.md": "96c98816c35d4455be80f94c5c545199b60f40c37de2a8658a19c9c676946ca1",
+        "bin/common.sh": "239ca384907a3c54a1169e4a1a56537c231b00f3ada18c36a4195099604f26cc",
+        "bin/ctl.sh": "e9bb66dcb6d8526f102404d606517d95e7ba07dd36a49bf92170c4794f9e24e2",
+        "bin/usb_watch.sh": "c19fb6dbb90eab1f98a47ce05d108052c464ef3b2dd2c588dc1179eed7b6121a",
+        "config.prop": "0003e7417fba0522eb717ec516fd0bee413aa543560dc8dd2dcfe904250df5e0",
+        "customize.sh": "5f2643a2d6c72a4506c4738217e5a56e05a7f5aa6bca4e59dd05e2f19bf0cbc4",
+        "module.prop": "9712879e2170536dfafaad8aa1636cb7bf9720245dc9a0569b095b5cebf13882",
+        "webroot/index.html": "938454b073482d3339610f08dc39862804e8b57a39cff709206e0a56fd6b052a"
+      }
+    },
+    {
+      "commit": "14f4d9a33d135492fb3b14e2b84e710f4ef79e09",
+      "tree": "e76cf79e1e9cb57f2b4fb785fcfd11f17d948e76",
+      "changed": {
+        "CHANGELOG.md": "4f4b1947cb294fa6399b784716f114823713e503be7869c28fa43897a3097bec",
+        "README.md": "f8a9dedf3d79d70d17d3d8018141483e56a3e9d810055093399e6344f04b7e87",
+        "bin/apply.sh": "47087e71bc98b27f1f1be10b2ae20354203f87d1f0fbfccfb15053d9714227cd",
+        "bin/common.sh": "88ba19314ba114b1c1d34d9a735e97251f184394028ff19478a10f20bd08c726",
+        "bin/ctl.sh": "0b3324cf20c410b57b524db2b893ca588528ef9d5e2fa3f73d65aae7bb0765a5",
+        "bin/usb_watch.sh": "94eeb3eba91c021e873688167113de5b7a18945fd580a3e7e33f13fa225e62bc",
+        "customize.sh": "1fcfc516da9b75d2d4cd1b8deaa3462c12efbb107c69a47affe88b89465703b0",
+        "module.prop": "d42a62c8fb9b51849feac1e4021c0d7515e44eb561cd50f149172aee780b0dec",
+        "webroot/index.html": "329a6a7efa383867b4b4fd8075508e2e2c98d9188b50a279bf1b6d028eda566f"
+      }
+    },
+    {
+      "commit": "8c2830a58928c9ac876c33a949154beba3af5c40",
+      "tree": "6839cb3ada5fd510063a8cd32f1cf47632920eca",
+      "changed": {
+        "CHANGELOG.md": "90a1df1e3f95efd4f77fb0f85bcc1900d89e0f6bacebf43f9d9dc1cfa674021d",
+        "README.md": "46d0c806a892a891c597a17e0c9400afe24fd5e0e6134e83003df966ac127040",
+        "bin/common.sh": "0308e989ab267555c375be2eb6e2e86de0cbb5ea083bd7e937b8f6fdb179825d",
+        "bin/ctl.sh": "457a6420e31bb27108f607a15fe63d713bb960a211cb5809fb7acad99cef2239",
+        "bin/usb_watch.sh": "1f58c8ab9a07b4cdb155abff07511efbe23d5101564de91a99c21e1726364c61",
+        "config.prop": "0aca0bae7fa90fef721fa156ccf5a4e1216fbb0e93e50a56329397d1971609c9",
+        "customize.sh": "56f68b887d154c50ddaa52d67beac50ffdce97ce18899230b37295705fefcecb",
+        "module.prop": "c3f7398dab697c8dc1abfee3f16a14f9155b98051b55831d40d3cd482d07c250",
+        "webroot/index.html": "6f71d8096c40da289c1624674bf8c110be204925474b991f635d319a002e90a1"
+      }
+    },
+    {
+      "commit": "478e1611fa0f2fb26bc9b1da1b87cc8c23799ab8",
+      "tree": "325e13308b14885321c830cc0dd3dd384c819537",
+      "changed": {
+        "CHANGELOG.md": "5da8e013a376aa3ab04538df4eb9eab3d02c1abe4928855f81a0da7f2eb9c5bb",
+        "README.md": "fc6ad61c188d2dc05034ff96b1fe5c0d42de5b3331a1b1906e1d8bd2700d1287",
+        "bin/apply.sh": "af8798e074e94e793034c819bdb2020f4a6f7e263cf3f8079716e83e5825910d",
+        "bin/common.sh": "3c3df8c0e35bc4c30ab5ab75ac655cef381b3759a970e51a670d65c1af73dedf",
+        "bin/ctl.sh": "49045949a44f4a826b08fb85b160f91a6d7f24d03f14886e69ba824160df8f48",
+        "customize.sh": "995cedfcb0753d8bbf52f7c8a4035a963e7c284a1a8fbe020bdf5b0670971a45",
+        "hotinstall.sh": "4fee3a8b5c27b7585bad9e6cb80a88f53dbf95c27017b177c6ec3604ccc7a81d",
+        "module.prop": "21013bdf294e0142ea97ce184465d63f0f5fcccddc19149fb33799ff2b8f64d0",
+        "service.sh": "c7ca4368a98252e09bbbc07858c8f54829ed1af88e9cdf74eed9e7bfae87221a",
+        "webroot/index.html": "9405bd05fb0ceaa6e3ed8b884fbf1ec5b1f2b4fcc2ad728475257966d8b96228"
+      }
+    },
+    {
+      "commit": "93d7c07291bd941903bb1aa3c358d1ea7e89184d",
+      "tree": "2499b129e51ab38ac0a21f197572b65c42692a52",
+      "changed": {
+        "CHANGELOG.md": "a7e6976cca069a7e2480c6d0be5c7683d3bdfd2b03e26c976ce256d1ea5a13b9",
+        "README.md": "7537cd4255147d13d2d68cb67c16cdef8cee7ad523b33f4543dd62e1caf70a98",
+        "customize.sh": "8fe77d27a8aaa5c6c5de934a7edca6a02058cbe18350100e055d37927c57a29f",
+        "module.prop": "8cdae6c7f0ee692c9598c6c7bbd2c214378b3e48e1cba47a9f82a569861467d5",
+        "webroot/index.html": "81bae1b61fbc51ec0ac9c81c1a4f261c9a8da744750375cfb6c7c9834811751c"
+      }
+    },
+    {
+      "commit": "ac81b46b53423220c94e5daf715d61015a05a59a",
+      "tree": "2b3585b61aea336ad3f4807b0f77d8e278aa560e",
+      "changed": {
+        "CHANGELOG.md": "c13968c41943cf4200996a0313db0ec4fffcbe0769f3d57eb06d361a41dfb89e",
+        "README.md": "4dc23238efba988dfb467ca3955077b3f3682865574114b77e5387e2801feb41",
+        "config.prop": "3c155cbec87a885698ae01acfd4cb2aacd1bae928f1d06a542383ea2c29e2508",
+        "customize.sh": "5f02d4d078ce169fc8fba3e031c494fac152d924765d39092990c792e8617418",
+        "module.prop": "e756de0b4cf6bb37303fdec18d2400ac5a93123541bcd991979fed07be3f6361",
+        "webroot/index.html": "8abf306386ce4a8494af78cf7ac54b5fba061d741e1b5a0f17d5c4e3a94e12b6"
+      }
+    },
+    {
+      "commit": "025a6d39fc3d11957f4460413c7d26582e00c131",
+      "tree": "fae6f68be5d1c05cfe8dd63f4845a2f64b7e3e61",
+      "changed": {
+        "CHANGELOG.md": "316ed1af76a7a78a2c57ad736f14ccff2800bde28507a6044dd3b8033156aea6",
+        "README.md": "a4bf058098d298a997f49f1323d93500b6a32e5718ec48ff4ded68caf7f5d989",
+        "bin/apply.sh": "cf4b93ea93f69f7f185d4db4fe970db23e575c2250ca14785f78f8c63093c94e",
+        "bin/common.sh": "20e8bd0caea5bf2866b10612f1e9715a4588617be7b7a7e64e135a3b3a2a8c39",
+        "bin/ctl.sh": "050484b7d887a4f8ed9da9233c0a43e18c20fd0d6d899b720637220ec871e872",
+        "config.prop": "8e6d399844ebccffcf5b5b4d88ac85a8913f82a975c354047f5b0b8b7fdda99d",
+        "customize.sh": "be0d8c4d45cb015cd58a9b78f8f4409a1c295abe606c62225c55782ad5fd4b2d",
+        "hotinstall.sh": "b065b378febdc74327c8b914e75e19dbf75dcd5b81061d3b7725f6ea0271a08f",
+        "module.prop": "1116aba1e5662f421a7c4e4e633f7013916b1bb806581279f3f2e0c9d7883579",
+        "service.sh": "83511ee37e1ad341f5c16dd34368bcf77417efeada59acf58cd93d0cf1ed090c",
+        "webroot/index.html": "19fc627246ffb0fd83e18e8d547315f9f9953e090f96359baacc288e763a5f6c"
+      }
+    },
+    {
+      "commit": "845997e1528c0f95b457f5f08d4568a50ddba576",
+      "tree": "d284886e7d4a53dc2dc358544aabd83f5b65850f",
+      "changed": {
+        "CHANGELOG.md": "f154c0fcddb2d782f75b67278b9d550dcd6432276fbab0303216ca27ec8afba6",
+        "README.md": "e88315b48490b15de5deecea3e34bd9d637c9befd4b7c6892e46705c5ee6e934",
+        "customize.sh": "92d19d6ff991c79ee18ece82bc45909a9a310cafcedc27cc62aa1f6deef4a91b",
+        "module.prop": "f3da01d7967cbb2c3351b08e39a7153b660fa0f0407c7d7b1b0681486bf59220",
+        "webroot/index.html": "ff0e5a39afe9ae6906907f43dba74a3e6a8ac28eb46beebb0c686b4cd16bad1a"
+      }
+    },
+    {
+      "commit": "748e8234378f1545156d385c4cf124f6128f7449",
+      "tree": "da8d1f979d8a97872e1df67f114327d6f0c46f26",
+      "changed": {
+        "README.md": "a3c8521698bec6f5585dae20f01b4685ff50e13ff3e0afec157906f04bc2b890"
+      }
+    },
+    {
+      "commit": "64da26a7b96b7d502cf7916f55bf886f3dbba34f",
+      "tree": "bdb23354f3e4d69bbc89cb5217a577a1a36e05dd",
+      "changed": {
+        "CHANGELOG.md": "2a584a0e2e344b393f5b59480309a042f59f7bfef5a5037b8f726efe1b39c3ec",
+        "README.md": "c9683798d899c71685b5e766d1657105e1991e41fc86adef2b099d04754a37bd",
+        "customize.sh": "0960932c6887b7b0df3fb5231bd74488ea5cd056b920d41009ff1e6d9612cc4e",
+        "module.prop": "44ef46243e853439b782814b961d112f98abc6d471799f00fd97e808e9a6380f",
+        "webroot/index.html": "f8e55d9b2a186f211f5a647b37c28977ecad796223a5a51d22a0505cd8ce7b61"
+      }
+    },
+    {
+      "commit": "05f428168a6e16b78c6c43896008c605209b0df5",
+      "tree": "172bcc07b81a5ada6199df83f940ec848b8540c9",
+      "changed": {
+        "CHANGELOG.md": "7dd19739f8d359a385711e053f8ab45a7c5ee3569c542e56025a5bd7272fc98e",
+        "README.md": "fcd760809032e371d8c78f7d4fde7e83ce1b1d9ac43b9f0c1dbd612a2cc3c202",
+        "bin/common.sh": "c5547de8f413be4c2fd554f74855275ca513d3842f3c9c94c06a54d0845d2e42",
+        "bin/ctl.sh": "cbb85815c58d93e2bd9ab00a032a0b98c52a410b1986532bdfe2b286f5fdbebb",
+        "customize.sh": "da7a636df8a1fbcd5f5db635014fd7d7c0826bfded09a577f16b7c6fb1fffcc2",
+        "module.prop": "d969dc720d75f65bdf7ff9cdcd107fd819841191f4e189485c14eba3ab34193d",
+        "webroot/index.html": "85e0f2d08d60d0b69129befaec659a331af2f44dca4ad78aebaf0dc52b93fc5f"
+      }
+    },
+    {
+      "commit": "ba95fc0cad7436448bc150e43be369f2a631f828",
+      "tree": "3e959a741a15db7375fce81a3e8910a17a3b6fcc",
+      "changed": {
+        "CHANGELOG.md": "caed474327ee372882612703e22342147bb43412b0f5399baaa849f0996cef4c",
+        "README.md": "1ef612477ff5de35b98cef622e733f731e001fa6772d3e819e67d5e1f9d60077",
+        "bin/common.sh": "8bbc49d09b16242626c47289976aa86fb7dbaaf943b576a2cdb1b46d965a863f",
+        "customize.sh": "e338cc3ee42d3226136f9911b3eee9040664a9428e2d9644a08ceaa8bc118374",
+        "module.prop": "c100b4f13e959183b039958896e4bd66175ff102413a088f1124efb92dd14cd6",
+        "webroot/index.html": "25305e301b186c7c804f2c5a426e4d4c2bc9224c1b58bd8c7e315ec102cfa98a"
+      }
+    },
+    {
+      "commit": "4082aabefa986478e243e09e76babec3e8017117",
+      "tree": "d9d8203757f7679781e9af6fb66cb93c3ab205f9",
+      "changed": {
+        ".gitignore": "e67fc2acb469f95cd2af76d4b04ee2cb0eee0e3c25b02bbe532d9f973c71ce48",
+        "CHANGELOG.md": "cf32980ab426b503e44664cc01a9d3d3130958d7c1246b3012a9b7aab8928bc8",
+        "README.md": "b3632897e32746a4f8c321050d8d00c6d879cfb84fbcfd61a266033d4ea1d7a0",
+        "bin/common.sh": "fffb993c695028bfeeaa18715b560591f73d25c2a48fb047b83d4fd4ee89edbe",
+        "bin/ctl.sh": "6fccc8ee3a8c23f0bbd29a90ba6d2552afb1e6c837bce2bb6f5836a87865d907",
+        "customize.sh": "d35bed21e6bb25c2db2c0dc9b690161872c8bd6756949af81809106dc3386205",
+        "module.prop": "101b5108cb699bc0a89bffb95d16fe698424425923daf9584d9dc861de155dea",
+        "packages/disable_adb_inte-v0.6.0.zip": "6fd2c2bc046dd52e403589b9505107c8a7d1371e1a002c6ae844a9098283f8b1",
+        "scripts/build_zip.py": "77bb0bc62a26dad87cf9bcdf024bbffc21bf3153c1e64337262b399e48575c8e",
+        "webroot/index.html": "863d5e0461e98721b830b165a9d99c1a19b52614e3655e476658f074636ba63e"
+      }
+    },
+    {
+      "commit": "09affeee4fa6fd5dd5f679ff91cc06c688bfbc2a",
+      "tree": "49d4bc435d96c7be76011e9537a5049c8c73679d",
+      "changed": {
+        "CHANGELOG.md": "afa018d82804f840950596b881a26892b214e240e91b809748cac82b84d3e311",
+        "README.md": "bb19c1927e9fa7ceb26fbb4b3aa05173236f54a48624ef19c935bd4dbfca18ed",
+        "customize.sh": "05fbfae7f24e53a053324bffe6a0bedb152050dafd78b6e5fa1c4ac284a007c1",
+        "module.prop": "0517a1ca42ed203bbd24f74b621e0eb0e4a5aa87e10b61b8e9d29e5af1e41527",
+        "packages/disable_adb_inte-v0.6.0.zip": null,
+        "packages/disable_adb_inte-v0.7.0.zip": "c47e18b14f7a84771688ad55a854d799c3b3ab479d1a59166bab801f122a58e2",
+        "scripts/build_zip.py": "c6e759d60b10fe60e173ce5645311aadefecf3ef70db2a85d03750f38df87083",
+        "webroot/index.html": "5276ad56161bf5a0911eff6487eec21cbd6dce422117e1e28f38dd647a0c084d",
+        "webroot/locales.js": "8f0f095f06a2eccead7cf9c50a5c0615317f019d210be97aa50872e5753dfb7a"
+      }
+    },
+    {
+      "commit": "cb16dc5563c4f8a3761671f7544671b5d708ab73",
+      "tree": "594d41e16975f915ad02b9b32a6daf4c40e67120",
+      "changed": {
+        "CHANGELOG.md": "daa01c7a53b1fb21077150078175d0a45f5401f2a37958fea8d4f1e582945f1c",
+        "README.md": "68fb49d2c58df2ff8f29c45d3d9a7511b5b7470f7e020d360d64a071d4c6bbfd"
+      }
+    },
+    {
+      "commit": "868b8f8067847fabb95fbe4bbad595f9fec4c758",
+      "tree": "2d3030f03fb9defd505304bde32b5f8672d0ebd3",
+      "changed": {
+        "README.md": "21a99b0724b854b39ce563089fde7a3035e0623bf214354747745fed36461d1c"
+      }
+    },
+    {
+      "commit": "71d9b0660571ccc315c248969c04552dce0b65c0",
+      "tree": "79504ae5617fcd85322c62e88bc7f39f6ee0eed3",
+      "changed": {
+        "CHANGELOG.md": "a3fc7351a872db44ffc6caaf8dcac5950ba1d23ff26b2c8821b3481cf1f06986",
+        "README.md": "4348b8dc56836056e754910545cc6633f163d6150873a26f46792fce603dc6a6",
+        "customize.sh": "76f9b00668cee5e8b257ce6ff6d7b79d49ffb99a058b7f9c48895b99ade564b4",
+        "module.prop": "fe1e48a365a5b88d5c907a761c30524babb8586141dac7ca76405b0920f92207",
+        "packages/disable_adb_inte-v0.7.0.zip": null,
+        "packages/disable_adb_inte-v0.8.0.zip": "2cc35916006b7c27558eee1dfb95850c5390bb2853fcecad1f7607ae54505d47",
+        "webroot/index.html": "47f2fd9cea9e9ca30a8ca764ff8f5c2abddddc0e80cb5e066d6ddcbe6de7af81",
+        "webroot/locales.js": "3868ac8c9c21e1e0e4431222652a1f4852f2260e0c0292abc3fc036d9037ac43"
+      }
+    },
+    {
+      "commit": "2c3558dac2fc3ecc36b08e9fc4c3718cac997389",
+      "tree": "58fa90fbfc96a58f5177b8c6d5e29942d9017724",
+      "changed": {
+        "CHANGELOG.md": "8b48adcc59150d28edda43edff7b88c8b6b0bb71591fb362414ec7ffedfa1d31",
+        "README.md": "15179c2c8085fd8189efa5d10d6d781ac062d3fdd9fc4028b1342397612aa44d",
+        "customize.sh": "c906bcea775157e7c80d57dd2a5546dc44fc9a390465806173670e290ec6bccd",
+        "module.prop": "dd031d8fb6288ada1a83891895f3701478a5d7f94b5286883dc20e15dd2b7164",
+        "packages/disable_adb_inte-v0.8.0.zip": null,
+        "packages/disable_adb_inte-v0.9.0.zip": "591905db64930a3e6ea11b68dd5ee1d8b60e7330e1314ce2c57537339aaee49c",
+        "webroot/index.html": "2363fe474e127a13045305f59eddba6964c35c815fa800d504ca79d1ed65df9f",
+        "webroot/locales.js": "ccc37988256c493bbc2db7479e626bad7fb0809bf5605261c20a254d0914602d"
+      }
+    },
+    {
+      "commit": "dd31ba2ff5e217eb8956d9535e91f59f756f07b5",
+      "tree": "f009df0cc16e8545689546f32b5295fea6ae249a",
+      "changed": {
+        "CHANGELOG.md": "56399d2d0a4d7b37e55d45f5fece30e4577c4358a7d372ada2bce927dcbd8fc7",
+        "README.md": "6b99f4c6aa0a5e15416d4076b0f95724f24e7fd577df443ec77f81598b729bf4",
+        "customize.sh": "a318696246b1999db32994dc4d9286357bc72fe4142375b7e41294d9f3f46856",
+        "module.prop": "e58dfb208bf3e40c48ee4bd953cb279cc61befaf04cf15a77fa328b92f8f4e57",
+        "packages/disable_adb_inte-v0.10.0.zip": "a3c08b7252559a87077a683008802ac75ad512536d508c67dc6310e84176087d",
+        "packages/disable_adb_inte-v0.9.0.zip": null,
+        "webroot/index.html": "ab85d3f90e971ff4633661e27f39f5ec1121da9793bfea3e912d1cebe48024e4",
+        "webroot/locales.js": "23689b6a9fe2984480c03f8bece8b7c4ccf60454df59ef8f7c5c83a2ce034bba"
+      }
+    },
+    {
+      "commit": "32361e7ef63c02a52de20f1670f57abb1c015fba",
+      "tree": "244cd7947939557045ab6bc83a0892d6a7c35f95",
+      "changed": {
+        "CHANGELOG.md": "af2ee0d710527577d8fbd3a8112cca0df0fd8b4b23addb72daa92406e172e90b",
+        "README.md": "5b47eedbadd36e42c379eab310d62872b005fa95541c36d5c59722865011c45c",
+        "customize.sh": "ce57b5d5e33331380c260f0d1a089db4d4c00d4e23437c61f84c2e44c143412e",
+        "module.prop": "5ff331f74055c02503ef54ff9a25f94e6c76db47db35fe0ad8b7432200e209d3",
+        "packages/disable_adb_inte-v0.10.0.zip": null,
+        "packages/disable_adb_inte-v0.10.1.zip": "f85a0c7c90eb647d71e52e8e623ddb5b5186b6a23920c48e9d31029ccaa36e0c",
+        "webroot/index.html": "7edc264fbd3d277bdbcc98bacbf67cd837b520d7edca4008d2f159870a0a9715"
+      }
+    },
+    {
+      "commit": "312c76308dbb2efb57eaf87a12e59967f6875a98",
+      "tree": "c85c80c3d80c8c2c96efb0575031591b25f9c521",
+      "changed": {
+        "CHANGELOG.md": "e69e547ecd68543c854779291a84d9400a5a83fa9afc3bdc5e68c15997b744eb",
+        "README.md": "c2f6b304a92ceff21035d9233a4f881f1e5537770eddd19d77446a6d383c47f5",
+        "customize.sh": "85761562f7e0a670043abdc8e01e4d22b852d33ecdc915acd1aa8e665c0e9b79",
+        "module.prop": "170576f3f6967e3c4d63b9ea16df3b1fee852d2d7fc4a7cbf23f33bc83013fc8",
+        "packages/disable_adb_inte-v0.10.1.zip": null,
+        "packages/disable_adb_inte-v0.10.2.zip": "4c9f6391e340a87da196643801460b5050edfcc7535fbdc4a04e8b4cfd22b6de",
+        "webroot/index.html": "7662a2c576e0fc78a811d013969de12ae8156cd3331b12a017fd1a2580188312",
+        "webroot/locales.js": "48d1ccedc2fdb741ff389627255c6f2f7ea75f2fe2ee6382cf55b96c3ae13b1a"
+      }
+    },
+    {
+      "commit": "d4750742b4f58c4ba4a9f149174a016eae3848c5",
+      "tree": "fd25c031ba375d8850a717195c342ff56dcd1d31",
+      "changed": {
+        "CHANGELOG.md": "2139f096435a6b2d06ee67d75629b322743c70deaeee8d420e9869d5f5cbb13d",
+        "README.md": "10909b9e2e6e6a479e2a72b7cea258a81d851a423aae31af0accac18245b9b93",
+        "customize.sh": "a0f499decc47db99e4006eddf8848c713c3a1eef26c0b888e56a31d4a6e7e8b7",
+        "module.prop": "61a8c3264184c9a13e2107748315b572f7988ba5a9aa3a87dd65d7f9e880eff1",
+        "packages/disable_adb_inte-v0.10.2.zip": null,
+        "packages/disable_adb_inte-v0.10.3.zip": "2a2069db3894a3914f3a1c66f27fc5621ab280a3ab70941a3de1cb42a9d3f2b6",
+        "webroot/index.html": "b76cd4136db47e02a5cdafc1227d6380a24cdbd2e4049f5d26f921bbf8bfcf53"
+      }
+    },
+    {
+      "commit": "f9569770e936150be41aa52a98c3f30ddfda936e",
+      "tree": "b32d1397a4aca63705859ae28cd216e2ed0d0f22",
+      "changed": {
+        "CHANGELOG.md": "4d8070288e505d3ab4e3d957876c5b96cf3d7da98976c000b70278b274989750",
+        "README.md": "01e0abda0bb9a26f1d019095e2cc968dd2b419f95b831655a0d0abcc7f03a94a",
+        "customize.sh": "b32c881c1973c97c93cb05a7ba9405ad0ecaf5d26da73b9bcb80cfc3eb40dc12",
+        "module.prop": "5c96bc78fd93699f731d48fc9df9347edd2feae3b69075e6410061f50f73e14a",
+        "packages/disable_adb_inte-v0.10.3.zip": null,
+        "packages/disable_adb_inte-v0.10.4.zip": "e344ce1c4dbd743a6b2ee121bc1076704d1c8a3644885d8bbcd9238f62093dc9",
+        "webroot/index.html": "e450f572b75e2eaecfaf3a66fc284687633205bde9641b6ae0e2a967514f9421"
+      }
+    },
+    {
+      "commit": "bfe28bfdc0b50c7e9edb1e4518279557b4f2c71a",
+      "tree": "a6a96a2377eceaf2a918003a1f601b796e17c043",
+      "changed": {
+        "CHANGELOG.md": "65e9fb53af941ac976aa4f34363abb556e42a89cf5e3291830160fe8b3767e54",
+        "README.md": "40c32ac986e601376c573e4108aff311f58f767effb395913f5208caa12c2a16",
+        "customize.sh": "be9abb4ab6fae29759e4f6a3858cde7e88509570bb15887c290e0ff04499b23a",
+        "module.prop": "83edf5c20364c1ea83f466388a00ebf241e03cec5bacbb538a172c3df913f084",
+        "packages/disable_adb_inte-v0.10.4.zip": null,
+        "packages/disable_adb_inte-v0.10.5.zip": "7c260bf605dd08c5e2eb41211e158e7cb0f4764c827afd6abac89ecaa1552e60",
+        "webroot/index.html": "93de724ab753482f1570f416e75309361f2f6d09f2dbfb1a60d93e9b2c6226c8"
+      }
+    },
+    {
+      "commit": "36246c39c5223bd6f2dc2a002bcda570b49bc20e",
+      "tree": "7a5aec610d7b36de69d8f3cc865779476a62cbd1",
+      "changed": {
+        "CHANGELOG.md": "93d067ed9572ce66543122fd70e7eef233136dc1af857218d04233324129e5e0",
+        "README.md": "3f99269f808ba764c8f6319a5ad411c8f6cd1dd11d18521a5041d135d41497eb",
+        "customize.sh": "a3241f973613fc6ea5003e060fa42e223c702fd82b3549bb4184eae8e239a579",
+        "module.prop": "f93d12c0b22574bce3cd00d852dd4e0383a081ed99eb895c5357fb101105737d",
+        "packages/disable_adb_inte-v0.10.5.zip": null,
+        "packages/disable_adb_inte-v0.10.6.zip": "10006cfc20b53daa61e589038e07336e49c144ab1c2eeb34566865d765dd5087",
+        "webroot/index.html": "85fc67a0f2d39a6f44c3c64f521edebfc17fa460480036c80485cbbb6f1ea5a9"
+      }
+    },
+    {
+      "commit": "8603a3936df900a089298a4625863e2b8ff71a7a",
+      "tree": "ff45bf86a7a6131d6fbf547c2fc5214ff460b53a",
+      "changed": {
+        "CHANGELOG.md": "f39d0e7b3ddd570e84f89da2a1bedf2cc377efbb9db18357961a28741ced10c6",
+        "README.md": "e3875b59fabe3fcf331166bd7cff0f67f6831e0fcdc5ce79013979e0671fc937",
+        "customize.sh": "14cdcc776ef961067c5dcd52faf47e92939e97bc427702bae7e9107ac4090105",
+        "module.prop": "96ac6600fd12ca05431b49e65e6d974dcaabc3bd42a4e628f6a402ef9b604e81",
+        "packages/disable_adb_inte-v0.10.6.zip": null,
+        "packages/disable_adb_inte-v0.10.7.zip": "ed15c2bb16754f88a4bf0abba4a502df4887c205a29d61023822f3a6e7aa721c",
+        "webroot/index.html": "41c24c41823c2017aa83c2a3061ba8ec8d63cd329173bc775d3cfc5b1456558f"
+      }
+    },
+    {
+      "commit": "034017e113aa8a4b331db3cd6426aff5584c5d25",
+      "tree": "3b0bd8f645404da0d657cb5e73118bf7dd86607b",
+      "changed": {
+        "CHANGELOG.md": "bcc6f08489ce1872a00ea74c2246bc2ef91081fb391b43ee5e80f0c8ad331a4e",
+        "README.md": "4e6b6476e480d1fae72b57bc1b2e2583a6bd01d88df4878bae64aa579fdcd482",
+        "customize.sh": "442a67f6503bf3b0b748d188859c03af66ea6444e2a9ed1bcff3361cdf2bf42e",
+        "module.prop": "032525449fd1fb443465b07a26c4108640ef9d8ceb8853565f6d06c90795807d",
+        "packages/disable_adb_inte-v0.10.7.zip": null,
+        "packages/disable_adb_inte-v0.11.0.zip": "d19cb72d64164e13957bd32cc2324c887ee914ebb6ea3c13c797766a73e30ced",
+        "webroot/index.html": "e8cd6cd3008b634aade6e6ff2800a491d561bbdfcfb91d056361596fa6d0b575"
+      }
+    },
+    {
+      "commit": "0cd812d869156cedf635578dfdae3c8e7004397d",
+      "tree": "b45cc09708ff6fd15892ff662beb92d9bd5e1698",
+      "changed": {
+        "CHANGELOG.md": "7b8b44b61b07851df7fadbe21ac0ea6c490de61b5932ad6551bb7e8ac8d95011",
+        "README.md": "28a462a8a4a1f033434cad6207d030222e29ac3fad4db3c8ce9f01bb4be3bfc5",
+        "customize.sh": "0e9d7993d6ce2cc04536fb3f1ba8c03dd4d0b68b8a82a0a3357caad11b51c5aa",
+        "module.prop": "93a0882cc670886ee38845989d8be79ce17f541b2ac5490eacd25194559d0c0b",
+        "packages/disable_adb_inte-v0.11.0.zip": null,
+        "packages/disable_adb_inte-v0.11.1.zip": "b944e1dd286a43da27c6ed5f0d925976babbdda7a3e43cd135a7455b8f9a824c",
+        "webroot/index.html": "c32265ae81f501a623736e4361107c2ce08c6c6dfe4307058a32767bb406c566",
+        "webroot/locales.js": "fd79b65c6dd3d62bf84dd5c7906fc9a0c3292badd2a0878bc21d7b437dad27e7"
+      }
+    },
+    {
+      "commit": "4c77931823b5f700684bbff42ccf9dcfc5e4ad8f",
+      "tree": "a280c9a0d101a071524a4b36e6d191daefbca45b",
+      "changed": {
+        "CHANGELOG.md": "f2e4a4572be698a7075613b0ef07a83f8b722eb14ef80cff3a89580df9e4ebd6",
+        "README.md": "d2101f11326c3528972bc57b74af5db9dc5268918af99f82025ccd4ab201f551",
+        "bin/apply.sh": "9a1a8960b4bab6a4d915e59d8dc1c214a16488d3b5fb6ad6c48b84482670a3c9",
+        "bin/common.sh": "8cebb4a851419e1ff359e5da9eb57c36b713f0abe9dad6156c3e4dc92557308e",
+        "bin/ctl.sh": "ac6e4bfc6734681dfdb1585d4a49775a680f329015e12516d257a1876ba922cd",
+        "bin/usb_watch.sh": "96f38958a97f6cd5e1c3c7c73a14116d5bce812feb4e42b599dac1151c0d2f4d",
+        "customize.sh": "9013caab99b5f6f512bec927f95a1e6e5ddbb2106a10dbc63ab93b640a6717ce",
+        "hotinstall.sh": "b2a24449eb02140fa83b719660d1ac0ec2bac19c0b87160dd2e697f08269be62",
+        "module.prop": "a773448855821504886b57a655153a5f35c8442c2122ac0fd718b485b307225c",
+        "packages/disable_adb_inte-v0.11.1.zip": null,
+        "packages/disable_adb_inte-v0.11.2.zip": "7931fd0ad1b327bad42ab053f63b62c0856981e4c3499d0446bc94abf4507812",
+        "scripts/build_zip.py": "992de764e6c9a67ac8a749e05e36b29031168adeb16255c9a82bec0ea94cdf51",
+        "service.sh": "c7ca01439cc8c3bbead29b9206c1a03b71ae203d1426c877ab6289ba824a4ff9",
+        "webroot/index.html": "161ffc49d876569768f2bbcb2b3c1ff97db0b0b2a2173e2479c94de9959840d6",
+        "webroot/locales.js": "73d85abd8e2edb427c05412b60f9f35aa82fe0fcdc969fd60e86e48f95427a0d"
+      }
+    },
+    {
+      "commit": "487666c5abfebb8c89886bf8829da9d98bde590c",
+      "tree": "1117dfe28563ad26fb79d34077af3c79edcbb7e8",
+      "changed": {
+        "CHANGELOG.md": "bfccbcee22e5052fe8539a8b364ea65b04f7019c0f5977a78a92ee0bb5911c0a",
+        "README.md": "ec0435221b94be40f9c390e8f92f3890484755c74cd21adb080ed589519b9f6c",
+        "bin/apply.sh": "4608ee8a88f9ef52684d4c50f51b88d76a7459731e97ca524defc48f270df69c",
+        "bin/common.sh": "9f73e854efda74b74db5571470ae2d06d2701695b752629dd8cd7a6f4d7c2b74",
+        "bin/ctl.sh": "8d81552021044eb6378736ae13ac5d20697dc09ba5b9e231aa3a0788bdcaeef9",
+        "bin/usb_watch.sh": "25e687864d7173b5ef1e0e31113e12e233e31682c99e3c955a2f0a0a7c753110",
+        "customize.sh": "b6cd175949ae09fdffa1e18aad522affcb826b46e2db5320a6784beb30f03c50",
+        "hotinstall.sh": "cb04322ba9092f601012233e83bc9ca36faf912be21fd75c0bb2af529643b183",
+        "module.prop": "4054f44bc7625bd2f1f7e29ac6aa2fcc1ad948feaaf17b9b1e9dbe22a797d2a1",
+        "packages/disable_adb_inte-v0.11.2.zip": null,
+        "packages/disable_adb_inte-v1.0.0.zip": "dbf4d703bd5948d7952eee977d8dc9838a23432e0808a5fae3854c9e83a8279d",
+        "scripts/build_zip.py": "3d017290bf8f4be78408e749e55cd5b730c80b008c0284573dd25d2dd5f6110f",
+        "service.sh": "a3a26a370bbfec81485374a857b2a7ae79dd120a277704d9cdce4cf69d8a9aab",
+        "webroot/index.html": "6de7264e4db3bde67f1f54fcef14b169dad8a655a905ffde5b5f32413567bf1b"
+      }
+    },
+    {
+      "commit": "263a07b530f2dd51297585572b8a9b05fc907e17",
+      "tree": "ce9a4619f07d37b00280a68db193e7574f4ad622",
+      "changed": {
+        "CHANGELOG.md": "02b7e71fb0e8e027230686d84427f59c8d65956619aa8e9bfc5eeedb8eecbbed",
+        "README.md": "1f30dec9977cae17ffa1335d82e4958998802500db4fd7e581634e086551baab",
+        "bin/apply.sh": "cf64f62fd7b715b567092275fc89894ea96cfe59931815ca03c6a4d11d2416f3",
+        "bin/common.sh": "463eda1ea453a320ff8a59717895dd543be0e185da73c928e1b87de34fa5c688",
+        "bin/ctl.sh": "199e129166722c7687048cb5f281cd2fa43c8fc31ed9e4be4807b37323dc83b3",
+        "bin/usb_watch.sh": "473992f9ff0e13a9f7883d8cf1df4d88a57b530463c38908a140170192a366da",
+        "config.prop": "083876373bfcfb7d7eb13e035f7fb1193ebe02f427834c2ae1cebb8a6a92f8ed",
+        "customize.sh": "f42b4354c00b9ad5512d2485bc1307e3e357bf4a275da008bbe0b65266c91496",
+        "hotinstall.sh": "db46a7ba35bed31bc6e7e8d5f5990ced9bab4e8c4a2740c4f6a2f10a324c7b98",
+        "module.prop": "a30dd2ab20f000b224e7b7ffbd9ef94c7401cfdcc626520573706c268278bcf6",
+        "packages/disable_adb_inte-v1.0.0.zip": null,
+        "packages/disable_adb_inte-v1.0.1.zip": "3e9ad1baa42096c6694efc3b00ff43ae82f8cf0816f3a1f074bcd376112a5a36",
+        "scripts/build_zip.py": "5ce2a02461b36c1bdc4a14321a9bac97108b15040d043b48c58577005749c6d1",
+        "service.sh": "5bfaf48bc612d90d21a4fff4b7e283784ff51e1d5c569dc31a5866f0dd1c47ff",
+        "webroot/index.html": "4a81e5b3cc365f3ad3a8d690ed3ede60dacfcea7c667e9d20d52afbbe6e0b531",
+        "webroot/locales.js": "48f4cfbf2e80dc5897f1a2fabbe536a71da4e0a6995ab96ca87b3736a8699096"
+      }
+    },
+    {
+      "commit": "4382a6e277463554d2cf5d990a9602a11df80a2c",
+      "tree": "d7153bb2c09975a3b5e5791cea50b8a9c5699cdd",
+      "changed": {
+        "CHANGELOG.md": "58ad6e5fafb302bc16dfe8acdf314f51ad26833e77a8857675d06e9c4dee34ec",
+        "README.md": "2935e7ddf04680393554774f94304b6cf156501b23238c19d184201fcd463532"
+      }
+    },
+    {
+      "commit": "aedc9b552e5925615efa4fa21a527ce21e9d76bc",
+      "tree": "6760dc6c61c69680041eaa668da71fd4f9678f3b",
+      "changed": {
+        "CHANGELOG.md": "a4240f81a5dd2ad9867ffd1500f24958f97f104ab8ba960e073c18195c3df59f",
+        "CONTRIBUTING.md": "1e32651392d44c4e4043be7ede16dc2c26aec0a354ac84dfe18df95c40d06d3c",
+        "README.md": "09cd2a8e884121822f250124688085d70ff7ba1c3faa2c72f206805a37a246f3",
+        "bin/apply.sh": "442f4d2673f636dab3e4ce100dd7a1b7d72682909c875cec3202aefec74df754",
+        "bin/common.sh": "60e59ae6fac577b1ae706c3f19d4ca45d2357151654dc695e6b235e6bf617959",
+        "bin/ctl.sh": "f7fc090b614636bc4db779000e48099d13e3281cd5baa850e3484e59a15cdc04",
+        "bin/usb_watch.sh": "976c8fad3e1b5ace3c3f1796d780d16f9e9674e282dac6f291199cf7f072c68a",
+        "config.prop": "c5bb6223c54d31a8ec7028890602258f9941d73f905965efaea7442974e5d879",
+        "customize.sh": "eba4a5bffa446faab04dc2f3096e2ed6e928fcfe5080bf40fa9a47b3ba104dab",
+        "hotinstall.sh": "046675c28c5ac7fa601f8f479e8bff2f45b806bc09b124ead373c5e837a25e69",
+        "module.prop": "f79fb9dfaf6a17e511ad6af38cd4dfe981b62a6fe19aafe80bc196030107612c",
+        "packages/disable_adb_inte-v1.0.1.zip": null,
+        "packages/disable_adb_inte-v1.1.0.zip": "93ad70896bbf112e0798528f5904616c26ee92c74f6b00d272be8169140f96a1",
+        "scripts/build_zip.py": "dabf5e590aa56785f8ffd12ac0f8433f169c80155d228ac0d4a2c07a4dd3af69",
+        "service.sh": "314aabb74cd58684ccd07f444e1c1b1207c8c9b10b0d8770084fc2bceb40692b",
+        "webroot/index.html": "7e75e01a6a721204aa72af906821833a7c2064801bcb2ff7b1f55cb986a020e6",
+        "webroot/locales.js": "5def060c83bce659eb65081aac790e6c7b5697060d00ee633b991d3818077b04"
+      }
+    },
+    {
+      "commit": "13ab5b04c3824f6a2f0e55773c6657943385c177",
+      "tree": "a0fd0fdef66d643e13ec577130276d7a711539c5",
+      "changed": {
+        "CHANGELOG.md": "58f2e4a726fe26b433efb37797d625c60a4d98a52cbfd329fbe752efb14f987d",
+        "README.md": "fbfb03ad4e14cec898511ed78ae47d8aa60a45954b9f7619f2dfead501b033c1",
+        "customize.sh": "13b282398f1d94b105938b731b454da5aa566e14d55e24cd95420c548af7107b",
+        "module.prop": "adce62344df0bbd997684cbcbddfe2fa28a4d92a450bbab6b90771c0f2c43e4d",
+        "packages/disable_adb_inte-v1.0.0.zip": "db1a05fb1989d8691d85c054029416e78518ca2f0d067492f845cf98e034df64",
+        "packages/disable_adb_inte-v1.1.0.zip": null,
+        "webroot/index.html": "2bbfdf46b19a90ad07ab96d671b00bf377e0fcd4f258c15a7dd302d0b80ce9d8"
+      }
+    },
+    {
+      "commit": "9d11bb413a4e5210e3b6c7fe709f442d76dde511",
+      "tree": "bd1ba3b7fd0cc03766cd22edfea2dab9693c6c02",
+      "changed": {
+        "CHANGELOG.md": "0a8a4b62a1b2b3d28988419f5e523e3e382721acdb51b777701a192804ab6dfe",
+        "README.md": "f612be96a916582c0e4967721be00abdbe4aed4e196f9bc5b27058fdbacce0d7",
+        "assets/icon.png": "134e6d5c70409fee93f29f4a630affdeff5e4dc3ca6d6ba76c664a03bb1a65e0",
+        "customize.sh": "b48ba4fda32e0990774f3351cd930bc78017a4422a05c4e1cf95eb5ec10de727",
+        "docs/description.md": "09fb8d69cdc4a6f020776ebb98414995b61d9cf6571740b861bc8703f19cd004",
+        "module.prop": "fc9351eb3a7826629aac40eb43dabed0a661b5e02a3f60dd67eec4ebef66e85a",
+        "module.yaml": "3942eb083697fb8ed02c88cdc5f5d589202a7bd1693cb51bbcb8faa49d09e075",
+        "packages/disable_adb_inte-v1.0.0.zip": null,
+        "packages/disable_adb_inte-v1.0.1.zip": "f424c20eb221a9fd2a3d76d1b3ef5f330816ca4cbacc7291ab30c3ec95b2e7b2",
+        "webroot/index.html": "321112d7e57073c3e6ac640deb150c954d95c0ac4cefc9ec140e7520fa0c0b09"
+      }
+    },
+    {
+      "commit": "e0c79f02b430253313ce91260585182f17437838",
+      "tree": "ff6b34eb585bcdfe416e680edff1b9f6fb60a77f",
+      "changed": {
+        "CHANGELOG.md": "5e19069cda3101cfd219d785f8b8cb0f387180388331ceb93092f5f2d5bc45c0",
+        "CONTRIBUTING.md": "99206a312bfcdd705700d66cfc1478602c4dee74dd6ffe83da8c4fa3830e26f6",
+        "README.md": "08839f8df1bdcce7afcbfd748e5d2eb0696df882934eb5465c1c2389cca2bcfb",
+        "docs/description.md": "0199c2808c0fa4834d1f086c1c37f1341bc97c756b7b4ff5e15e6058a7d25755"
+      }
+    },
+    {
+      "commit": "eb0f97773d800b51bb675d84111e7d732b3baabe",
+      "tree": "6accf37fd0dc1b20b42a929612917de08456d656",
+      "changed": {
+        "README.md": "b4d20b8508a3c83581c78f88a9c4eb59df614537b1b4069cf24882a4b3ad6a88",
+        "README_zh_en.md": "74723f1a94127f52506f57f451cd4230e5fa16bc8809d55da41ba6c19e96f4fb"
+      }
+    },
+    {
+      "commit": "cef677007fb0d72777ec55ee6e33b4f8f775477d",
+      "tree": "0a754c03f63f022965250511f32c9ff871c34243",
+      "changed": {
+        "README.md": "8bc4882994eb10dedc6fb20c848d5fd9521dbcdf2db4120065f3623c8565eb72",
+        "README_zh_en.md": "9e20d52717c082bce6546d364ff0e76b3a6b866f7b2d473d63d383bbfa4b32d1",
+        "assets/readme-logo.svg": "2b38b1cc7aa3896f1fb77c3ef4cc55960ef69484130a5f165c643430c438fd8c"
+      }
+    },
+    {
+      "commit": "a96dd995bd30e8c1f27997362abbfecad1943026",
+      "tree": "1661b4bf076229c6364b263ffbc62e5224c03d10",
+      "changed": {
+        "assets/readme-logo.svg": "8067ba8f9282355159c11de016add1ebc4cdb11e119345d1453121e71b77799d"
+      }
+    },
+    {
+      "commit": "b6077f3edf01e37e3449059fac67d786389bd443",
+      "tree": "6accf37fd0dc1b20b42a929612917de08456d656",
+      "changed": {
+        "README.md": "b4d20b8508a3c83581c78f88a9c4eb59df614537b1b4069cf24882a4b3ad6a88",
+        "README_zh_en.md": "74723f1a94127f52506f57f451cd4230e5fa16bc8809d55da41ba6c19e96f4fb",
+        "assets/readme-logo.svg": null
+      }
+    },
+    {
+      "commit": "6a49c7500ed35002a24b684c59f56fa175c65f34",
+      "tree": "01c41d2d9dafae15a884d61c930ef2e8562b1d11",
+      "changed": {
+        "README.md": "1801845d209077539a2ae9db14ce11ac14e719b6cf4c75ced5568d571e8b61da",
+        "README_zh_en.md": "a7b8afe1371b6e9934ee3ec87cad2e9bb8dc5e346a66f807524424707a004742",
+        "docs/description.md": "ac4c7ce26c50383f6ff4e394fcc2980cdecdfd15d091a7537e548bb441906cb1"
+      }
+    },
+    {
+      "commit": "414525aac0f3b51728e463be04a7f895090addc4",
+      "tree": "63b93c56fe8ecb46cad69529ca2e49cfcbac3a93",
+      "changed": {
+        ".github/workflows/telegram-release.yml": "807593e46219084d27f294835a7d921e0e67e3c83f261f0385e219bc149cb1c6",
+        "CONTRIBUTING.md": "5341b199426684a31a00ca5a7619a090fc32072424f739504ff3427689e590e7",
+        "README.md": "3d9c7ee3fd3c1a344a8bc2c482c76d4702f0fbbce423815f2c5d1a5db01cd079",
+        "README_zh_en.md": "833f2ba1dfefa6768c2223a61c3e87c1c695d0ff25ff43096a1121338e6a8caa",
+        "scripts/tg_release.py": "6467b479ecf063a737099adbabc18452659d12a178d37924c973cd538ed05c88"
+      }
+    },
+    {
+      "commit": "795dd7c7f91fced84f5e32c02ba7fe2830c2f157",
+      "tree": "95c44a036146e265db788002b20d1099e0993137",
+      "changed": {
+        ".github/workflows/telegram-release.yml": "dbafc7d4919678c0b72dadd11fe7cd9a934738d950436446f01eea5a0018749e",
+        "CHANGELOG.md": "3f0dda99c3da1be3daa3f26df2587a735d3fb39d84a6b0f50e0da98d6f0834e0",
+        "CONTRIBUTING.md": "6faceed00ec366e0cd0f1f78d30002d4f43b1b2e367aa25a6ff1f82ea18523d8",
+        "README.md": "c421a2da33fdd158a645822ec053fbd10866c0472bf8367a309171a37aca20ea",
+        "README_zh_en.md": "9409b6cd691433d7400e0390408c857f5e2691b7d1822d2bf8dd59c8981e2462",
+        "action.sh": "2ef9217542abc327f4f9349b908d4d8ef90f8ef32e90aa9af9628d4e5a7de9ac",
+        "assets/appearance.png": "68dfa5fd269baadda15ae090b7608dfd3ff38029775c39d55ca19e46624efbb5",
+        "assets/functions.png": "19d0f936890b5d65fd3101023a7f74d78332afc0516e66c3dee9550616f5bee1",
+        "assets/plug.png": "484c4761ae4c11fb341c87da39b661f0d77ee8a6ee3d8f631fd52b19d39f4f38",
+        "bin/common.sh": "106c6538d495d6a5a0dc8ab6cd3243e0f08cba8996fce491cb68b0fe821440d2",
+        "bin/ctl.sh": "bebb901a7aff8ced6736ef0e47f9d350b47b29293d07bcbf4c2aabfcc6d2c5ec",
+        "bin/health.sh": "2103cf6b162774c3c833f489a72a8c5390ae06750ef2c9dad36925a6c8e83d9a",
+        "bin/policy.sh": "861e82ff8a184d198c4db75b0dbc961b3403c98e158cc3a874b49564a44d8104",
+        "bin/usb_watch.sh": "605f2cb7ccbc64f7889aba07a2c468d8a0857df1af33d311ef38794009ad232e",
+        "config.prop": "f8cc99c6ea768cdddae67b13d26fdac2ce183adf7632ea36d7a9727471847500",
+        "customize.sh": "b72467633cf33cfa3542d0f997e3348b5e5a216a51717fd1fbe673b550bc9415",
+        "docs/description.md": "e6678525a3125c81f733d6130e108f8b8514987be5564b62802246e68f7da70e",
+        "hotinstall.sh": "f61ff4c5049704f597ac33ca3dfcc27840a3761241a33a2a406823395677189d",
+        "module.prop": "1c8fac56dbaa76ff8948a90c3ecd09bd0fb0f450ae230eba221d2553ca5ab41f",
+        "module.yaml": "ea6f1873c0d925a27b58653e0a4ddd00bb09109fe85cd6909a761a0cd05e8bd2",
+        "packages/disable_adb_inte-v1.0.1.zip": null,
+        "packages/disable_adb_inte-v2.0.0.zip": "0f4c549f8d37d0d3f16ff0c102e75b6d39718f42bd177f522acd53304e5d9e19",
+        "scripts/build_zip.py": "eb856cacdc67a8ef538a23b84b5b80198f9c06cd6d864162c6c0186bbe874399",
+        "service.sh": "bf5febde8723b17e98b9f4ae9d2e018cede1797d4dfd7e724950eb4a622ba498",
+        "webroot/controls-l10n.js": "badb57f08fdaea0760c4b2a68f3ae9f8ca5fee4eaeb76644e614ab5d25566b74",
+        "webroot/controls.css": "3c12fa9c4901c61520a70b4e8486eb5c7418bc7dbf8c6d930cfec183282202ac",
+        "webroot/controls.js": "173e345176a357fefed69152b961765e0bf567783b0f52c23691cafb4faee8e8",
+        "webroot/index.html": "22a69ccfa6d06722911219d7d54c1e163e8a27abf01094fbd3c47991b630118f",
+        "webroot/locales.js": "2032c0ecce584600c4748863b103f100034ab3989d5efa0b0d1a7c1de5e71034",
+        "webroot/preferences.css": "89207d4953f772a9209155e717c31ac29531bb58c0cc8ce611b14f6378494f5e",
+        "webroot/preferences.js": "c6b4fdc7533e82b1058f00898daec923b745acd31871ca38490ea2206ae89561"
+      }
+    },
+    {
+      "commit": "335608c92b5ec94cadfd8238c27d6839857c0e7a",
+      "tree": "1af8ca60b2773e6921fe19a0fe3b383ce7dd9fe2",
+      "changed": {
+        "README.md": "7879e9ce99b1c8c2ef2319dd3338f9b35ad5608bc136c74ab3c638030762b0af",
+        "README_zh_en.md": "bb4781711a710e440e0a0d44beac3657a5b1b39687ed762809148e23d5e37985"
+      }
+    },
+    {
+      "commit": "aa995d8d0f3feb6d04b6532a73af943ea2697b8b",
+      "tree": "5d2f2abf6630e3213ce249c8a7fb6f3403332e97",
+      "changed": {
+        ".github/workflows/check.yml": "8e34390d3206a56686bddcc401aa757abc763119c70075305151295494040ac6",
+        ".github/workflows/telegram-release.yml": "39b8008cedb761bed2fc325edf2bdcf2779c4be86c607f407b8f51e79789ecb2",
+        "CHANGELOG.md": "6caab6158b28ae91ad4e04dbfcc9fcda47849769edbdc47ff0de726d2b8d7df2",
+        "CONTRIBUTING.md": "ee9af6c69f80a8a8ebc866a310387ad77fd48fbe908e515303e526a75e6628b0",
+        "README.md": "b949215b18a8752f43ec72ea442d19d8e4d50bae8567e329bcd9c2cabe2b8c5b",
+        "README_zh_en.md": "9a054e5cc71cebb6ac72d11174a13a359e830542e8adc374d9548527010d2524",
+        "action.sh": "9fd42e2f3501b50e4afd8061dabf65ed00b2f6ae58f767428f88c430ff6abfeb",
+        "bin/AdbObserver.java": "5c0c8b62065d91b8438492d50a5a2f0f734ab1bab5c834b962a65e32f603016c",
+        "bin/cable-event-aarch64": "92a39d93549dcfebc4c7aab1deb0943250a67843e8d2fe6b2cc8d454d1694a2e",
+        "bin/cable-event-armv7a": "13c0fd5b31a3587191ef038d9280f3d1bc2f822088ceeb0f7ffd5f3e662a5d36",
+        "bin/cable-event-i686": "8b54438e31546e931627946fcb97e7d639de80f73f75efdab3d592cc558f0078",
+        "bin/cable-event-riscv64": "f21af6eb9fe4784e7a0dd67657b0c5f932cb99b92a3bebaef31e52126caab0d8",
+        "bin/cable-event-x86_64": "e9bded6c7010384dc20456f5b7f8eb7422ef1b2eaa687cf635e7be6386c7a27d",
+        "bin/cable-event.c": "3284131e23ccbd0e6f5dec3f95321c9c7d3ddf81634b23bcb76ce293d1f3f9be",
+        "bin/common.sh": "11938c82f48d991e1a809f74b6c6b5ee0930c76a167c1be0613af40635a8d3e0",
+        "bin/ctl.sh": "1b40805711dee23f134b93f66e9cd1ceed1cc60ee770ffe517276c3916ae230b",
+        "bin/events-aarch64.so": "d0694dd1b2141bc91441cb872388e0b2fd3043381861a444c5d7f5697b1d11b4",
+        "bin/events-armv7a.so": "46164224db4fc287cdf3d117d32fe672da96a316dae1abea46d1f6fab634bcd8",
+        "bin/events-i686.so": "c842e92936989481e454ee4ca7a8121eb0edb9294b887da3521d0181dd592cc6",
+        "bin/events-riscv64.so": "3053e8e129f6fe22df23a8a6faa46937c43b93491b668a9a1f9de92431552767",
+        "bin/events-x86_64.so": "b82e5c83de1869fea682158f544800e9f38590a2f994a4230caf52ea3b1c4e4d",
+        "bin/observer.dex": "fe4f4f6fc1e49f9c6a61885021585ac68bd99d7b9a71d26c8e1d4b6f01525be2",
+        "bin/policy.sh": "6e034c477d63e7b2c3abbfa1c77ed79d502c4b9b6bf7e2b8bcc573f88896a2da",
+        "bin/usb_watch.sh": "c4bd81fd3bbe0388cfc2f5fc9898f7f1e1765de807af96b8ba7d10d218aec2a1",
+        "config.prop": "b9109944710334e67a09f954988835ca77be51ac11f8e569120c98ee277ceebe",
+        "customize.sh": "ad7b71ecf1494fe07439475beedf15c22c4548823a76e02b521f3aa3fbb33ca8",
+        "docs/build.md": "5992717b2d3c158c05d8b193208f1219dbd95f428ca252c589f22dde0bdca05c",
+        "docs/description.md": "308006fe66ddbcfc86f3399ac6a4a67eefbbd6881488902c4e2b77d1bce32504",
+        "hotinstall.sh": "ff27c7762a08abbdbab79a7ea59d5637cad849961eda22cf41bc06c67bfef4c7",
+        "module.prop": "652449240e195ce162088b9059690c99202a903dc88982acc2b7ffcfea0aef81",
+        "module.yaml": "0bc6ad1cad55c2e36d20db8addc0c80d91dad9690e7962c6f84b887984acf216",
+        "scripts/build_events.sh": "30f135d580c08230a8bd9cb930f16f2bb7a08f42002fa0b3dd4e883d8e1ba15a",
+        "scripts/build_zip.py": "d2c82127838fcff447d0794f2067db72139222eb14f3a248a6533e87fad987cb",
+        "scripts/check_package.py": "686a8d315658635caf14884fdd711cb95f602e29983efe949c1a965a1eb5400b",
+        "scripts/tg_release.py": "f345d23d9de01c4bd3548eace1727e0c03addcfaeab76a62b806fde9624cf953",
+        "service.sh": "167e9a5df96e6fc0c46916b69efd6b4109ab46bbd636b1fc91972da9051fb188",
+        "webroot/controls-l10n.js": "169358678d77866c73f436a8768826948865099bde3e0a0a90d0bca61839b7d9",
+        "webroot/controls.css": "c1f28b18e5ac4d78a1d5753e84381355ea12ba5b7f0b23792fdb91cec1a4acc0",
+        "webroot/controls.js": "1b728df1dcb70bfc3e4b9f654ab79090e15153ca472108bf0d1d07d25ef4c6ef",
+        "webroot/index.html": "53b364346934ee2bf967cd5a1df610a93b68b5bf330d25041abbe4b9526c39d1",
+        "webroot/locales.js": "a56edfa50f3be657f53a8401d8edfc273ecdb839bfc776f5f85e60b1b7020219",
+        "webroot/preferences.css": "833873a948ee3c50ee8b7cc9868359dd10e7d1a29a4f80c15d956a92a059e344"
+      }
+    },
+    {
+      "commit": "f7a2b3d5aaa2ef63b209e0b1a4b0559aae7436cd",
+      "tree": "b3448b5625466ac102f42f66f7618a7a22fd8f84",
+      "changed": {
+        "CONTRIBUTING.md": "a614632c26e453b934405b35be560dc0f28d343c3ec1ad6e15aed90bf503aecd",
+        "README.md": "1026e5504f479c37542a5656015085c6dc0edb368882177f59e8950f71ee9c6c",
+        "README_zh_en.md": "2e1d5fa67e45a3c96dd3226e3347408ae847e3cfe1b6ba0962c2249a6399970c",
+        "action.sh": "2ef9217542abc327f4f9349b908d4d8ef90f8ef32e90aa9af9628d4e5a7de9ac",
+        "bin/AdbObserver.java": null,
+        "bin/cable-event-aarch64": null,
+        "bin/cable-event-armv7a": null,
+        "bin/cable-event-i686": null,
+        "bin/cable-event-riscv64": null,
+        "bin/cable-event-x86_64": null,
+        "bin/cable-event.c": null,
+        "bin/common.sh": "106c6538d495d6a5a0dc8ab6cd3243e0f08cba8996fce491cb68b0fe821440d2",
+        "bin/ctl.sh": "bebb901a7aff8ced6736ef0e47f9d350b47b29293d07bcbf4c2aabfcc6d2c5ec",
+        "bin/events-aarch64.so": null,
+        "bin/events-armv7a.so": null,
+        "bin/events-i686.so": null,
+        "bin/events-riscv64.so": null,
+        "bin/events-x86_64.so": null,
+        "bin/observer.dex": null,
+        "bin/policy.sh": "861e82ff8a184d198c4db75b0dbc961b3403c98e158cc3a874b49564a44d8104",
+        "bin/usb_watch.sh": "605f2cb7ccbc64f7889aba07a2c468d8a0857df1af33d311ef38794009ad232e",
+        "config.prop": "f8cc99c6ea768cdddae67b13d26fdac2ce183adf7632ea36d7a9727471847500",
+        "customize.sh": "b72467633cf33cfa3542d0f997e3348b5e5a216a51717fd1fbe673b550bc9415",
+        "docs/build.md": "c950050863d244cd562473408a6bd18ab63053cf3419f146c08002e6230bd619",
+        "docs/description.md": "83608194f4f19dc5c8e7f225ea8d8e83c26606388515f8dcf91b3a1b2e3548b7",
+        "hotinstall.sh": "f61ff4c5049704f597ac33ca3dfcc27840a3761241a33a2a406823395677189d",
+        "module.prop": "1c8fac56dbaa76ff8948a90c3ecd09bd0fb0f450ae230eba221d2553ca5ab41f",
+        "module.yaml": "ea6f1873c0d925a27b58653e0a4ddd00bb09109fe85cd6909a761a0cd05e8bd2",
+        "scripts/build_zip.py": "a02d13b3cc91bc0e53cdaa765c673e3e655493ccf3ab519cef24fed3ae5660ef",
+        "scripts/check_package.py": "5e4718380c5fb6a228b2673abf05c03b723959e07db8a81682a75ff3058f5007",
+        "service.sh": "bf5febde8723b17e98b9f4ae9d2e018cede1797d4dfd7e724950eb4a622ba498",
+        "webroot/controls-l10n.js": "badb57f08fdaea0760c4b2a68f3ae9f8ca5fee4eaeb76644e614ab5d25566b74",
+        "webroot/controls.css": "3c12fa9c4901c61520a70b4e8486eb5c7418bc7dbf8c6d930cfec183282202ac",
+        "webroot/controls.js": "173e345176a357fefed69152b961765e0bf567783b0f52c23691cafb4faee8e8",
+        "webroot/index.html": "22a69ccfa6d06722911219d7d54c1e163e8a27abf01094fbd3c47991b630118f",
+        "webroot/locales.js": "2032c0ecce584600c4748863b103f100034ab3989d5efa0b0d1a7c1de5e71034",
+        "webroot/preferences.css": "89207d4953f772a9209155e717c31ac29531bb58c0cc8ce611b14f6378494f5e"
+      }
+    },
+    {
+      "commit": "1be3847279f1e7d2e2c107334d2c74930f22b8c6",
+      "tree": "f721c5fe6cb25e89a6f03b8bb937e49f5d84c1b4",
+      "changed": {
+        "CHANGELOG.md": "27dcc8ade9f35cb0317c192876e7a2f4316996002526ec3516f0c10d3aadd121",
+        "README.md": "ff21598098c949417a11f42e7d29d61943e49daf39dfea279b88fb0fa0da53d8",
+        "README_zh_en.md": "8085114692ddb0c00fa413fccf8345f832a7a2ce133144b9d25406a581107620",
+        "action.sh": "2db53d1be62a6484b0d98377390df92c8d3831a5de5fc26af61b13cd607fc426",
+        "bin/AdbObserver.java": "c02e2237160d0c2a695fc400ab90e4db90b58360f64f0e0cd1478f8d70766873",
+        "bin/apply.sh": "593ccfbb53768fc743f03699fd5cd4b428f46188a8f1acc9da2d84a8b7d66f1b",
+        "bin/bridge.dex": "45627d3dbbcc26234b98c7408c07d531ab540ba3c293306d1243f7622f8baa48",
+        "bin/cable-event-aarch64": "92a39d93549dcfebc4c7aab1deb0943250a67843e8d2fe6b2cc8d454d1694a2e",
+        "bin/cable-event-armv7a": "13c0fd5b31a3587191ef038d9280f3d1bc2f822088ceeb0f7ffd5f3e662a5d36",
+        "bin/cable-event-i686": "8b54438e31546e931627946fcb97e7d639de80f73f75efdab3d592cc558f0078",
+        "bin/cable-event-riscv64": "f21af6eb9fe4784e7a0dd67657b0c5f932cb99b92a3bebaef31e52126caab0d8",
+        "bin/cable-event-x86_64": "e9bded6c7010384dc20456f5b7f8eb7422ef1b2eaa687cf635e7be6386c7a27d",
+        "bin/cable-event.c": "2f842454b97a1d5f2a608ce56354d199d21561561fcc1b9984ae084e4d3ea438",
+        "bin/common.sh": "4c7d1af88ade08a0bbb5f9a5e60a81e150de79f9fc13848aaf9bbfb49b4424f0",
+        "bin/ctl.sh": "cca109646872a1ef9f48ef8eb4005e2e5e85c7c1e2d145aa834149852ad2e9fa",
+        "bin/events-aarch64.so": "d0694dd1b2141bc91441cb872388e0b2fd3043381861a444c5d7f5697b1d11b4",
+        "bin/events-armv7a.so": "46164224db4fc287cdf3d117d32fe672da96a316dae1abea46d1f6fab634bcd8",
+        "bin/events-i686.so": "c842e92936989481e454ee4ca7a8121eb0edb9294b887da3521d0181dd592cc6",
+        "bin/events-riscv64.so": "3053e8e129f6fe22df23a8a6faa46937c43b93491b668a9a1f9de92431552767",
+        "bin/events-x86_64.so": "b82e5c83de1869fea682158f544800e9f38590a2f994a4230caf52ea3b1c4e4d",
+        "bin/health.sh": "7f66c03d492b19df7fa91cef10bb65ad9c1c383414563d4c3e8f288e04cbec1d",
+        "bin/integrity13.sh": "91ba80f8312fcabab7cbb16d5444b9803df99bbf24fd0260eee5e311cacf48c0",
+        "bin/limits.sh": "dfc80a3543eec1f8bf6cc2f4426f3a412dfeb12326f6b958e52e495f5b1e0b26",
+        "bin/modes.sh": "bd0cdd9230a782cecb660d4ae945da1d6d14fd25db072dfdb815b574ae032046",
+        "bin/observer.dex": "e522fc2f63a3db8d6dc45d792c950d1e7dcbf8cd829820a6b51e9c6f6287f1e4",
+        "bin/plus.sh": "0aa56a0158185206198c114a77d737274d82b21b2d2a81718760f1d0fa7b9343",
+        "bin/policy.sh": "38fce0fd98999ee2da4c6745d6ca5990d2bcdae83f84597142e358292e163be3",
+        "bin/rules13.sh": "c933a715ef1aff00d1da11968421675d9231e9cd3c0e5fbd8bbf14749600a165",
+        "bin/runtime13.sh": "89d65f1cde4133aef33acb568f96618420422c482ccd10b61bdf2d26d1cc2206",
+        "bin/suite.sh": "e7c9f23d4cef0a0fcef88b56fac4d134930466b72a40583718349c120e4e97d3",
+        "bin/usb_watch.sh": "fe6dd9e455ef3188c8eb5b899458d63703d2bf3386b8b9ae6a689c60828ec4e9",
+        "config.prop": "b9109944710334e67a09f954988835ca77be51ac11f8e569120c98ee277ceebe",
+        "customize.sh": "03cdd5fabcf8ae48e70465ab1de0e58938071d25993dfa430cb233e5c344bc49",
+        "docs/build.md": "feca3174c38b993f13edd3e62d994387d4364b041ae367547540856ba6969d24",
+        "files.sha256": "66d87882bb0f5694efcc2c2fbc6be9cfff6bfa3b25e465bc24d5afb0eb812952",
+        "hotinstall.sh": "3f7c6c7a4bcf596028ab22cd829287d940b0e4ac4c77b3191a644384d786e92f",
+        "module.prop": "843f7c0b6f20dfb20f8d0fe4da76df0e5c7be78814ffc990d22ffd4ca686946e",
+        "packages/disable_adb_inte-v3.0.0.zip": "34590da64aa213a0bbe9831a40c72ffff7e8e6ec54dd7b9b6f50a21a5ce40dd7",
+        "scripts/build_zip.py": "cb48874d4f9e73a3fb9679e04c5c63a28f1c6afa644cce030d9d625489c608ed",
+        "service.sh": "3fb64c38253803bdf5f3ff500a37698371928935c6a222dd15f12d698f12e372",
+        "uninstall.sh": "fe413a3094a54c09aaba3b38d3ed9b148386008bde65b430c6a9738c5f752cd0",
+        "webroot/controls-l10n.js": "7d4d4ebbf05a28f670d79849de744a53ae2b87f59d0ee1258e89a8b1d1e041d2",
+        "webroot/controls.css": "7aefdc49368a3454be6e13200c8edc7d447cc2fbdf176e8c96bb443f7828b1cd",
+        "webroot/controls.js": "1435ac66ef48223fe951bb508d4b6bc94b14b3d088971e7b8e31f446095ab786",
+        "webroot/features13.css": "6f40ac98a4f9b2599c35285cf6abdc8295f73cb5690ef4a8386b55013a3dc697",
+        "webroot/features13.js": "9b5e43ad3fb5c9980d0fa043755b7853872795f414574be7c0b4c230a561303e",
+        "webroot/index.html": "6c77b0b5482778c5f6c531afb06a157846937803201b5d6e2865ebaf82494891",
+        "webroot/languages11.js": "4562bcc99666f65c0d5d82e02afeb0731bfaaf34b3fca933a1a2abb23e6c9396",
+        "webroot/locales.js": "d4f8101f017b83106ab905402fa1fc4440554968b3e6d753daec27e96e06f160",
+        "webroot/locales13.js": "aaf9a9fa88bd24bbc15e75e5b075606315d06b87c86b0a0a902d8b80212bfbdc",
+        "webroot/preferences.css": "63b4758dc649063fed43f53f6d021730de844f2e5b288f3e2408c246cd3114bb",
+        "webroot/preferences.js": "830fe60cee7de4af3ada047e9c0a82accd4e1d4e3d834e18c379e7c7d3f44bf7",
+        "webroot/preferences13.js": "33fe6ccdad64785496d4e3a7a0d3610f6decae4ad3fe8cfc7d5c6a17fe1a16d4",
+        "webroot/suite.css": "66a155e3f371e7feaae47263565a1fb196c07f60335d30f86c70942e886e9697",
+        "webroot/suite.js": "2d087efe287d731691b6f3f69f3f62f3c47c7ec8b72019f1fca268942bf1b8d4"
+      }
+    },
+    {
+      "commit": "07c74c10456b36c7aad0ed6e4bc8876baada2c81",
+      "tree": "64910c4a463728ca6f1a9c1189855b00f2e834fa",
+      "changed": {
+        "README.md": "ae3aeefa3322203b67f4211d2e1a7a990dff08a94d9450bf4f583d5c22d4e630",
+        "README_zh_en.md": "1e1eb8e140b59a0a210b615354aef170f8d5f1ec2788d63d40f6db01caa6845f",
+        "assets/appearance.png": "7d9c2398c88627d0175a24bf5227f5f0997eec3ef68b4c4eb3a8b6b611f5bcd3",
+        "assets/functions.png": "56ef7f96b1e45f85b296370b41224ff247634f1eecfaf9705fd516a7d7cff0c0",
+        "assets/general.png": "c3783bc8b0e9871337b9eac0333e5b2ab14db81e7d4b52f5bd75d655ee5f8c9d",
+        "assets/home.png": "ca7d75e06c54c7881aa8bd56429fcc7a1d79b4f9ce8fc0e13f883fcc3c1577dd",
+        "assets/plug.png": "476323054386f7c4c0eb4578b28c312a1851331891bb59d835516e85d125d987",
+        "assets/records.png": "1b2e6e57defa40fc5ed1ca0306a41505c06636a2c09fc1c4b98a1649fbd591f3",
+        "docs/description.md": "2af5389281b206fc57beb57180708d469cb873e4e23f786f5c3c59cd8b819856",
+        "docs/guide-en.md": "889c5c9d0c37bc7636f2082725cdc683a69f19b0951ab7f12f9192ad110e5272",
+        "module.yaml": "473e828c2cb0290e3b8dc6c086ae629bbb8684815abb335a9a426d1093afd14a"
+      }
+    },
+    {
+      "commit": "4a546eaf6162e658fcf0b1e35bc2822b308d227d",
+      "tree": "93646eee33c376cc3bc4a7c75e33c117bef72700",
+      "changed": {
+        ".github/workflows/check.yml": "cf6aeac0da8b98251ca75ff1d0faf6d8976896744eaa335b58adfed427a21657",
+        "CONTRIBUTING.md": "6e260e2e4d7095e4b6ce9d87d9ed9556106f4a7a1e2d7343486e17d10616386c",
+        "README.md": "ffbb00a44fa789790ae82afc31951531e31054ac9382f123355bedba8ca44596",
+        "README_zh_en.md": "fb9bea0aa6f537950befcaec3f370e69b50dd0e51fbe37d75130d58af11d1919",
+        "bin/common.sh": "f84cc9dab2922948c7c59fb2902721709d832999aa331fbbecb93b11e3446276",
+        "bin/ctl.sh": "849744af6888da636473e0c4e687ec5790a8ad5044578655fdd81cc9350dbcd2",
+        "bin/health.sh": "1c44249395ff588254ac2a9221479c24af98e93d468baad428f38f72f2fe6bbe",
+        "bin/integrity13.sh": "901c621bce4556e09412b56d49b2a74d7b2964997baa2e9d3b6b26a06fcf9201",
+        "bin/rules13.sh": "4d4d354f25d513296d0cfea17a2e3a4a6bea640601a06b25e26a9848fb459eda",
+        "bin/runtime13.sh": "b9aaf939a636f4ba21237ae34c87f0293ca1f92d73086653cf71997c5a69b49a",
+        "bin/usb_watch.sh": "921fb16e10bcccd7cac9c411cee6220acb54c77d3d879fa59677ba64a987fd79",
+        "customize.sh": "889804b78ac4c41a24c36de6ffcb3be19cddbd389dda015860dda4d66bc3590c",
+        "docs/build.md": "8f14d17b0e97fab90f7ad5676ea31cef2fb3e4560124bd08b51f7e444373afd3",
+        "files.sha256": "a7d2c36c1c1f9471cb6210ea62e150bfd3fb5d3da04ed8a142b59756860a5771",
+        "module.yaml": "cbd923836e949a68826109012e090b85446935ebaee50f7b5a5ea8f4ba5fd71d",
+        "scripts/bridge/Bridge.java": "42ca0e237228d9f1def687e81374fa59cdb145e360218823febf7c47ebd2e67b",
+        "scripts/bridge/android/debug/IAdbManager.java": "7155133f803d4de5e2cf340caf045e07d5f282b1eb2cdc282c30bed243755f85",
+        "scripts/bridge/android/os/ServiceManager.java": "a8a6211dc097105864e5072ae34e2434f40714d6f05a3bf24c0e8f60cdad0f81",
+        "scripts/build_bridge.sh": "78481d555e63377534b2878ff1a5220fb4dbb12cba8314ab025da198627031e1",
+        "scripts/build_zip.py": "05dfdf444d244ff4770e1fbd75ec9acef1fb9f8b70ebad9c36fe8201b062c355",
+        "scripts/check_package.py": "af27682b18d62947c60968b528c82e28a7fb309604b5701e2a2a810510c724a0",
+        "tests/linux/dualtest.py": "f8bca6c240b323108c535f8473731b9962dfdc96fc18af7dbd763e4a3517a73f",
+        "tests/linux/integrity13_migration.py": "cc7098f7581a9b4351753dbd0073be8c3259c3b6a28829e88872a6510c17e9c0",
+        "tests/linux/test.py": "4cd19129345d04668951fcb80272df048ee072623039560a05e849f650995749",
+        "tests/package.py": "e02868a7d84c6d91dcb8dedb6c7be0b32ae0451ac5e707462992c4741b75334d",
+        "tests/webui.py": "8f62cdfca2d70f986a7d3a155d4df1863fa72e6c62b0993a116be38295463498",
+        "webroot/controls.js": "590f6d7dbb4cfa7ec588db42c70dabc816920fbd23b2592df23d74e9df9adbf0",
+        "webroot/features13.css": "cd8dfb5a4f29a73e866a64fe18d5374181089f8c25517c2696f9f2bb8ea54723",
+        "webroot/features13.js": "60aa4bcae97175429c2cc2cd4ae98ae16d5b70e6c58e8b3262fe7c239450a259",
+        "webroot/index.html": "d24bc05508d16809e5cb522077f58d95a1fdb4caceb57a73f950675e8ec051ae",
+        "webroot/languages11.js": "5020b6a8b74dda55b14540eece1293eb8f290b884f677516d08ef5ff99cc2b31",
+        "webroot/locales13.js": "9d6540409d3756d6bbed8c8b2c0159ddfd699c2844da343307d219a8e06a0031",
+        "webroot/preferences.css": "df608287daf2ec92cb67281802481976de10dc11114ebfbc5528111c817a74c1",
+        "webroot/preferences.js": "72cabb54365bf5497fc304d0601f322bc3bfbd8cd239199cd46fe1867623503d",
+        "webroot/preferences13.js": "b66733477b743c6518662661195e3e0ff6ba6aef1757d56e0f0a3f09ff54452c",
+        "webroot/suite.js": "2e736174d5e9ddbb77a176939fe6ea2edfd43f14bfb56fd257566714845463e9"
+      }
+    },
+    {
+      "commit": "8f6d6d9ba15f0c6b36d6d3445c97fb4c82fe6c09",
+      "tree": "e7c3afd29f06a9b756e669c2613b31f64ed72cda",
+      "changed": {
+        ".github/workflows/check.yml": "b91ce9c5ec0624846321d1a1b137c273c46b6be24f396e59efb401d039d2b9d5",
+        "CHANGELOG.md": "8c34e3c2b431cfee9711ebfb97e3afc8907784d774cac6971044c9111132cbf5",
+        "CONTRIBUTING.md": "1d81ba184218681a8a2a0a928ef11076587f5ca1145f44a2f121b076c398de8d",
+        "README.md": "aa40a064d1a888a59eb14b6293a6e78068617f3b16bceb15507ce87719b92492",
+        "README_zh_en.md": "e78a0e70f62a61dd5d83a0d144ba17dbba035e445afaf322ce447a024d440a3b",
+        "THIRD_PARTY_NOTICES.md": "f7e1368c14974678e58d74f3497766e0a95421c1f318d85d041a6125da048ece",
+        "customize.sh": "2754beafaaee9d6fcf836a3b8f4f9adcccc58355d24355dffec10e73e7b81a11",
+        "docs/build.md": "dc5d87356599d397b99e0b6fa4509b6998c444e226a10e9d75b718ed9701d01a",
+        "files.sha256": "c37a2ad3a009a7a0c5897b7f5eb5e6655511f41e6dbf846c3a571d7b6dbaaaff",
+        "licenses/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "module.yaml": "7a203beeb241cc8576cbff26a6c556a00b9310bb488a2518439f37a12b1dd5b6",
+        "scripts/build_zip.py": "b8490608b8c5c527bc3431b5024ed21228b5760a8c206db468cd206708202564",
+        "scripts/check_package.py": "77f095f2c62d7788d98690b34ca789038f0e879d411a971bbdf9367a6e4a4a20",
+        "tests/licenses.py": "36c5a5abae32c58442270c3e03835274dd4397a352292879644bf75df5c662db",
+        "tests/webui.py": "2524ba7e02e9897dcdfb2414036cc10c102d086bf9706926e7a863bd0bff0441",
+        "webroot/index.html": "b792c7fdccdb11d696dd4d612c13a180051df076b4e316252a9905e91a4137e4",
+        "webroot/suite.css": "82bdb9180534b6849bcad62bbccd6d9c546c6921015c5f2d7ed113851644357a"
+      }
+    }
+  ],
+  "archives": [
+    {
+      "sha256": "6fd2c2bc046dd52e403589b9505107c8a7d1371e1a002c6ae844a9098283f8b1",
+      "first": "4082aabefa986478e243e09e76babec3e8017117",
+      "path": "packages/disable_adb_inte-v0.6.0.zip",
+      "entries": 12
+    },
+    {
+      "sha256": "c47e18b14f7a84771688ad55a854d799c3b3ab479d1a59166bab801f122a58e2",
+      "first": "09affeee4fa6fd5dd5f679ff91cc06c688bfbc2a",
+      "path": "packages/disable_adb_inte-v0.7.0.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "2cc35916006b7c27558eee1dfb95850c5390bb2853fcecad1f7607ae54505d47",
+      "first": "71d9b0660571ccc315c248969c04552dce0b65c0",
+      "path": "packages/disable_adb_inte-v0.8.0.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "591905db64930a3e6ea11b68dd5ee1d8b60e7330e1314ce2c57537339aaee49c",
+      "first": "2c3558dac2fc3ecc36b08e9fc4c3718cac997389",
+      "path": "packages/disable_adb_inte-v0.9.0.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "a3c08b7252559a87077a683008802ac75ad512536d508c67dc6310e84176087d",
+      "first": "dd31ba2ff5e217eb8956d9535e91f59f756f07b5",
+      "path": "packages/disable_adb_inte-v0.10.0.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "f85a0c7c90eb647d71e52e8e623ddb5b5186b6a23920c48e9d31029ccaa36e0c",
+      "first": "32361e7ef63c02a52de20f1670f57abb1c015fba",
+      "path": "packages/disable_adb_inte-v0.10.1.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "4c9f6391e340a87da196643801460b5050edfcc7535fbdc4a04e8b4cfd22b6de",
+      "first": "312c76308dbb2efb57eaf87a12e59967f6875a98",
+      "path": "packages/disable_adb_inte-v0.10.2.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "2a2069db3894a3914f3a1c66f27fc5621ab280a3ab70941a3de1cb42a9d3f2b6",
+      "first": "d4750742b4f58c4ba4a9f149174a016eae3848c5",
+      "path": "packages/disable_adb_inte-v0.10.3.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "e344ce1c4dbd743a6b2ee121bc1076704d1c8a3644885d8bbcd9238f62093dc9",
+      "first": "f9569770e936150be41aa52a98c3f30ddfda936e",
+      "path": "packages/disable_adb_inte-v0.10.4.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "7c260bf605dd08c5e2eb41211e158e7cb0f4764c827afd6abac89ecaa1552e60",
+      "first": "bfe28bfdc0b50c7e9edb1e4518279557b4f2c71a",
+      "path": "packages/disable_adb_inte-v0.10.5.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "10006cfc20b53daa61e589038e07336e49c144ab1c2eeb34566865d765dd5087",
+      "first": "36246c39c5223bd6f2dc2a002bcda570b49bc20e",
+      "path": "packages/disable_adb_inte-v0.10.6.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "ed15c2bb16754f88a4bf0abba4a502df4887c205a29d61023822f3a6e7aa721c",
+      "first": "8603a3936df900a089298a4625863e2b8ff71a7a",
+      "path": "packages/disable_adb_inte-v0.10.7.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "d19cb72d64164e13957bd32cc2324c887ee914ebb6ea3c13c797766a73e30ced",
+      "first": "034017e113aa8a4b331db3cd6426aff5584c5d25",
+      "path": "packages/disable_adb_inte-v0.11.0.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "b944e1dd286a43da27c6ed5f0d925976babbdda7a3e43cd135a7455b8f9a824c",
+      "first": "0cd812d869156cedf635578dfdae3c8e7004397d",
+      "path": "packages/disable_adb_inte-v0.11.1.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "7931fd0ad1b327bad42ab053f63b62c0856981e4c3499d0446bc94abf4507812",
+      "first": "4c77931823b5f700684bbff42ccf9dcfc5e4ad8f",
+      "path": "packages/disable_adb_inte-v0.11.2.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "dbf4d703bd5948d7952eee977d8dc9838a23432e0808a5fae3854c9e83a8279d",
+      "first": "487666c5abfebb8c89886bf8829da9d98bde590c",
+      "path": "packages/disable_adb_inte-v1.0.0.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "3e9ad1baa42096c6694efc3b00ff43ae82f8cf0816f3a1f074bcd376112a5a36",
+      "first": "263a07b530f2dd51297585572b8a9b05fc907e17",
+      "path": "packages/disable_adb_inte-v1.0.1.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "93ad70896bbf112e0798528f5904616c26ee92c74f6b00d272be8169140f96a1",
+      "first": "aedc9b552e5925615efa4fa21a527ce21e9d76bc",
+      "path": "packages/disable_adb_inte-v1.1.0.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "db1a05fb1989d8691d85c054029416e78518ca2f0d067492f845cf98e034df64",
+      "first": "13ab5b04c3824f6a2f0e55773c6657943385c177",
+      "path": "packages/disable_adb_inte-v1.0.0.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "f424c20eb221a9fd2a3d76d1b3ef5f330816ca4cbacc7291ab30c3ec95b2e7b2",
+      "first": "9d11bb413a4e5210e3b6c7fe709f442d76dde511",
+      "path": "packages/disable_adb_inte-v1.0.1.zip",
+      "entries": 13
+    },
+    {
+      "sha256": "0f4c549f8d37d0d3f16ff0c102e75b6d39718f42bd177f522acd53304e5d9e19",
+      "first": "795dd7c7f91fced84f5e32c02ba7fe2830c2f157",
+      "path": "packages/disable_adb_inte-v2.0.0.zip",
+      "entries": 21
+    },
+    {
+      "sha256": "34590da64aa213a0bbe9831a40c72ffff7e8e6ec54dd7b9b6f50a21a5ce40dd7",
+      "first": "1be3847279f1e7d2e2c107334d2c74930f22b8c6",
+      "path": "packages/disable_adb_inte-v3.0.0.zip",
+      "entries": 51
+    }
+  ],
+  "downloads": {
+    "v1.0.0-disable_adb_inte-v1.0.0.zip": "db1a05fb1989d8691d85c054029416e78518ca2f0d067492f845cf98e034df64",
+    "v1.0.0-disable_adb_inte.zip": "db1a05fb1989d8691d85c054029416e78518ca2f0d067492f845cf98e034df64",
+    "v1.0.1-disable_adb_inte-v1.0.1.zip": "f424c20eb221a9fd2a3d76d1b3ef5f330816ca4cbacc7291ab30c3ec95b2e7b2",
+    "v1.0.1-disable_adb_inte.zip": "f424c20eb221a9fd2a3d76d1b3ef5f330816ca4cbacc7291ab30c3ec95b2e7b2",
+    "v2.0.0-disable_adb_inte-v2.0.0.zip": "0f4c549f8d37d0d3f16ff0c102e75b6d39718f42bd177f522acd53304e5d9e19",
+    "v2.0.0-disable_adb_inte.zip": "0f4c549f8d37d0d3f16ff0c102e75b6d39718f42bd177f522acd53304e5d9e19",
+    "v3.0.0-disable_adb_inte-v3.0.0.zip": "34590da64aa213a0bbe9831a40c72ffff7e8e6ec54dd7b9b6f50a21a5ce40dd7",
+    "v3.0.0-disable_adb_inte.zip": "34590da64aa213a0bbe9831a40c72ffff7e8e6ec54dd7b9b6f50a21a5ce40dd7"
+  }
+}
