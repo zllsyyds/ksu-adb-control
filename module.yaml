@@ -2,7 +2,7 @@
 schemaVersion: 1
 id: disable_adb_inte
 name: ADB 智能控制
-summary: 自动管理 USB 调试，支持插拔、锁屏、前台应用和定时规则。通过 WebUI 临时开启调试、查看触发记录和恢复配置。
+summary: 插线开启 USB 调试，拔线后按规则关闭。支持临时调试、应用保护和定时切换，可在 WebUI 查看连接记录、导出日志、备份和恢复设置。
 description: docs/description.md
 license: MIT
 homepage: https://github.com/zllsyyds/ksu-adb-control

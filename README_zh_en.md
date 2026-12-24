@@ -1,43 +1,71 @@
 # ADB Control
 
-[Download v3.0.0](https://github.com/zllsyyds/ksu-adb-control/raw/main/packages/disable_adb_inte-v3.0.0.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.0) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
+[Download v3.0.0](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.0/disable_adb_inte-v3.0.0.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.0) · [User guide](docs/guide-en.md) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
 
-GitHub hosts stable releases only. Get preview and CI builds from [@ksuadb on Telegram](https://t.me/ksuadb).
+Turn USB debugging on when you connect a cable and off when you unplug it. Set a short delay if you often swap cables. For a one-off session, choose 10 minutes or keep debugging on until you unplug.
 
-**3.0.0** · The module listens for cable and USB debugging changes. If debugging turns back on after you unplug, it checks your rules again. Export the module log to troubleshoot. Force-stopping adbd is off by default and is skipped when wireless debugging is active or its state is unknown.
-
-Turn USB debugging on when you plug in your phone and off when you disconnect it. For a quick debugging session, choose a time limit or keep ADB on until you unplug. The module runs in the background on rooted Android devices. All controls live in the manager’s WebUI. No companion APK is required.
-
-<p align="center">
-  <img src="assets/functions.png" width="30%" alt="Automation settings">
-  <img src="assets/plug.png" width="30%" alt="Cable actions">
-  <img src="assets/appearance.png" width="30%" alt="Appearance settings in dark mode">
-</p>
-
-<p align="center"><sub>WebUI previews with sample data, shown in Simplified Chinese</sub></p>
-
-## Install or upgrade
-
-1. Download the versioned module ZIP from [Releases](https://github.com/zllsyyds/ksu-adb-control/releases/latest). The GitHub source archives cannot be installed directly.
-2. Install the ZIP in KernelSU, Magisk or APatch. Reboot if prompted.
-3. Check the watcher status on the home screen and review the cable and boot settings. Only authorize computers you trust.
+Install the ZIP on a rooted Android device with KernelSU, Magisk or APatch. Configure the module in your manager’s WebUI. The listener keeps running after you close the page. No companion APK is required.
 
 > [!IMPORTANT]
-> A fresh install enables automatic switching on cable events. At boot, the module also attempts to turn off USB debugging and developer options and unload the `inte` kernel module. Review the boot settings on your device.
+> **Check the defaults before installing.** Fresh installs enable automatic switching on connect and disconnect. At boot, the module also tries to turn off USB debugging and Developer options and unload the kernel module named `inte`. Review the boot settings under Features. Turning off the listener leaves the boot settings in place.
 
-You can install over an older release. Export your settings first. Check the app list and boot actions after upgrading. The JSON export excludes environment conditions and calendar overrides.
+## A look at the WebUI
 
-## Set up a rule
+<p align="center">
+  <img src="assets/home.png" width="31%" alt="Home">
+  <img src="assets/functions.png" width="31%" alt="Features">
+  <img src="assets/plug.png" width="31%" alt="Cable settings">
+</p>
 
-- **Charge without debugging.** Require a data connection. If the system cannot identify the cable type, debugging stays off.
-- **Switch cables.** Set a disconnect delay. Reconnecting during the countdown cancels the pending shutdown.
-- **Limit access.** Set up foreground app lists, a lock-screen rule, a timeout or a daily schedule. Temporary sessions still respect these restrictions and require a running watcher and a connected cable.
-- **Check a decision.** Review the current connection and recent events before changing rules. You can also check saved computer authorizations and preview a local configuration snapshot before restoring it.
+<p align="center">
+  <img src="assets/records.png" width="31%" alt="Records">
+  <img src="assets/general.png" width="31%" alt="General settings">
+  <img src="assets/appearance.png" width="31%" alt="Appearance in dark mode">
+</p>
 
-## Compatibility and builds
+<p align="center"><sub>v3.0.0 WebUI in Chinese. Connection status and usage statistics are sample data.</sub></p>
 
-Development focuses on Android 13 and later. The WebUI requires a manager with a working `ksu.exec` bridge. USB modes, network details, Bluetooth and foreground app detection depend on your ROM.
+## Common setups
 
-Run `python3 scripts/build_zip.py` from the repository root. Installable ZIPs go to `dist/`. Only stable builds are copied to `packages/` for the WebUI updater. [Build instructions](docs/build.md)
+| What you want | Where to start |
+| --- | --- |
+| Keep debugging off on a wall charger | In connection rules, require a data connection. Debugging stays off if the module cannot identify the connection. |
+| Swap cables without toggling debugging | Set a disconnect delay in the plug and unplug settings. Reconnecting before the timer expires cancels the pending shutdown. |
+| Pause debugging while using certain apps | Add them to the app protection blocklist. When you leave an app, the listener checks the other rules again. |
+| Limit a session | Set a timeout or turn debugging off on lock. Use connection rules for schedules and calendar exceptions. |
+| Keep the display on while connected | Enable the stay-awake option. Unplugging restores your previous setting. |
+| Find out why debugging turned off | Compare the event timeline with the global log under Records. |
+| Make the interface easier to read | Open Settings → Appearance to preview themes, change text size, adjust blur or rearrange home shortcuts. |
 
-[Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+If a setting is missing, switch the feature filter to show all features and search again. Pin frequently used settings for faster access.
+
+## Changes since 2.0.0
+
+- A single listener watches cable events and changes to the USB debugging switch. If an app turns debugging back on after you unplug, the module checks your rules again. It falls back to periodic checks when events are unavailable. You can still check cable status on the home page with automatic switching off.
+- The module checks the USB switch separately from the `adbd` process. Wireless debugging can keep that process alive. The optional force-stop setting is off by default and is skipped if wireless debugging is active or its status is unknown.
+- Records now includes a global log and on-device checks. Run a check, then observe what happens as you unplug, lock the screen or switch apps.
+- The WebUI groups features by task and offers full-screen theme previews. This release also improves long lists, text wrapping, landscape layouts and split-screen use.
+
+## Installation and upgrades
+
+1. Before upgrading, export your settings from Settings → General → Backup and restore. Check the encrypted backup options if you need local profiles or wallpapers.
+2. Download either module ZIP from [Releases](https://github.com/zllsyyds/ksu-adb-control/releases/latest). Both filenames contain the same build. GitHub’s Source code archives cannot be installed as modules.
+3. Install the ZIP over your existing version in your root manager. Reboot if prompted. Check the boot actions and cable rules.
+4. Connect a trusted computer and approve the Android authorization prompt. Unplug and check the system switch after any configured delay. See the [setup and troubleshooting guide](docs/guide-en.md).
+
+## Compatibility and distribution
+
+Development focuses on phones, tablets and foldables running Android 13 or later. The ZIP ships listener binaries for ARM64, ARMv7, x86, x86_64 and RISC-V 64. USB state, foreground app detection and network details depend on the ROM. System controls require a compatible WebUI command bridge. Hinge avoidance depends on WebView reporting viewport segments.
+
+GitHub and the built-in updater carry stable releases only. [Telegram @ksuadb](https://t.me/ksuadb) hosts preview and CI builds.
+
+## Build locally
+
+Run these commands from the repository root. Builds go to `dist/`. Stable builds also have a versioned copy under `packages/`.
+
+```sh
+python3 scripts/build_zip.py
+python3 scripts/check_package.py
+```
+
+[Build notes](docs/build.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

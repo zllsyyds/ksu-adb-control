@@ -1,56 +1,71 @@
 # ADB 智能控制
 
-[下载 v3.0.0](https://github.com/zllsyyds/ksu-adb-control/raw/main/packages/disable_adb_inte-v3.0.0.zip) · [更新记录](CHANGELOG.md) · [使用说明](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
+[下载 v3.0.0 正式版](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.0/disable_adb_inte-v3.0.0.zip) · [本次更新](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.0) · [使用说明与排查](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
 
-GitHub 只发布正式版。想试新功能，请到 [Telegram 频道 @ksuadb](https://t.me/ksuadb) 下载预发布版和 CI 版。
+插上电脑时打开 USB 调试，拔掉线就关。换线时想让调试开关保持开启，可以留几秒宽限时间。只想临时用一次，在主页选「10 分钟」或「直到拔线」就行。
 
-**3.0.0 正式版** · 新增 USB 插拔和调试开关事件监听。拔线后如果调试又被打开，模块会按当前规则重新检查。遇到关不掉的情况，可以先导出全局日志。强停 adbd 默认关闭，无线调试开启或状态无法确认时会跳过强停。
-
-插上数据线开始调试，拔掉就关。如果只是偶尔用 ADB，可以在主页选「10 分钟」或「直到拔线」，不用每次跑到系统设置里找开关。
-
-这是一个运行在已 Root 安卓设备上的模块。规则由后台脚本执行，设置都在管理器的 WebUI 里，关掉页面也能继续工作。**只需安装一个 ZIP，无需额外 APK。**
-
-<p align="center">
-  <img src="assets/functions.png" width="30%" alt="功能页与规则摘要">
-  <img src="assets/plug.png" width="30%" alt="插拔动作设置">
-  <img src="assets/appearance.png" width="30%" alt="深色模式下的外观分类">
-</p>
-
-<p align="center"><sub>WebUI 预览 · 功能分类、插拔动作与深色外观，状态使用示例数据</sub></p>
-
-## 安装与升级
-
-1. 在 [Releases](https://github.com/zllsyyds/ksu-adb-control/releases/latest) 下载以 `disable_adb_inte-v` 开头的 ZIP。GitHub 自动生成的 Source code 压缩包不能直接刷入。
-2. 打开 KernelSU、Magisk 或 APatch，从本地安装 ZIP。按管理器提示完成热安装或重启。
-3. 进入模块的 WebUI，先看「主页」上的监听状态，再到「功能」检查插拔动作和开机行为。首次连接电脑时，只给信任的电脑授权。
+这是给已 Root 的 Android 设备用的模块。用 KernelSU、Magisk 或 APatch 安装一个 ZIP，平时在管理器的 WebUI 里调整规则。关掉页面后，后台监听仍然工作，无需额外安装 APK。
 
 > [!IMPORTANT]
-> 全新安装默认开启插线开、拔线关。开机时还会尝试关闭 USB 调试和开发者选项，并卸载名为 `inte` 的内核模块。请先确认这些行为适合你的设备，相关开关在「功能 → 开机行为」。
+> **第一次安装前请看这里。** 默认开启插线自动开、拔线自动关。系统启动后，模块还会尝试关闭 USB 调试和开发者选项，并尝试卸载名为 `inte` 的内核模块。请在「功能」里搜索「开机行为」逐项核对。关闭自动监听不会一并关闭这些设置。
 
-从旧版升级可直接覆盖安装。建议先导出配置，升级后核对应用列表和开机设置。环境条件、节假日与调休需另行核对，JSON 备份不包含这些项目。
+## 先看界面
 
-## 按使用习惯设置
+<p align="center">
+  <img src="assets/home.png" width="31%" alt="主页">
+  <img src="assets/functions.png" width="31%" alt="功能分类">
+  <img src="assets/plug.png" width="31%" alt="插拔动作">
+</p>
 
-| 想做什么 | 在哪里设置 |
+<p align="center">
+  <img src="assets/records.png" width="31%" alt="记录">
+  <img src="assets/general.png" width="31%" alt="通用设置">
+  <img src="assets/appearance.png" width="31%" alt="深色外观">
+</p>
+
+<p align="center"><sub>3.0.0 WebUI 实际页面，连接状态和使用统计采用示例数据。</sub></p>
+
+## 常用场景
+
+| 想怎么用 | 在哪里设置 |
 | --- | --- |
-| 接充电头时保持调试关闭 | 功能 → 连接规则 → 仅数据连接允许自动开启。无法辨认连接类型时也会关闭 |
-| 换线时给自己留几秒钟 | 功能 → 插拔动作 → 拔线延迟关闭 ADB。倒计时内重新插线会取消关闭 |
-| 只在工作日使用 | 功能 → 连接规则 → 允许调试的日期。遇到补班可在「节假日与调休」单独指定 |
-| 打开指定应用时暂停调试 | 功能 → 应用保护，选择黑名单模式并勾选应用。离开后重新判断当前规则 |
-| 锁屏后关掉 ADB | 功能 → 锁屏与超时，也可限制单次调试时长 |
-| 找出调试被关闭的原因 | 在主页查看当前状态和事件记录，核对锁屏、应用保护、定时和电量条件 |
-| 调整滚动和玻璃效果 | 设置 → 外观 → 性能与动画，按设备表现调整模糊和动画 |
+| 只在接电脑时打开，接充电器时保持关闭 | 在「功能」搜索「连接规则」，打开「仅数据连接允许自动开启」。无法确认连接类型时也会保持关闭 |
+| 拔线后等几秒再关 | 「功能 → 连接与调试 → 插拔动作」设置延迟。倒计时内插回会取消这次关闭 |
+| 在指定应用里关闭调试 | 在「应用保护」用黑名单选择应用。离开应用后会重新判断是否允许开启 |
+| 限制调试时间 | 在「锁屏与超时」限制单次时长，或在「连接规则」设置允许的日期和时段。补班可单独调整 |
+| 插线时保持常亮 | 在「插拔动作」打开常亮选项，拔线后恢复原来的系统设置 |
+| 查清某次自动关闭的原因 | 到「记录」查看操作时间线，对照全局日志和当时的连接状态 |
+| 调整字号、导航和玻璃效果 | 「设置 → 外观」可预览主题、调整布局和动效，也可重新排列主页快捷操作 |
 
-临时开启需要已插线且监听正在运行。锁屏、应用保护、定时等限制仍然生效，拔线或到期就结束。更多细节见[使用说明](docs/description.md)。
+找不到某项时，先把功能页的筛选切到「专家 · 全部功能」，再搜关键词。常用项目可以置顶。
 
-## 兼容性
+## 3.0.0 改了什么
 
-本版主要针对 Android 13 及以上系统优化。管理器需要支持 `ksu.exec` 才能在 WebUI 内执行操作。没有内置 WebUI 时，可通过具备相应权限的兼容管理器打开。
+- **插拔和调试开关一起监听。** 拔线后如果别的应用又把 USB 调试打开，模块会重新判断当前规则。系统不提供事件时，改用定时复查。关闭自动监听后，主页仍可查看线缆状态。
+- **分开检查 USB 开关与服务进程。** 无线调试也会用到 `adbd`。进程还在，不能单凭这一点断定有线调试没关。可选的强停功能默认关闭，检测到无线调试或无法确认其状态时会跳过。
+- **排查问题更方便。** 「记录」增加全局日志和真机验收。可以先运行一键检查，再观察一段时间，复现插拔、锁屏或应用切换时的问题。
+- **重新整理 WebUI。** 功能按用途分类，外观支持全屏预览。改进长列表滚动、窄屏文字换行、横屏与分屏布局。详见[更新记录](CHANGELOG.md)。
 
-不同系统对 USB 模式、Wi-Fi、蓝牙和前台应用的读取限制不同。建议先验证一次插拔，再逐项开启需要的条件。遇到问题时，请附上机型、系统版本、管理器版本和复现步骤，贴日志前请遮掉个人信息。
+## 安装和升级
+
+1. 升级前到「设置 → 通用 → 备份与恢复」导出配置。需要保存附加空间、壁纸等内容时，先查看整合加密备份的范围。
+2. 从 [GitHub Releases](https://github.com/zllsyyds/ksu-adb-control/releases/latest) 下载模块 ZIP。带版本号和固定名称的两个安装包内容相同。请勿刷入 GitHub 自动生成的 Source code 压缩包。
+3. 在 Root 管理器里选择本地安装。升级可直接覆盖，按提示重启。打开 WebUI 核对「开机行为」和插拔规则。
+4. 接入一台可信电脑，在手机上确认系统授权，拔线后检查开关是否按预期关闭。[首次验证和常见问题](docs/description.md)
+
+## 兼容性与下载渠道
+
+主要面向 Android 13 及以上手机、平板和折叠屏。支持 ARM64、ARMv7、x86、x86_64 和 RISC-V 64 的监听组件。不同 ROM 对 USB 状态、前台应用和网络信息的开放程度不同。管理器还需提供兼容的 WebUI 执行接口，才能从页面操作系统。折痕避让取决于 WebView 能否报告屏幕分区。
+
+GitHub 和 WebUI 更新检查只提供正式版。预发布版和 CI 版请到 [Telegram 频道 @ksuadb](https://t.me/ksuadb) 下载。
 
 ## 从源码打包
 
-在项目根目录运行 `python3 scripts/build_zip.py`。安装包位于 `dist/`。只有正式版会写进 `packages/`，供 WebUI 下载。[构建说明](docs/build.md)
+在仓库根目录运行以下命令。安装包生成在 `dist/`，正式版副本保存在 `packages/`。
 
-[贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE) · [历史版本](https://github.com/zllsyyds/ksu-adb-control/releases)
+```sh
+python3 scripts/build_zip.py
+python3 scripts/check_package.py
+```
+
+[构建说明](docs/build.md) · [贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
