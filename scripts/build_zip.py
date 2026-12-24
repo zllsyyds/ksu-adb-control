@@ -12,46 +12,58 @@ PACKAGES_DIR = ROOT / "packages"
 
 # 需要打入模块 ZIP 的文件及权限（不需要把 README、.github 等仓库文件打进去）
 FILES: dict[str, int] = {
+    "files.sha256": 0o644,
+    "bin/limits.sh": 0o644,
+    "bin/modes.sh": 0o644,
+    "bin/suite.sh": 0o644,
+    "bin/plus.sh": 0o644,
+    "webroot/suite.js": 0o644,
+    "webroot/suite.css": 0o644,
     "module.prop": 0o644,
     "config.prop": 0o644,
     "customize.sh": 0o755,
     "service.sh": 0o755,
     "hotinstall.sh": 0o755,
+    "uninstall.sh": 0o755,
+    "bin/bridge.dex": 0o444,
     "bin/observer.dex": 0o444,
     "bin/AdbObserver.java": 0o644,
     "bin/cable-event.c": 0o644,
     "bin/common.sh": 0o644,
     "bin/policy.sh": 0o644,
     "bin/health.sh": 0o644,
+    "bin/rules13.sh": 0o644,
+    "bin/runtime13.sh": 0o644,
+    "bin/integrity13.sh": 0o644,
     "bin/usb_watch.sh": 0o755,
     "bin/ctl.sh": 0o755,
     "bin/apply.sh": 0o755,
     "webroot/index.html": 0o644,
+    "webroot/languages11.js": 0o644,
     "webroot/locales.js": 0o644,
+    "webroot/locales13.js": 0o644,
     "webroot/controls-l10n.js": 0o644,
     "webroot/preferences.js": 0o644,
     "webroot/preferences.css": 0o644,
     "webroot/controls.js": 0o644,
     "webroot/controls.css": 0o644,
+    "webroot/features13.js": 0o644,
+    "webroot/features13.css": 0o644,
+    "webroot/preferences13.js": 0o644,
     "action.sh": 0o755,
+    "bin/cable-event-aarch64": 0o755,
+    "bin/events-aarch64.so": 0o444,
+    "bin/cable-event-armv7a": 0o755,
+    "bin/events-armv7a.so": 0o444,
+    "bin/cable-event-i686": 0o755,
+    "bin/events-i686.so": 0o444,
+    "bin/cable-event-x86_64": 0o755,
+    "bin/events-x86_64.so": 0o444,
+    "bin/cable-event-riscv64": 0o755,
+    "bin/events-riscv64.so": 0o444,
 }
-
-
+HAS_EVENTS = True
 ABIS = ("aarch64", "armv7a", "i686", "x86_64", "riscv64")
-for abi in ABIS:
-    FILES[f"bin/cable-event-{abi}"] = 0o755
-    FILES[f"bin/events-{abi}.so"] = 0o444
-
-# 2.0.0 发布时还没有原生监听器。仅在原版源码上使用旧清单。
-HAS_EVENTS = not (
-    "version=v2.0.0" in (ROOT / "module.prop").read_text().splitlines()
-    and not (ROOT / "bin/AdbObserver.java").exists()
-    and "observer.dex" not in (ROOT / "customize.sh").read_text()
-)
-if not HAS_EVENTS:
-    FILES = {name: mode for name, mode in FILES.items()
-             if not name.startswith("bin/") or name.endswith(".sh")}
-
 DIRS = ("bin/", "webroot/")
 
 
@@ -84,9 +96,6 @@ def build() -> Path:
             zf.writestr(info, b"")
         for name, mode in FILES.items():
             info = zipfile.ZipInfo(name)
-            # 保留 2.0.0 正式包中新增入口的原始 ZIP 时间，便于复现发布文件。
-            if version == "2.0.0" and name == "action.sh":
-                info.date_time = (2026, 12, 22, 22, 33, 12)
             info.create_system = 3
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = (stat.S_IFREG | mode) << 16

@@ -2,6 +2,12 @@
 
 [下载最新正式版](https://github.com/zllsyyds/ksu-adb-control/releases/latest) · [使用说明](docs/description.md)
 
+## v3.0.0
+
+- 合并 USB 插拔与调试开关事件监听，拔线后按规则复查调试状态。
+- 新增全局日志和真机验收，强停 adbd 默认关闭，保留无线调试保护。
+- 优化平板、折叠屏和分屏布局，增加管理器桥接能力检测。
+
 ## 版本记录
 
 ### v2.1.0-beta.2（versionCode 68）· [Telegram 预发布版](https://t.me/ksuadb)

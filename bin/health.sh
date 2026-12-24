@@ -1,4 +1,6 @@
 #!/system/bin/sh
+# 健康检查
+# 查看管理器、进程和运行资源。目录存在仅是识别线索；进程还在也不代表正在正常处理事件。
 # SPDX-License-Identifier: MIT
 # =========================================================
 # 诊断后端：只读自检 + 有界事件历史
@@ -60,6 +62,7 @@ HEALTH_CR=$(printf '\r')
 
 # 原因码校验：英文开头，只允许字母、数字、下划线和连字符，最长 48 字符。
 # 不允许点号，因此包名（com.example.app）无法通过校验。
+# _health_reason_ok：先判断输入或环境是否符合要求。调用者需要处理不合格的情况，不能继续当成成功。
 _health_reason_ok() {
     _hrc_r="${1:-}"
     [ -n "$_hrc_r" ] || return 1
@@ -75,6 +78,7 @@ _health_reason_ok() {
 }
 
 # 状态值校验：只接受 0、1、unknown，其它内容一律归一为 unknown。
+# _health_value_ok：先判断输入或环境是否符合要求。调用者需要处理不合格的情况，不能继续当成成功。
 _health_value_ok() {
     case "${1:-}" in
         0|1|unknown) return 0 ;;
@@ -95,7 +99,7 @@ record_event() {
     if ! _health_value_ok "$_hre_adb"; then _hre_adb=unknown; fi
     if ! _health_value_ok "$_hre_usb"; then _hre_usb=unknown; fi
 
-    mkdir -p "$STATE_DIR" 2>/dev/null || return 1
+    [ -d "$STATE_DIR" ] || mkdir -p "$STATE_DIR" 2>/dev/null || return 1
 
     _hre_ts=$(date +%s 2>/dev/null | tr -d '\r\n ')
     case "$_hre_ts" in
@@ -156,6 +160,7 @@ events_list() {
 }
 
 # 清空事件历史；文件不存在也视为成功。
+# events_clear：结束当前工作或清理旧状态。检查操作针对的是页面、临时数据还是持久配置。
 events_clear() {
     rm -f "$HEALTH_EVENTS_FILE" 2>/dev/null || true
     if [ -e "$HEALTH_EVENTS_FILE" ]; then
@@ -168,6 +173,7 @@ events_clear() {
 
 # 选择事件导出目录：优先复用 common.sh 的 export_dir()，
 # 测试/自定义环境没有加载 common.sh 时按同样顺序回退。
+# _health_export_dir：处理某一时刻的数据副本，便于之后对照。副本可能含设备设置，分享前先检查。
 _health_export_dir() {
     _hed_dir=""
     if command -v export_dir >/dev/null 2>&1; then
@@ -193,6 +199,7 @@ _health_export_dir() {
 #   - 用 set -C（noclobber）创建，已存在或为符号链接时不覆盖；
 #   - 只写入经过 events_list 过滤的合法事件，不写包名；
 #   - 导出目录不可写时才回退 /data/local/tmp，并把最终路径输出给调用方。
+# events_export：处理某一时刻的数据副本，便于之后对照。副本可能含设备设置，分享前先检查。
 events_export() {
     _hee_ts=$(date '+%Y%m%d-%H%M%S' 2>/dev/null | tr -d '\r\n ')
     case "$_hee_ts" in
@@ -300,6 +307,7 @@ _health_usb_detect() {
 # 只读获取监听进程号：先核对 PID 文件，再只读扫描真实的 usb_watch.sh 进程。
 # 注意：不调用 watcher_alive，因为它可能把 PID 回写到 watcher.pid，
 #       而 health 必须保证零副作用。
+# _health_watcher_pid：检查或管理监听状态。监听是接收变化提醒的过程，与是否允许调试是两回事。
 _health_watcher_pid() {
     _hwp_pid=""
     if command -v watcher_pid >/dev/null 2>&1; then
@@ -339,6 +347,12 @@ _health_watcher_pid() {
 
 # 管理器检测：只按固定目录判断，不执行管理器可执行文件，避免副作用。
 _health_manager() {
+    # 升级框架后旧目录可能仍存在。运行环境明确声明的框架比目录名更可靠。
+    if [ "${HEALTH_ADB_ROOT:-/data/adb}" = /data/adb ];then
+        if [ -n "${KSU_VER_CODE:-}${KSU_VER:-}${KSU:-}" ];then printf kernelsu;return 0;fi
+        if [ -n "${APATCH_VER_CODE:-}${APATCH_VER:-}${APATCH:-}" ];then printf apatch;return 0;fi
+        if [ -n "${MAGISK_VER_CODE:-}${MAGISK_VER:-}" ];then printf magisk;return 0;fi
+    fi
     _hmm_root="${HEALTH_ADB_ROOT:-/data/adb}"
     if [ -d "$_hmm_root/ksu" ]; then
         printf 'kernelsu'
@@ -358,6 +372,7 @@ _health_manager() {
 
 # 只读自检：逐行输出 KEY=VALUE，不创建目录、不写文件、不改系统设置。
 # 前台包名和应用列表内容都不会出现在输出中，只报告“识别/数量”。
+# health_report：为定位问题整理运行信息。记录只代表采样当时，不能替代最新回读。
 health_report() {
     _hr_uid=$(_health_uid)
     if [ "$_hr_uid" = "0" ]; then
@@ -423,6 +438,29 @@ health_report() {
     return 0
 }
 
+# beta.13 预检（只读）：优先委托 runtime13 的完整体检；
+# runtime13.sh 未加载时降级为基础只读检查，仍保证零副作用。
+health_preflight() {
+    if command -v r13_preflight >/dev/null 2>&1; then
+        r13_preflight
+        return $?
+    fi
+    health_report
+    echo "PREFLIGHT=unknown"
+    return 0
+}
+
+# beta.13 健康分（只读）：runtime13 未加载时输出 unknown。
+health_score() {
+    if command -v r13_health_score >/dev/null 2>&1; then
+        r13_health_score
+        return $?
+    fi
+    echo "HEALTH_SCORE=unknown"
+    echo "HEALTH_BASIS=unavailable"
+    return 0
+}
+
 # 子命令分发：ctl.sh 在 source 本文件后调用 health_cmd "$@"。
 health_cmd() {
     _hc_cmd="${1:-}"
@@ -431,8 +469,10 @@ health_cmd() {
         events) events_list ;;
         events-clear) events_clear ;;
         events-export) events_export ;;
+        preflight) health_preflight ;;
+        score) health_score ;;
         *)
-            echo "usage: ctl.sh {health|events|events-clear|events-export}" >&2
+            echo "usage: ctl.sh {health|events|events-clear|events-export|preflight|score}" >&2
             return 2
             ;;
     esac

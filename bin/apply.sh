@@ -1,4 +1,6 @@
 #!/system/bin/sh
+# 应用设置
+# 接收一次设置变更，按当前配置调整服务。写入配置代表用户的意愿，系统是否接受还要看回读结果。
 # SPDX-License-Identifier: MIT
 # =========================================================
 # 立即加载脚本
@@ -31,7 +33,6 @@ fi
 [ -n "$MODDIR" ] || exit 1
 
 . "$MODDIR/bin/common.sh"
-
 # ---------------------------------------------------------
 # 安全模式检测（与 service.sh 一致）
 # 安全模式下不执行任何自动逻辑，避免影响设备排障。
@@ -39,6 +40,12 @@ fi
 if [ "$(getprop ro.boot.safeboot 2>/dev/null)" = "1" ] || \
    [ "$(getprop persist.sys.safemode 2>/dev/null)" = "1" ] || \
    [ "$(getprop ro.bootmode 2>/dev/null)" = "safemode" ]; then
+    exit 0
+fi
+
+recover9 || exit 1
+if mode_passive || [ "$run_mode" = safe ];then
+    if [ "$run_mode" = observe ] || [ "$run_mode" = safe ];then start_watcher;fi
     exit 0
 fi
 

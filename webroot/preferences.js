@@ -1,3 +1,4 @@
+/* 外观偏好。读取本地保存的设置，补上缺失的默认值，再把配置应用到控件。这里的本地值不等同于后台的 USB 策略。 */
 /*
  * SPDX-License-Identifier: MIT
  * ADB 智能控制 · 体验与个性化增强模块
@@ -24,7 +25,8 @@
   var QUICK_IDS = ['adb', 'dev', 'watcher'];
   var QUICK_LABELS = { adb: 'USB 调试开关', dev: '开发者选项', watcher: '监听与刷新' };
   var PROFILE_ORDER = ['smooth', 'balanced', 'refined', 'custom'];
-  var ANIM_ORDER = ['off', 'slow', 'normal', 'fast'];
+  var systemScale=1;
+  var ANIM_ORDER = ['system','off', 'slow', 'normal', 'fast'];
   var ANIM_BASE = { '12': 0.12, '16': 0.16, '18': 0.18, '20': 0.20, '22': 0.22, '25': 0.25, '32': 0.32 };
   var PROFILE_INFO = {
     smooth: { name: '流畅', desc: '关闭模糊、液态玻璃和切页动画，适合低端设备或追求响应速度。' },
@@ -37,7 +39,7 @@
     balanced: { performanceMode: false, blur: true, liquidGlass: false, navRender: 'standard', smoothPage: true, animation: 'normal' },
     refined: { performanceMode: false, blur: true, liquidGlass: true, navRender: 'glass', smoothPage: true, animation: 'normal' }
   };
-  var ANIM_LABELS = { off: '关闭', slow: '慢 0.75×', normal: '标准 1×', fast: '快 1.25×' };
+  var ANIM_LABELS = { system:'跟随系统',off: '关闭', slow: '慢 0.75×', normal: '标准 1×', fast: '快 1.25×' };
   var THEME_PRESETS = [
     {
       id: 'system', name: '系统默认', desc: '跟随系统明暗，使用系统动态取色',
@@ -78,7 +80,7 @@
   var _searchIndex = -1;
   var _searchReturnFocus = null;
   var _notesOpen = false;
-  var _notesRetry = 0;
+
   var _hitTimer = 0;
   var _quickEls = {};
   var _quickSection = null;
@@ -115,6 +117,7 @@
     } catch (e) { return null; }
   }
 
+  // saveAppearance：把新值交给保存流程。写入有可能失败，调用位置还需要判断结果。
   function saveAppearance() {
     try {
       if (api && typeof api.saveAppearance === 'function') return api.saveAppearance();
@@ -152,6 +155,7 @@
     return out;
   }
 
+  // restoreAppearance：从保存的状态尝试恢复。注意区分恢复文件与让系统重新读取文件。
   function restoreAppearance(snapshot) {
     var live = getAppearance();
     if (!live || !snapshot) return;
@@ -194,7 +198,8 @@
           order: QUICK_IDS.slice(),
           visible: { adb: true, dev: true, watcher: true }
         }
-      }
+      },
+      a13: null          // beta.13 外观扩展层（preferences13.js 白名单合并）
     };
   }
 
@@ -222,35 +227,39 @@
         }
       }
     }
+    if (raw.a13 && typeof raw.a13 === 'object') s.a13 = raw.a13;
     return s;
   }
 
+  // loadState：从已有来源取得数据。空值可能意味着尚未配置，也可能是来源暂时不可用。
   function loadState() {
     var raw = null;
-    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+    try { raw = Store11.getItem(STORAGE_KEY); } catch (e) { raw = null; }
     if (!raw) return { state: defaultState(), fresh: true };
     var s;
     try { s = normalizeState(JSON.parse(raw)); } catch (e) { s = defaultState(); }
     return { state: s, fresh: false };
   }
 
+  // saveState：把新值交给保存流程。写入有可能失败，调用位置还需要判断结果。
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(_state));
+      Store11.setItem(STORAGE_KEY, JSON.stringify(_state));
       return true;
     } catch (e) { return false; }
   }
 
+  // hasStoredAppearance：把新值交给保存流程。写入有可能失败，调用位置还需要判断结果。
   function hasStoredAppearance() {
-    try { return !!localStorage.getItem('adb_control_appearance'); } catch (e) { return false; }
+    try { return !!Store11.getItem('adb_control_appearance'); } catch (e) { return false; }
   }
 
   function hasExistingAppState() {
     try {
-      return !!(localStorage.getItem('adb_control_appearance') ||
-        localStorage.getItem('adb_control_language') ||
-        localStorage.getItem('adb_control_theme') ||
-        localStorage.getItem('adb_control_update_channel'));
+      return !!(Store11.getItem('adb_control_appearance') ||
+        Store11.getItem('adb_control_language') ||
+        Store11.getItem('adb_control_theme') ||
+        Store11.getItem('adb_control_update_channel'));
     } catch (e) { return false; }
   }
 
@@ -270,6 +279,7 @@
     return false;
   }
 
+  // initMotionListener：准备运行所需的状态或连接。重复初始化时要留意是否产生了重复监听。
   function initMotionListener() {
     try {
       if (window.matchMedia) _motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -302,7 +312,7 @@
 
   function effectiveAnimation() {
     if (!_state) return 'off';
-    if (_state.animation === 'off') return 'off';
+    if (_state.animation === 'off'||(_state.animation==='system'&&systemScale===0)) return 'off';
     if (animationReasons().length) return 'off';
     return _state.animation;
   }
@@ -330,6 +340,7 @@
     }
   }
 
+  // clearAnimVars：结束当前工作或清理旧状态。检查操作针对的是页面、临时数据还是持久配置。
   function clearAnimVars() {
     var root = document.documentElement;
     for (var k in ANIM_BASE) {
@@ -341,10 +352,10 @@
     if (!_state) return;
     var root = document.documentElement;
     var eff = effectiveAnimation();
-    var tuned = eff === 'slow' || eff === 'fast';
+    var tuned = eff==='system'||eff === 'slow' || eff === 'fast';
     root.classList.toggle('pref-anim-off', eff === 'off');
     root.classList.toggle('pref-anim-tuned', tuned);
-    if (tuned) setAnimVars(eff === 'slow' ? 1.3333 : 0.8);
+    if (tuned) setAnimVars(eff==='system'?systemScale:eff === 'slow' ? 1.3333 : 0.8);
     else clearAnimVars();
     root.classList.toggle('pref-low-end', !!_lowEnd);
     root.classList.toggle('pref-auto-adapt', !!(_lowEnd && _state.autoAdapt));
@@ -468,6 +479,11 @@
     else if (!opts.silent) toast('已应用' + PROFILE_INFO[name].name + '方案');
   }
 
+  // readSystemScale：从已有来源取得数据。空值可能意味着尚未配置，也可能是来源暂时不可用。
+  async function readSystemScale(){
+    if(!_state||_state.animation!=='system'||!api.readScale||document.hidden)return;
+    try{systemScale=await api.readScale();applyPreferences();renderPrefs()}catch(_){}
+  }
   function setAnimation(value) {
     if (ANIM_ORDER.indexOf(value) < 0) return;
     if (_state.animation === value) {
@@ -475,6 +491,7 @@
       return;
     }
     _state.animation = value;
+    if(value==='system')readSystemScale();
     _state.profile = currentProfileMatch();
     saveState();
     applyPreferences();
@@ -513,6 +530,7 @@
     toast((value ? '已显示' : '已隐藏') + label);
   }
 
+  // resetPrefs：结束当前工作或清理旧状态。检查操作针对的是页面、临时数据还是持久配置。
   function resetPrefs() {
     if (window.confirm && !window.confirm('恢复体验设置的默认值？不会修改原有外观、壁纸和功能配置。')) return;
     _state = defaultState();
@@ -526,6 +544,7 @@
 
   /* ---------- 首页布局 ---------- */
 
+  // setupQuickGroups：准备运行所需的状态或连接。重复初始化时要留意是否产生了重复监听。
   function setupQuickGroups() {
     _quickEls = {};
     _quickSection = null;
@@ -676,6 +695,7 @@
     }
   }
 
+  // renderQuickOrder：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
   function renderQuickOrder() {
     var box = byId('prefQuickOrder');
     if (!box) return;
@@ -724,6 +744,7 @@
       '<div class="pref-block" data-pref-search="1" data-pref-title="动画速度" data-pref-desc="关闭 慢 标准 快 过渡 切页 减少动画 低端设备 性能模式">' +
         '<div class="pref-block-head"><div class="row-title">动画速度</div><div class="row-desc">调整界面过渡与切页动画的快慢；可随时关闭动画</div></div>' +
         '<div class="pref-seg" id="prefAnimSeg" role="radiogroup" aria-label="动画速度">' +
+          '<button class="pref-seg-btn" type="button" role="radio" data-anim="system">系统</button>' +
           '<button class="pref-seg-btn" type="button" role="radio" data-anim="off">关闭</button>' +
           '<button class="pref-seg-btn" type="button" role="radio" data-anim="slow">慢 0.75×</button>' +
           '<button class="pref-seg-btn" type="button" role="radio" data-anim="normal">标准 1×</button>' +
@@ -917,6 +938,7 @@
 
   /* ---------- 渲染 ---------- */
 
+  // renderPrefs：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
   function renderPrefs() {
     if (!_state) return;
     var segs = document.querySelectorAll('#prefProfileSeg .pref-seg-btn');
@@ -979,7 +1001,7 @@
     if (undoDesc) undoDesc.textContent = _undo ? ('可撤销：' + _undo.label) : '暂无可撤销的更改';
     if (undoBtn) undoBtn.disabled = !_undo;
     var notesDesc = byId('prefNotesDesc');
-    if (notesDesc) notesDesc.textContent = '查看 ' + currentVersion() + ' 的新功能与升级说明';
+    if (notesDesc) notesDesc.textContent = (notesSeenVersion()===currentVersion()?'查看 ':'新版本 · ') + currentVersion() + ' 的更新说明';
     var deviceStatus = byId('prefDeviceStatus');
     if (deviceStatus) {
       var parts = [_lowEnd ? '低端设备' : '标准设备'];
@@ -1013,6 +1035,7 @@
     });
   }
 
+  // syncBodyModal：让已有状态与最新数据保持一致，注意判断新旧结果到达的顺序。
   function syncBodyModal() {
     var any = _searchOpen || _previewOpen || _notesOpen;
     if (document.body && document.body.classList) {
@@ -1028,7 +1051,7 @@
     function addFrom(list, page) {
       for (var i = 0; i < list.length; i++) {
         var el = list[i];
-        if (!el || !el.getAttribute) continue;
+        if (!el || !el.getAttribute || el.closest('.merged24')) continue;
         if (el.getAttribute('data-pref-no-search') === '1') continue;
         var title = el.getAttribute('data-pref-title') || '';
         if (!title) {
@@ -1149,6 +1172,7 @@
     return s.slice(0, max - 1) + '…';
   }
 
+  // renderSearchResults：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
   function renderSearchResults() {
     var input = byId('prefSearchInput');
     var meta = byId('prefSearchMeta');
@@ -1161,7 +1185,7 @@
       if (meta) meta.textContent = '输入关键词搜索通用、外观和功能页';
       var chips = '',recent='';
       try{
-        JSON.parse(localStorage.getItem('adb.recent.settings')||'[]').slice(0,4).forEach(function(title){
+        JSON.parse(Store11.getItem('adb.recent.settings')||'[]').slice(0,4).forEach(function(title){
           recent+='<button class="pref-chip" type="button" data-pref-query="'+esc(title)+'">'+esc(title)+'</button>';
         });
       }catch(e){}
@@ -1198,6 +1222,7 @@
     box.innerHTML = html;
   }
 
+  // updateSearchSelection：让已有状态与最新数据保持一致，注意判断新旧结果到达的顺序。
   function updateSearchSelection() {
     var box = byId('prefSearchResults');
     if (!box) return;
@@ -1260,8 +1285,8 @@
     if (!item || !item.el) return;
     var target = item.el;
     try {
-      var recent=JSON.parse(localStorage.getItem('adb.recent.settings')||'[]');
-      localStorage.setItem('adb.recent.settings',JSON.stringify([item.title].concat(recent.filter(x=>x!==item.title)).slice(0,4)));
+      var recent=JSON.parse(Store11.getItem('adb.recent.settings')||'[]');
+      Store11.setItem('adb.recent.settings',JSON.stringify([item.title].concat(recent.filter(x=>x!==item.title)).slice(0,4)));
     } catch(e){}
     closeSearch(false);
     if (item.page === 'functions') {
@@ -1331,6 +1356,7 @@
     return false;
   }
 
+  // renderThemeGrid：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
   function renderThemeGrid() {
     var grid = byId('prefThemeGrid');
     if (!grid || !_preview) return;
@@ -1356,6 +1382,7 @@
     grid.innerHTML = html;
   }
 
+  // updateThemeSheet：让已有状态与最新数据保持一致，注意判断新旧结果到达的顺序。
   function updateThemeSheet() {
     if (!_preview) return;
     var preset = _preview.presetId ? findTheme(_preview.presetId) : null;
@@ -1405,6 +1432,7 @@
     }, 30);
   }
 
+  // applyThemePreview：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
   function applyThemePreview(id) {
     if (!_previewOpen || !_preview) return;
     var preset = findTheme(id);
@@ -1419,6 +1447,7 @@
     updateThemeSheet();
   }
 
+  // cancelThemePreview：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
   function cancelThemePreview(showToast) {
     if (!_previewOpen) return;
     var original = _preview ? _preview.original : null;
@@ -1439,6 +1468,7 @@
     if (showToast && changed) toast('已取消主题预览，恢复原主题');
   }
 
+  // commitThemePreview：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
   function commitThemePreview() {
     if (!_previewOpen || !_preview) return;
     var preset = _preview.presetId ? findTheme(_preview.presetId) : null;
@@ -1473,11 +1503,11 @@
   /* ---------- 更新说明 ---------- */
 
   function notesSeenVersion() {
-    try { return localStorage.getItem(NOTES_KEY) || ''; } catch (e) { return ''; }
+    try { return Store11.getItem(NOTES_KEY) || ''; } catch (e) { return ''; }
   }
 
   function markNotesSeen() {
-    try { localStorage.setItem(NOTES_KEY, currentVersion()); } catch (e) {}
+    try { Store11.setItem(NOTES_KEY, currentVersion()); } catch (e) {}
   }
 
   function fillNotes() {
@@ -1491,9 +1521,9 @@
       lead.textContent='所有操作都在模块和 WebUI 内完成。';
     }
     if (list) {
-      list.innerHTML='<li>功能页改为八个分类，可置顶一个常用分类。</li>'+
-        '<li>开启自动适配后，滑动与切页时暂时降低玻璃效果。</li>'+
-        '<li>应用保护列表在打开后加载，关闭自动监听时仍可编辑规则。</li>';
+      list.innerHTML='<li>连接规则可以保存为场景，支持定时暂停自动开启。</li>'+
+        '<li>无线调试可单独设置关闭时间，默认不干预。</li>'+
+        '<li>在通用设置查看异常开启记录、备注电脑或恢复升级前配置。</li>';
     }
   }
 
@@ -1522,21 +1552,6 @@
     var modal = byId('prefNotesModal');
     if (modal) modal.hidden = true;
     syncBodyModal();
-  }
-
-  function maybeShowNotes() {
-    if (!_inited) return;
-    if (notesSeenVersion() === currentVersion()) return;
-    var active = document.activeElement;
-    var tag = active && active.tagName ? String(active.tagName).toUpperCase() : '';
-    var busyInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if (_searchOpen || _previewOpen || _notesOpen || busyInput || document.querySelector('.modal:not([hidden])')) {
-      if (_notesRetry >= 8) return;
-      _notesRetry++;
-      setTimeout(maybeShowNotes, 800);
-      return;
-    }
-    openNotes();
   }
 
   function goToPrefCard() {
@@ -1569,6 +1584,7 @@
     } catch (e) {}
   }
 
+  // installHaptics：准备运行所需的状态或连接。重复初始化时要留意是否产生了重复监听。
   function installHaptics() {
     // 让底栏共用同一个偏好，不修改浏览器原生 API。
     window.adbHaptic = haptic;
@@ -1594,6 +1610,7 @@
 
   /* ---------- 事件绑定 ---------- */
 
+  // bindPrefEvents：准备运行所需的状态或连接。重复初始化时要留意是否产生了重复监听。
   function bindPrefEvents() {
     var searchBtn = byId('prefCardSearchBtn');
     if (searchBtn) searchBtn.addEventListener('click', function () { openSearch(searchBtn); });
@@ -1617,6 +1634,7 @@
         if (name) applyProfile(name);
       });
     }
+    document.addEventListener('visibilitychange',readSystemScale);readSystemScale();
     var animSeg = byId('prefAnimSeg');
     if (animSeg) {
       animSeg.addEventListener('click', function (e) {
@@ -1754,6 +1772,7 @@
     }
   }
 
+  // bindAppearanceWatchers：检查或管理监听状态。监听是接收变化提醒的过程，与是否允许调试是两回事。
   function bindAppearanceWatchers() {
     // 用 document 冒泡阶段监听，确保在 index.html 自己的 change 处理
     // （保存并应用外观）之后才读取 _appearance，避免读到旧值。
@@ -1797,6 +1816,7 @@
 
   /* ---------- 初始化 ---------- */
 
+  // initPreferences：准备运行所需的状态或连接。重复初始化时要留意是否产生了重复监听。
   function initPreferences(apiArg) {
     if (!apiArg || typeof apiArg !== 'object') return;
     if (document.readyState === 'loading') {
@@ -1849,11 +1869,49 @@
         if (e && e.stopImmediatePropagation) e.stopImmediatePropagation();
       }
     }, true);
-    if (notesSeenVersion() !== currentVersion()) {
-      // 稍晚于首屏与自动数据加载，避免刚打开页面就抢走操作。
-      setTimeout(maybeShowNotes, 1500);
-    }
+
+    /* beta.13 外观扩展（preferences13.js）：动态加载，文件缺失时跳过，保持原样 */
+    ensurePref13();
   }
 
+  /* ---------- beta.13 外观扩展接入 ---------- */
+
+  function pref13Ctx() {
+    return {
+      api: api,
+      store: Store11,
+      toast: toast,
+      haptic: haptic,
+      lowEnd: function () { return !!_lowEnd; },
+      reduceMotion: function () { return !!_reduceMotion; },
+      appearance: getAppearance,
+      applyAppearance: applyAppearance,
+      saveAppearance: saveAppearance,
+      showPage: showPage,
+      showSettingsTab: showSettingsTab,
+      version: currentVersion
+    };
+  }
+
+  function ensurePref13() {
+    if (typeof window.initPreferences13 === 'function') {
+      try { window.initPreferences13(pref13Ctx()); } catch (e) {}
+      return;
+    }
+    var s = null;
+    try { s = document.createElement('script'); } catch (e) { return; }
+    s.src = 'preferences13.js';
+    s.async = false;
+    s.onload = runPref13;
+    s.onerror = function () {};
+    try { document.head.appendChild(s); } catch (e) {}
+  }
+
+  function runPref13() {
+    if (typeof window.initPreferences13 !== 'function') return;
+    try { window.initPreferences13(pref13Ctx()); } catch (e) {}
+  }
+
+  window.getPref13Ctx = pref13Ctx;
   window.initPreferences = initPreferences;
 })();

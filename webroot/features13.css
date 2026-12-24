@@ -1,0 +1,76 @@
+/* 高级功能样式。控制事件、时间线和高级表单的排列。媒体查询让小窗口自动采用适合的布局。 */
+/* SPDX-License-Identifier: MIT */
+/* v3.0.0-beta.13 WebUI 新功能面板样式：沿用现有卡片/控件风格，不重做视觉。 */
+.f13{min-width:0;overflow-wrap:anywhere}
+.f13 h3{font-size:15px;margin:18px 0 8px}
+.f13 .sx{flex-wrap:wrap}
+.f13 .sx > span{flex:1 1 150px;min-width:0}
+.f13 .sx :is(input:not([type=checkbox]),select){flex:1 1 170px;min-width:0;max-width:100%}
+.f13 .sx > .select-wrap,.suite .sx > .select-wrap{flex:1 1 170px;min-width:0;max-width:100%}
+.f13 .sx > .select-wrap .select-trigger,.suite .sx > .select-wrap .select-trigger{width:100%;max-width:100%}
+.f13 textarea{width:100%;max-width:100%;box-sizing:border-box}
+.f13 .local-entry{flex-wrap:wrap}
+.f13 button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.f13 .readout{max-height:42vh;overflow:auto;overscroll-behavior:contain}
+
+/* 虚拟列表：固定行高 + 绝对定位窗口，只渲染可见区域 */
+.vlist13{position:relative;overflow:auto;max-height:48vh;border:1px solid var(--line);border-radius:14px;background:var(--fill);overscroll-behavior:contain;contain:strict;content-visibility:auto}
+.vlist13-inner,.vl13-inner{position:relative;width:100%}
+.vl-row13{position:absolute;left:0;right:0;height:38px;padding:8px 10px;font-size:12.5px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);box-sizing:border-box;cursor:default;content-visibility:auto;contain-intrinsic-size:auto 38px}
+.vl-row13.sel13{background:var(--selected-bg);color:var(--accent-text);font-weight:600}
+.vlist13:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* 能力与探测 */
+.cap-list13,.cap-row13{min-width:0}
+.cap-row13{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cap-row13 .row-desc{grid-column:1/-1;margin:0;font-size:12px;line-height:1.55}
+.cap-row13 .pill{white-space:nowrap}
+
+/* 沙箱输入两列 */
+.sb-grid13{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.sb-grid13 .sx{border-bottom:1px solid var(--line)}
+@media(max-width:400px){.sb-grid13{grid-template-columns:1fr}}
+
+/* API 命令索引 */
+.api-list13 details{border-bottom:1px solid var(--line)}
+.api-list13 .local-entry{flex-wrap:wrap;align-items:center}
+.api-cmd13{flex:1 1 100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:var(--fill);border-radius:8px;padding:6px 8px}
+
+/* 帮助列表 */
+.help-list13 details{border-bottom:1px solid var(--line)}
+.help-list13 summary{font-size:13.5px}
+
+/* 设置页搜索 */
+.settings-search13{margin:0 0 12px}
+.settings-search13 .app-search{margin-bottom:4px}
+.settings-search13 .row-desc{margin:0 4px;min-height:18px;font-size:12px}
+.settings-pane.searching13 .searchHide13{display:none!important}
+
+/* 功能层级摘要 */
+.nav-summary13{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--fill);font-size:12px;color:var(--tx2);line-height:1.5}
+.nav-summary-text13{min-width:0;flex:1 1 160px;overflow-wrap:anywhere}
+.nav-summary13 .mini-btn{min-height:36px;padding:6px 10px;flex:none}
+.nav-summary13 .mini-btn{min-height:40px}
+
+/* 首页卡片排序 */
+.home-cards13 .local-entry{flex-wrap:wrap}
+.home-cards13 input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--primary)}
+.home-cards13 button{min-height:36px;padding:6px 10px}
+.home-cards13 button{min-height:40px}
+
+/* 首页快捷场景按钮 */
+#homeList .scene13Btn{min-height:44px}
+
+/* 无障碍增强 */
+.f13 :is(button,select,input,textarea,summary):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+html.sxTouch .f13 :is(button,select,input,textarea,.local-entry,.sx){min-height:48px}
+html.sxNoMovement .f13 *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.f13 *{transition:none!important;animation:none!important}}
+@media(max-width:393px){
+  .f13 .tool-line{gap:8px}
+  .f13 .tool-line>button{flex:1 1 auto}
+  .f13 .readout{max-height:38vh}
+  .vlist13{max-height:42vh}
+  .nav-summary13{padding:7px 10px}
+  .sb-grid13{grid-template-columns:1fr}
+}

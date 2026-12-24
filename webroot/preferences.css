@@ -1,3 +1,4 @@
+/* 外观页样式。控制主题、选项、开关和预览的外观。以两个短横线开头的是可复用的样式变量。 */
 /*
  * SPDX-License-Identifier: MIT
  * 体验与个性化增强模块样式（preferences.js 配套）
@@ -934,17 +935,141 @@ html.ui-liquid #lookMenu{background:var(--glass-bg);border:1px solid var(--glass
 html.ui-liquid #lookMenu .look-entry{background:none!important}
 html.ui-liquid .card,html.ui-liquid .app-picker-sticky{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.ui-liquid .bottom-nav,html.ui-liquid .topbar{box-shadow:inset 0 1px var(--glass-highlight),0 3px 12px #0000000a!important}
-html.moving-ui .bottom-nav,html.moving-ui .topbar,html.moving-ui .app-picker-sticky,html.moving-ui .card,html.moving-ui .nav-indicator,html.moving-ui .nav-indicator::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+html.moving-ui .bottom-nav,html.moving-ui .topbar,html.moving-ui .app-picker-sticky,html.moving-ui:not(.ui-liquid) .card,html.moving-ui .nav-indicator,html.moving-ui .nav-indicator::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 html.moving-ui .bottom-nav,html.moving-ui.ui-liquid .topbar,html.moving-ui .app-picker-sticky{background:var(--card)!important;transition:none!important}
-html.moving-ui body.has-paper::before{filter:none!important}
+/* 固定壁纸沿用静态滤镜，滚动时不重复生成整屏背景。 */
 html.ui-smooth-page #pageSettings.active,html.ui-smooth-page #pageFunctions.active{animation:none!important}
 html.ui-smooth-page:not(.ui-performance) .featureDetail:not([hidden]){animation:feature-in .15s ease-out}
 @keyframes feature-in{from{opacity:.82;transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){html .featureDetail{animation:none!important}}
 
-html.ui-liquid.moving-ui .card{background-color:var(--card)!important}
+
 html.ui-liquid.moving-ui .bottom-nav,html.nav-glass.moving-ui .bottom-nav{background:var(--card)!important}
 html.moving-ui .nav-indicator::before{animation:none!important}
 html.moving-ui .topbar::after{opacity:0}
 html.ui-liquid:not(.moving-ui) .bottom-nav{backdrop-filter:blur(min(var(--nav-blur,16px),16px)) saturate(145%);-webkit-backdrop-filter:blur(min(var(--nav-blur,16px),16px)) saturate(145%)}
 html.ui-performance .bottom-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* 切页保留子树布局缓存。旧版 WebView 继续使用 display:none。 */
+@supports (content-visibility:hidden) {
+  .page:not(.active) {
+    display:block;
+    height:0;
+    overflow:hidden;overflow:clip;
+    content-visibility:hidden;
+  }
+}
+#sessionBar{width:100%;height:4px;accent-color:var(--primary)}
+#homeScenes{margin:0 0 12px}#homeList{border:0;padding:8px 0;min-width:0;flex-wrap:wrap}
+#homeList button{overflow-wrap:anywhere;max-width:100%}
+#featureFind{width:100%;box-sizing:border-box;margin:0 0 10px}
+#featureMenu [hidden],.app-picker[hidden],.row[hidden],#sessionBar[hidden],#fixRules[hidden]{display:none!important}
+#prefAnimSeg{display:flex;flex-wrap:wrap}
+#linkRows{max-height:42vh;overflow:auto}
+html.simple-home #quickPanel,html.simple-home #eventPanel,html.simple-home #homeScenes,html.simple-home .status-meta-item:has(.pill:not(.warn)){display:none!important}
+html[data-glass="light"] :is(.card,.topbar,.app-picker-sticky,.nav-indicator,.bottom-nav),
+html[data-glass="off"] :is(.card,.topbar,.app-picker-sticky,.nav-indicator,.bottom-nav),
+html.moving-ui.ui-liquid .card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-glass="light"] :is(.card,.bottom-nav){background:var(--card)!important;box-shadow:none!important}
+html[data-glass="off"] .nav-indicator::before{display:none!important}
+html:not(.pref-anim-off) #stUsb{transition:color .13s,background-color .13s}
+@media(orientation:landscape) and (max-height:520px){.bottom-nav{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px)}.page{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}}
+
+/* ---------- beta.13 外观扩展层（preferences13.js / preferences13.css） ----------
+ * 只作用于本模块新增的 ap13-* 类名与 --p13-* 变量；原有外观、壁纸和布局不变。
+ * 主题变体 / 明暗锁定：覆盖主题变量，浅色深色各自独立。 */
+html.ap13-material{--radius:22px;--shadow:0 1px 2px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.09)}
+html.ap13-miuix{--radius:26px;--shadow:0 2px 8px rgba(15,23,42,.05),0 12px 30px rgba(15,23,42,.08)}
+html.ap13-oled{--bg:#000;--card:#0d0e10;--fill:#16171a;--tx:rgba(255,255,255,.93);--tx2:rgba(255,255,255,.66);--line:#27272a}
+html.ap13-lock-light{--bg:#f5f7fb;--card:#ffffff;--fill:#eff2f7;--tx:#0f172a;--tx2:#4b5563;--line:#e4e8f0}
+html.ap13-lock-dark{--bg:#101216;--card:#1b1e25;--fill:#15181e;--tx:rgba(255,255,255,.93);--tx2:rgba(255,255,255,.68);--line:#2f333d}
+html.ap13-solid{--bg:var(--p13-solid,transparent)}
+html.ap13-grad{background-image:var(--p13-grad,none)}
+/* 壁纸层 */
+.ap13-veil{position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;
+  background-image:var(--p13-w-img,none);background-position:var(--p13-w-focus,50% 50%);background-size:var(--p13-w-zoom,100%);
+  background-repeat:no-repeat;filter:blur(var(--p13-w-blur,0px));opacity:var(--p13-w-opacity,1)}
+.ap13-veil::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,var(--p13-w-dim-light,0)),rgba(0,0,0,var(--p13-w-dim-light,0)))}
+html[data-theme="dark"] .ap13-veil::before,html.ap13-lock-dark .ap13-veil::before{background:linear-gradient(rgba(0,0,0,var(--p13-w-dim-dark,0)),rgba(0,0,0,var(--p13-w-dim-dark,0)))}
+.ap13-veil.ap13-veil-off{display:none}
+/* 卡片与文字 */
+html.ap13-compact .card{padding:8px 14px;margin-bottom:8px}
+html.ap13-compact .row{padding:9px 2px}
+.ap13-card{border-radius:var(--p13-card-radius,18px);box-shadow:var(--p13-card-shadow,var(--shadow));opacity:var(--p13-card-opacity,1);border-width:var(--p13-card-pad,1px)}
+html.ap13-card-noborder .ap13-card{border-width:0}
+html.ap13-switch-slim .ap13-switch span{inset:10px 0}
+html.ap13-switch-slim .ap13-switch span::after{width:16px;height:16px}
+html.ap13-switch-slim .ap13-switch input:checked + span::after{transform:translateX(18px)}
+html.ap13-switch-large .ap13-switch span{inset:6px 0}
+html.ap13-switch-large .ap13-switch span::after{width:26px;height:26px}
+html.ap13-switch-large .ap13-switch input:checked + span::after{transform:translateX(24px)}
+html.ap13-large-font{font-size:calc(var(--p13-font-size,15px) * 1.18)}
+html.ap13-targets .row,html.ap13-targets .btn,html.ap13-targets .mini-btn,html.ap13-targets .seg-btn{min-height:48px}
+html.ap13-contrast{--tx:#000;--tx2:#333;--line:#888}
+html.ap13-colorblind .pill.warn{background:#fff3cd;color:#664d03}
+html.ap13-rm *,html.ap13-rm *::before,html.ap13-rm *::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+html.ap13-one-hand .bottom-nav{transform:translateX(-50%) scale(var(--nav-scale,1)) translateX(-18%)}
+html.ap13-fullscreen{position:fixed;inset:0}
+/* 底栏位置与样式 */
+html.ap13-nav-top .bottom-nav{bottom:auto;top:calc(10px + var(--inset-top))}
+html.ap13-nav-hidden .bottom-nav{display:none}
+.ap13-range input[type="range"]{width:100%;accent-color:var(--primary)}
+.pref13-group{margin-top:14px}
+.pref13-head{margin-bottom:6px}
+.pref13-scale{color:var(--tx2);font-size:12px;margin-left:8px;white-space:nowrap}
+.pref13-sel-wrap{display:inline-flex;max-width:58%}
+.pref13-text{color:var(--tx);font-size:12.5px;margin-right:8px;min-width:96px}
+.pref13-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.pref13-foot{margin:10px 2px 2px;color:var(--tx2);font-size:11.5px;overflow-wrap:anywhere}
+/* 液态玻璃：按表面独立控制 */
+html.ap13-g-f-topbar .topbar,html.ap13-g-f-card .card,html.ap13-g-f-bottomnav .bottom-nav,
+html.ap13-g-f-modal .modal-panel,html.ap13-g-f-page .page,html.ap13-g-f-sw .switch span{
+  -webkit-backdrop-filter:blur(var(--p13-g-blur,22px)) saturate(var(--p13-g-sat,1));backdrop-filter:blur(var(--p13-g-blur,22px)) saturate(var(--p13-g-sat,1));
+  background:color-mix(in srgb, var(--card) calc(var(--p13-g-alpha,80) * 1%), transparent);
+  border-color:var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--p13-g-edge,40) / 100))}
+html[data-glass13="off"] :is(.topbar,.card,.bottom-nav,.modal-panel,.page,.switch span){-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html[data-glass13="off"] .ap13-g-noise::after{display:none}
+html.ap13-g-noise :is(.topbar,.card,.bottom-nav,.modal-panel){position:relative}
+html.ap13-g-noise :is(.topbar,.card,.bottom-nav,.modal-panel)::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:calc(var(--p13-g-noise,0) / 100);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>")}
+/* 底栏样式变体 */
+html.ap13-nav-round .nav-indicator{border-radius:50%}
+html.ap13-nav-squircle .nav-indicator{border-radius:12px}
+html.ap13-nav-fill-icons .nav-btn svg{fill:currentColor}
+html.ap13-nav-no-labels .nav-btn span:last-child{display:none}
+html.ap13-nav-no-labels .nav-btn{padding:8px}
+/* 横屏 / 平板双栏 */
+@media (orientation:landscape){html.ap13-landscape body{font-size:calc(var(--p13-font-size,15px) * 1.05)}}
+html.ap13-tablet :is(#settingsGeneral,#settingsAppearance,.settings-pane){max-width:880px}
+html.ap13-tablet #settingsAppearance .look-section{max-width:660px;margin-inline:auto}
+/* UI 性能：关闭包含 */
+html.ap13-no-contain :is(.card,.app-window,.look-menu){contain:visible !important}
+/* 切页样式 */
+html.ap13-page-slide .page.active{animation:page-in .22s var(--p13-curve,cubic-bezier(.22,1,.36,1))}
+html.ap13-page-curl .page.active{animation:curl-in .3s var(--p13-curve,cubic-bezier(.22,1,.36,1))}
+html.ap13-page-none .page.active{animation:none !important}
+@keyframes curl-in{from{opacity:.55;transform:rotateY(6deg)}to{opacity:1;transform:none}}
+/* 连接动画 */
+html.ap13-conn-dots .usb-track-fill{animation:p13-dots 1.2s var(--p13-curve,cubic-bezier(.22,1,.36,1)) infinite}
+html.ap13-conn-none .usb-track-fill{animation:none !important;width:100%}
+@keyframes p13-dots{0%,100%{opacity:.35}50%{opacity:1}}
+/* TalkBack 标签补齐关闭 */
+html.ap13-talkback-off [aria-label]{outline:none !important}
+/* 后台 / 低端弱化 */
+html.ap13-bg :is(.topbar,.card,.bottom-nav,.modal-panel),html.ap13-low-end :is(.topbar,.card,.bottom-nav,.modal-panel){backdrop-filter:none !important;-webkit-backdrop-filter:none !important;box-shadow:none !important}
+
+/* ---------- beta.13 滚动 / 低端 / 后台弱化（仅这些状态生效，其余状态完全不影响） ----------
+ * 滚动中：关闭表面模糊、壁纸模糊、噪点、过渡，保持可读性与原有布局；
+ * 低端 / 后台：同样禁用 backdrop-filter 与壁纸 filter、噪点等重效果。 */
+body.ap13-scrolling :is(.topbar,.card,.bottom-nav,.modal-panel),
+html.ap13-scroll-pause :is(.topbar,.card,.bottom-nav,.modal-panel),
+html.ap13-low-end :is(.topbar,.card,.bottom-nav,.modal-panel),
+html.ap13-bg :is(.topbar,.card,.bottom-nav,.modal-panel){
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+body.ap13-scrolling .ap13-veil,html.ap13-scroll-pause .ap13-veil,
+html.ap13-low-end .ap13-veil,html.ap13-bg .ap13-veil{filter:none !important}
+body.ap13-scrolling :is(.topbar,.card,.bottom-nav,.modal-panel) .ap13-g-noise::after,
+html.ap13-scroll-pause :is(.topbar,.card,.bottom-nav,.modal-panel) .ap13-g-noise::after,
+html.ap13-low-end :is(.topbar,.card,.bottom-nav,.modal-panel) .ap13-g-noise::after,
+html.ap13-bg :is(.topbar,.card,.bottom-nav,.modal-panel) .ap13-g-noise::after{display:none}
+body.ap13-scrolling *:not(.ap13-veil),html.ap13-scroll-pause *:not(.ap13-veil){
+  transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}

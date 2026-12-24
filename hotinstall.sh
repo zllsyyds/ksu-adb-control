@@ -1,4 +1,6 @@
 #!/system/bin/sh
+# 热安装
+# 支持热安装的管理器可以不重启手机就替换运行中的模块。旧监听必须先退出，否则两个进程可能抢着改同一开关。
 # SPDX-License-Identifier: MIT
 # =========================================================
 # KernelSU 热安装完成后执行的脚本
@@ -115,8 +117,16 @@ if [ ! -f "$MODDIR/bin/common.sh" ]; then
     exit 0
 fi
 . "$MODDIR/bin/common.sh"
+recover9 || exit 1
+if mode_passive || [ "$run_mode" = safe ];then
+    if [ "$run_mode" = observe ] || [ "$run_mode" = safe ];then start_watcher;fi
+    exit 0
+fi
 
+recover_config26 || exit 1
+startup27 || exit 1
 load_config
+global_log INSTALL "hotinstall 3.0.0"
 
 # 按配置卸载内核模块（默认 inte 反作弊模块，失败忽略）
 unload_modules

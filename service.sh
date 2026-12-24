@@ -1,4 +1,6 @@
 #!/system/bin/sh
+# 开机入口
+# 系统启动后由管理器调用。它负责准备配置并判断是否启动监听；开机脚本执行完不等于监听已经退出。
 # SPDX-License-Identifier: MIT
 # =========================================================
 # KernelSU / Magisk / APatch 模块服务脚本
@@ -128,6 +130,11 @@ if [ ! -f "$MODDIR/bin/common.sh" ]; then
     exit 0
 fi
 . "$MODDIR/bin/common.sh"
+recover9 || exit 1
+if mode_passive || [ "$run_mode" = safe ];then
+    if [ "$run_mode" = observe ] || [ "$run_mode" = safe ];then start_watcher;fi
+    exit 0
+fi
 
 # 兼容在电脑上编辑配置后留下的 CRLF 换行，统一转成 LF。
 # 这一步必须先于 load_config，否则值末尾的 \r 会导致“开启/关闭”判断失败。
@@ -137,7 +144,14 @@ if [ -f "$CONFIG" ]; then
 fi
 
 # 读取 config.prop，把 AUTO_SWITCH、PLUG_ADB_ON 等开关读进变量里。
+recover_config26 || exit 1
+startup27 || exit 1
 load_config
+repair_config >/dev/null || global_log CONFIG repair_skipped
+suite_load
+if [ "$wifi_boot" = 1 ];then settings_cmd put global adb_wifi_enabled 0 >/dev/null 2>&1;fi
+if [ -f "$DATA_DIR/usb.lock" ];then set_adb 0;fi
+global_log BOOT "service start"
 
 # ---------------------------------------------------------
 # 按配置卸载 inte 等内核模块（具体列表由 UNLOAD_MODULES 决定）。
@@ -186,8 +200,10 @@ load_config
 #   development_settings_enabled=0 关闭开发者选项
 # 这里只负责“开机时恢复默认关闭状态”，插线后是否开启由后台监听决定。
 # ---------------------------------------------------------
+mode_passive && exit 0
 if [ "$BOOT_CLOSE_ADB" = "开启" ]; then
-    settings put global adb_enabled 0 2>/dev/null || true
+    set_adb 0
+    global_log BOOT "close_adb readback=$(adb_get)"
 fi
 
 if [ "$BOOT_CLOSE_DEV" = "开启" ]; then

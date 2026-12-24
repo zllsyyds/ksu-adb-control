@@ -1,3 +1,5 @@
+# 安装入口
+# 管理器解压后运行。先核对文件与版本，再设置权限并保留旧配置。看到 abort 表示安装必须停止，避免新旧文件混用。
 # SPDX-License-Identifier: MIT
 # KernelSU / Magisk / APatch 模块安装脚本（由安装器 sourced 执行）
 # 注意：本文件不是独立运行的 sh 脚本，而是由安装器加载；
@@ -47,9 +49,10 @@ fi
 
 # 安装包必须包含运行所需文件；缺少关键文件时尽早中止，避免装出一个不能启动的模块。
 for _adb_file in action.sh module.prop config.prop service.sh hotinstall.sh \
-    bin/common.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/health.sh bin/policy.sh \
-    webroot/index.html webroot/locales.js webroot/controls-l10n.js webroot/controls.css webroot/controls.js \
-    webroot/preferences.js webroot/preferences.css; do
+    uninstall.sh \
+    bin/plus.sh bin/limits.sh bin/modes.sh bin/suite.sh bin/rules13.sh bin/runtime13.sh bin/integrity13.sh files.sha256 webroot/languages11.js webroot/suite.js webroot/suite.css bin/bridge.dex bin/observer.dex bin/events-aarch64.so bin/events-armv7a.so bin/events-x86_64.so bin/events-i686.so bin/events-riscv64.so bin/common.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/health.sh bin/policy.sh \
+    webroot/index.html webroot/locales.js webroot/locales13.js webroot/controls-l10n.js webroot/controls.css webroot/controls.js \
+    webroot/preferences.js webroot/preferences.css webroot/preferences13.js webroot/features13.js webroot/features13.css; do
     if [ ! -f "$MODPATH/$_adb_file" ]; then
         ui_print "! 安装包缺少文件：$_adb_file"
         if command -v abort >/dev/null 2>&1; then
@@ -60,6 +63,18 @@ for _adb_file in action.sh module.prop config.prop service.sh hotinstall.sh \
     fi
 done
 
+# 核对包内文件摘要，尽早发现解压损坏或下载不完整；安装器没有 sha256sum 时跳过。
+if [ -f "$MODPATH/files.sha256" ] && command -v sha256sum >/dev/null 2>&1; then
+    if ! (cd "$MODPATH" 2>/dev/null && sha256sum -c files.sha256 >/dev/null 2>&1); then
+        ui_print "! 安装包文件校验失败"
+        if command -v abort >/dev/null 2>&1; then
+            abort "安装中止：文件校验失败"
+        else
+            return 1
+        fi
+    fi
+fi
+
 # ---------------------------------------------------------
 # 2. 设置脚本权限
 # KernelSU/Magisk 安装器在运行 customize.sh 前已经按默认规则设置了所有文件的
@@ -69,7 +84,7 @@ done
 # 退回 chmod；只处理脚本文件，不触碰 webroot。
 # 0755 = 所有者可读可写可执行，其他人可读可执行；0644 = 普通文件权限。
 # ---------------------------------------------------------
-for _adb_file in action.sh service.sh customize.sh hotinstall.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh; do
+for _adb_file in action.sh service.sh customize.sh hotinstall.sh uninstall.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/cable-event-aarch64 bin/cable-event-armv7a bin/cable-event-i686 bin/cable-event-x86_64 bin/cable-event-riscv64; do
     [ -f "$MODPATH/$_adb_file" ] || continue
     if command -v set_perm >/dev/null 2>&1; then
         set_perm "$MODPATH/$_adb_file" 0 0 0755 2>/dev/null || chmod 0755 "$MODPATH/$_adb_file" 2>/dev/null || true
@@ -77,6 +92,7 @@ for _adb_file in action.sh service.sh customize.sh hotinstall.sh bin/usb_watch.s
         chmod 0755 "$MODPATH/$_adb_file" 2>/dev/null || true
     fi
 done
+chmod 0444 "$MODPATH/bin/bridge.dex" "$MODPATH/bin/observer.dex" "$MODPATH"/bin/events-*.so || abort "observer.dex missing"
 if [ -f "$MODPATH/bin/common.sh" ]; then
     if command -v set_perm >/dev/null 2>&1; then
         set_perm "$MODPATH/bin/common.sh" 0 0 0644 2>/dev/null || chmod 0644 "$MODPATH/bin/common.sh" 2>/dev/null || true
@@ -98,21 +114,33 @@ rm -rf "$MODPATH/state" 2>/dev/null
 # ---------------------------------------------------------
 DATA_DIR=/data/adb/disable_adb_inte
 OLD_MOD=/data/adb/modules/disable_adb_inte
+if [ -r "$OLD_MOD/module.prop" ];then
+    prev27=$(sed -n "s/^versionCode=//p" "$OLD_MOD/module.prop" | head -n 1)
+    case "$prev27" in ""|*[!0-9]*) ui_print "- 无法确认原版本，请保留外部备份";; *) if [ "$prev27" -gt 101 ];then abort "! 检测到降级，已停止覆盖。请先导出设置并卸载较新版本";exit 1;fi;;esac
+fi
 if mkdir -p "$DATA_DIR/state" 2>/dev/null; then
     # 只保存已存在的本机配置，完整写出后再轮换。
     if [ -s "$DATA_DIR/config.prop" ]; then
         (umask 077
         snap="$DATA_DIR/upgrade.$$"
         mkdir "$snap" || exit 1
-        for file in config.prop applist.txt automation.v1 context.v1 calendar.v1 shortcut.v1; do
+        for file in config.prop applist.txt automation.v1 context.v1 calendar.v1 calendar13.v1 shortcut.v1 suite.v1 windows.v1 order.v1 groups.v1 scenes.v1 alerts.v1 nested.v1 limits.v1 chains.v1 monitor.v1 users.v1 timings.v1 sched13.v1 presets13.v1 scene13.v1 catchup.v1 mode.v1 features14 subscription.v1 learn.v1; do
+            [ ! -L "$DATA_DIR/$file" ] || exit 1
             if [ -f "$DATA_DIR/$file" ]; then cp "$DATA_DIR/$file" "$snap/$file" || exit 1; fi
         done
+        (cd "$snap" && set +f && sha256sum ./* > .digest) || exit 1
+        [ ! -L "$DATA_DIR/upgrade.prev" ] && [ ! -L "$DATA_DIR/upgrade.last" ] || exit 1
         if [ -d "$DATA_DIR/upgrade.prev" ];then
-            for file in config.prop applist.txt automation.v1 context.v1 calendar.v1 shortcut.v1; do rm -f "$DATA_DIR/upgrade.prev/$file"; done
+            for file in config.prop applist.txt automation.v1 context.v1 calendar.v1 calendar13.v1 shortcut.v1 suite.v1 windows.v1 order.v1 groups.v1 scenes.v1 alerts.v1 nested.v1 limits.v1 chains.v1 monitor.v1 users.v1 timings.v1 sched13.v1 presets13.v1 scene13.v1 catchup.v1 mode.v1 features14 subscription.v1 learn.v1 .digest; do rm -f "$DATA_DIR/upgrade.prev/$file"; done
             rmdir "$DATA_DIR/upgrade.prev" || exit 1
         fi
         if [ -d "$DATA_DIR/upgrade.last" ];then mv "$DATA_DIR/upgrade.last" "$DATA_DIR/upgrade.prev" || exit 1;fi
-        mv "$snap" "$DATA_DIR/upgrade.last"
+        if ! mv "$snap" "$DATA_DIR/upgrade.last";then
+            if [ ! -e "$DATA_DIR/upgrade.last" ] && [ -d "$DATA_DIR/upgrade.prev" ];then
+                mv "$DATA_DIR/upgrade.prev" "$DATA_DIR/upgrade.last" || exit 1
+            fi
+            exit 1
+        fi
         ) || ui_print "- 升级前备份未完成，请检查存储空间"
     fi
     # 首次安装迁移：旧版模块可能把配置/应用列表放在模块目录内，优先迁移过来；
@@ -131,7 +159,7 @@ if mkdir -p "$DATA_DIR/state" 2>/dev/null; then
             cp "$MODPATH/applist.txt" "$DATA_DIR/applist.txt" 2>/dev/null || true
         fi
     fi
-    chmod 644 "$DATA_DIR/config.prop" "$DATA_DIR/applist.txt" 2>/dev/null || true
+    chmod 600 "$DATA_DIR/config.prop" "$DATA_DIR/applist.txt" 2>/dev/null || true
 else
     ui_print "! 无法创建持久化目录 $DATA_DIR，配置将使用模块内置默认值"
 fi
@@ -141,12 +169,13 @@ fi
 # 管理器变量并非所有版本都会提供，因此只做尽力识别；识别不出时显示“未知管理器”。
 # ---------------------------------------------------------
 _adb_mgr="未知管理器"
-if [ -n "${KSU_HAS_HOT_INSTALL:-}" ] || [ -n "${KSU_VER:-}" ] || [ -n "${KSU_VER_CODE:-}" ] || [ -n "${KSU:-}" ] || [ -d /data/adb/ksu ]; then
-    _adb_mgr="KernelSU/兼容分支"
-elif [ -n "${APATCH_VER:-}" ] || [ -n "${APATCH_VER_CODE:-}" ] || [ -n "${APATCH:-}" ] || [ -d /data/adb/ap ] || [ -d /data/adb/apd ]; then
-    _adb_mgr="APatch"
-elif [ -n "${MAGISK_VER_CODE:-}" ] || [ -n "${MAGISK_VER:-}" ] || [ -d /data/adb/magisk ]; then
-    _adb_mgr="Magisk"
+# 安装器可能是兼容分支，优先识别当前安装进程提供的标志，再查看旧目录。
+if [ -n "${KSU_VER_CODE:-}${KSU_VER:-}${KSU:-}" ];then _adb_mgr=KernelSU
+elif [ -n "${APATCH_VER_CODE:-}${APATCH_VER:-}${APATCH:-}" ];then _adb_mgr=APatch
+elif [ -n "${MAGISK_VER_CODE:-}${MAGISK_VER:-}" ];then _adb_mgr=Magisk
+elif [ -d /data/adb/ksu ];then _adb_mgr=KernelSU
+elif [ -d /data/adb/ap ] || [ -d /data/adb/apd ];then _adb_mgr=APatch
+elif [ -d /data/adb/magisk ];then _adb_mgr=Magisk
 fi
 _adb_sdk=$(getprop ro.build.version.sdk 2>/dev/null)
 ui_print "- 管理器：$_adb_mgr；Android API ${_adb_sdk:-未知}"
@@ -154,7 +183,7 @@ if [ -n "$_adb_sdk" ] && [ "$_adb_sdk" -lt 33 ] 2>/dev/null; then
     ui_print "- 提示：当前系统低于 Android 13，本版本主要针对 Android 13+ 优化"
 fi
 
-ui_print "- ADB 智能控制 v2.0.0（versionCode 62，正式版）已安装"
+ui_print "- ADB 智能控制 v3.0.0（versionCode 101，正式版）已安装"
 ui_print "- 插线自动开启 USB 调试，拔线自动关闭"
 ui_print "- 提供自动开关 USB 调试总开关，关闭后停止监听，仍可编辑规则"
 ui_print "- 提供开发者选项独立开启/关闭按钮"

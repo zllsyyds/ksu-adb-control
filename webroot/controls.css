@@ -1,3 +1,4 @@
+/* 控制页样式。选择器指定目标元素，大括号里写颜色、间距和布局。列表预留区域维持滚动高度，不是空白数据。 */
 /* SPDX-License-Identifier: MIT */
 /* USB 链路下的文字和时钟共用一条基线，避免倒计时改变卡片高度。 */
 .decision, .tool-line, .tools fieldset > label {
@@ -58,3 +59,32 @@
   .card .app-tool-actions {flex-wrap:wrap}
   #clockRange input {flex:1 1 90px; padding:5px}
 }
+
+.quick-adb [data-action="adb-force-off"],#forceConfirm,#forceResult{grid-column:1/-1}
+.quick-adb [data-action="adb-force-off"],#sendForce,#globalClear,#confirmClear{color:var(--danger)}
+.quick-adb [data-action="adb-force-off"]{background:transparent;border:1px solid var(--line);box-shadow:none}
+#forceConfirm .tool-line{justify-content:flex-end}
+#globalPanel{border-top:1px solid var(--line);padding:10px 0 4px}
+#globalText{max-height:42vh;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#forceBanner[hidden],#forceConfirm[hidden],#forceResult[hidden],#clearCheck[hidden]{display:none!important}
+
+#forceBanner .mini-btn,#btnExportLogs {flex:none;white-space:nowrap;min-width:60px;min-height:44px}
+#quickCard [data-action="adb-force-off"] {color:var(--danger)!important;background:transparent!important}
+#forceConfirm {scroll-margin-block-end:104px}
+#forceConfirm .mini-btn {min-height:44px}
+#forceBanner .row > div{flex:1}
+
+.saved-area { margin-top:18px; padding-top:16px; border-top:1px solid var(--line) }
+.local-entry { display:flex; align-items:center; gap:8px; margin:10px 0; overflow-wrap:anywhere }
+.local-entry span { flex:1; min-width:0; font-variant-numeric:tabular-nums }
+.readout,#ruleWarning { white-space:pre-line; overflow-wrap:anywhere; line-height:1.75; font-variant-numeric:tabular-nums }
+#ruleWarning { padding:10px 0; color:var(--accent-text) }
+#correctionRows { max-height:42vh; overflow:auto; font-size:13px; margin:8px 0 }
+#sceneName { flex:1; min-width:90px }
+
+.window32{display:block!important;max-height:52vh!important;overflow:auto!important;overflow-anchor:none;overscroll-behavior:contain}
+.window32>*{margin-block:0!important;box-sizing:border-box}
+.window32>[aria-hidden=true]{min-height:0!important;visibility:hidden}
+.window32>[aria-hidden=true]::before{display:none}
+.window32>[aria-posinset]{overflow-wrap:anywhere;display:flow-root}
+.window32>.tool-line{display:flex}

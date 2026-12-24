@@ -1,10 +1,10 @@
 # ADB 智能控制
 
-[下载 v2.0.0](https://github.com/zllsyyds/ksu-adb-control/releases/download/v2.0.0/disable_adb_inte-v2.0.0.zip) · [更新记录](CHANGELOG.md) · [使用说明](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
+[下载 v3.0.0](https://github.com/zllsyyds/ksu-adb-control/raw/main/packages/disable_adb_inte-v3.0.0.zip) · [更新记录](CHANGELOG.md) · [使用说明](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
 
 GitHub 只发布正式版。想试新功能，请到 [Telegram 频道 @ksuadb](https://t.me/ksuadb) 下载预发布版和 CI 版。
 
-**2.1 预发布版** · 新增 USB 插拔和调试开关事件监听。拔线后如果调试又被打开，模块会按当前规则重新检查。遇到关不掉的情况，可以先导出全局日志。强停 adbd 默认关闭，无线调试开启或状态无法确认时会跳过强停。
+**3.0.0 正式版** · 新增 USB 插拔和调试开关事件监听。拔线后如果调试又被打开，模块会按当前规则重新检查。遇到关不掉的情况，可以先导出全局日志。强停 adbd 默认关闭，无线调试开启或状态无法确认时会跳过强停。
 
 插上数据线开始调试，拔掉就关。如果只是偶尔用 ADB，可以在主页选「10 分钟」或「直到拔线」，不用每次跑到系统设置里找开关。
 

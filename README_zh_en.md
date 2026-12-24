@@ -1,10 +1,10 @@
 # ADB Control
 
-[Download v2.0.0](https://github.com/zllsyyds/ksu-adb-control/releases/download/v2.0.0/disable_adb_inte-v2.0.0.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v2.0.0) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
+[Download v3.0.0](https://github.com/zllsyyds/ksu-adb-control/raw/main/packages/disable_adb_inte-v3.0.0.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.0) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
 
 GitHub hosts stable releases only. Get preview and CI builds from [@ksuadb on Telegram](https://t.me/ksuadb).
 
-**2.1 preview** · The module listens for cable and USB debugging changes. If debugging turns back on after you unplug, it checks your rules again. Export the module log to troubleshoot. Force-stopping adbd is off by default and is skipped when wireless debugging is active or its state is unknown.
+**3.0.0** · The module listens for cable and USB debugging changes. If debugging turns back on after you unplug, it checks your rules again. Export the module log to troubleshoot. Force-stopping adbd is off by default and is skipped when wireless debugging is active or its state is unknown.
 
 Turn USB debugging on when you plug in your phone and off when you disconnect it. For a quick debugging session, choose a time limit or keep ADB on until you unplug. The module runs in the background on rooted Android devices. All controls live in the manager’s WebUI. No companion APK is required.
 
