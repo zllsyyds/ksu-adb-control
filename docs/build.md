@@ -1,22 +1,44 @@
 # 构建与检查
 
-当前 main 分支对应正式版 3.0.0，已包含预编译监听器和桥接文件，直接打包，无需 Android SDK 或 NDK。仅修改 WebUI 或脚本时，在仓库根目录运行以下命令即可。需要 Python 3.10+ 和 Node.js 20+。
+主分支可以包含未发布的维护改动。需要已发布的源码时，请检出对应的 Git 标签。需要刷机时，请用 Release 附件。
+
+## 修改脚本或 WebUI
+
+使用 Linux、Python 3.10+、Node.js 20+、unzip 和 sha256sum。仓库已有五种架构的运行文件，日常打包不需要 Android SDK。
 
 ```sh
-python3 scripts/build_zip.py
+python3 scripts/build_zip.py --sync
 python3 scripts/check_package.py
+python3 tests/package.py
 ```
 
-## 含原生监听器的版本
+- 普通构建只写入 `dist/`。脚本按最终打包内容计算摘要，清单覆盖除自身外的全部模块文件。即使源码目录的清单过期，生成的 ZIP 仍会使用新摘要。
+- `--sync` 还会将版本和校验清单写回工作区。提交时一并提交同步结果，CI 会检查遗漏。
+- 修改版本只需编辑 `module.prop` 中的 `version` 与 `versionCode`。安装器直接读取，WebUI 版本常量由打包器同步。正式版使用 `vX.Y.Z`，预发布版加 `-beta.N` 或 `-rc.N`。版本码为递增正整数。
+- 本地维护构建即使沿用当前版本号，内容也可能与已发布的包不同。仅在准备新正式版时加 `--archive`，将版本包写入 `packages/`。该操作拒绝预发布版、测试版、版本倒退及覆盖同名不同内容的包。不会推送或发布。
+- WebUI 读取 GitHub 正式版附件的大小和 SHA-256，并从仓库或镜像下载同名文件。模块核对摘要、模块 ID 和版本后才替换下载文件。缺少摘要或系统校验工具时，改用 GitHub 发布页。归档后请直接使用对应文件作为 Release 附件。
 
-bridge.dex 使用预编译文件。修改 bin/cable-event.c 或 bin/AdbObserver.java 后，先重编监听器。使用 Linux x86_64、JDK 17、Android SDK Platform 35、Build Tools 35.0.0 和 NDK r27c。将 ANDROID_SDK_ROOT 指向 SDK；若 NDK 单独安装，另设 ANDROID_NDK_HOME。
+## 重新编译 Android 组件
+
+在 Linux x86_64 上准备 JDK 17、Android Platform 35、Build Tools 35.0.0、NDK r27c。设置 ANDROID_SDK_ROOT，另装的 NDK 可设置 ANDROID_NDK_HOME。
 
 ```sh
+bash scripts/build_bridge.sh
 bash scripts/build_events.sh
-python3 scripts/build_zip.py
+python3 scripts/build_zip.py --sync
 python3 scripts/check_package.py
 ```
 
-编译脚本用 javac 和 D8 生成 DEX，用 NDK Clang 分别生成命令行助手和合并监听用的 JNI 库。打包脚本读取 module.prop。预发布包仅写入本地 dist 目录，频道由维护者手动更新。正式版另存固定文件名和 packages 下的版本包，不覆盖已有的不同内容。
+`build_bridge.sh` 将无线配对、取消配对、解除授权三个入口编译为 bridge.dex。源码按原 DEX 的调用行为重建，系统接口声明只供编译。可传入输出路径单独验证，不覆盖仓库内二进制。不同编译器生成的字节可能不同。厂商系统不提供相关接口时仍需使用系统设置。
 
-GitHub Actions 在推送和合并请求中只做检查，不创建 Release，也不上传 ZIP。已发布的正式版可以通过 Telegram Release Publisher 补发。
+`build_events.sh` 编译 AdbObserver.java 和 cable-event.c，生成 observer.dex、五种架构的独立监听助手及 JNI 库。
+
+## 回归检查
+
+```sh
+for test in tests/linux/*.py; do python3 "$test" || exit 1; done
+python3 -m pip install playwright==1.55.0
+CHROMIUM="$(command -v google-chrome)" python3 tests/webui.py
+```
+
+Linux 测试使用临时目录模拟 USB 插拔、无线调试、进程退出和配置迁移。浏览器测试使用模拟管理器。发版前仍需真机验证授权、重启、插拔、无线调试与不同管理器。检查工作流没有发布权限。

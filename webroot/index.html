@@ -35,7 +35,7 @@
     - 新增界面文案时同步更新 webroot/locales.js 的 translations.en；
     - 新增配置开关时同步 config.prop、bin/common.sh、bin/ctl.sh 与本文件；
     - 不要引入外部 CDN 字体/脚本，WebUI 需在离线环境可用；
-    - 修改版本号时同步文件底部页脚、关于弹窗与 CURRENT_VERSION。
+    - 版本号由 scripts/build_zip.py --sync 从 module.prop 同步。
 -->
 <html lang="zh-CN">
 <head>
@@ -2219,7 +2219,7 @@ html.ui-blur.nav-glass body:not(.ap13-scrolling) .bottom-nav .nav-indicator{box-
 html[data-theme=dark] body .bottom-nav .nav-indicator,html[data-theme=amoled] body .bottom-nav .nav-indicator{box-shadow:inset 0 1px 1px #ffffff1a!important}
 html:not(.ap13-rm):not(.ui-performance) body:not(.sxNoMovement) .switch span:before{transition:transform .22s cubic-bezier(.3,1.35,.55,1)}
 html.ap13-bg body *,html.ap13-bg body *:after,html.ap13-bg body *:before{animation-play-state:paused!important}
-</style><style>/* 3.0.0 */
+</style><style>/* 自适应布局 */
 html{scroll-padding-block:88px calc(115px + var(--inset-bottom))}
 body .page{padding-bottom:calc(100px * var(--nav-scale,1) + var(--inset-bottom))}
 body .page :is(.row-title,.row-desc,summary,button,small,label,.stat-label){min-width:0;white-space:normal;overflow-wrap:anywhere}
@@ -2595,7 +2595,7 @@ body .grid27 button{background:var(--fill);color:var(--tx);font:inherit;font-siz
     <p class="foot">
       总开关开启后自动检测插拔，配置修改后无需重启。<br>
       首次连接电脑时，请在手机上确认“允许 USB 调试”。<br>
-      v3.0.0 正式版 · KernelSU / Magisk / APatch
+      <span translate="no" data-module-version></span> · KernelSU / Magisk / APatch
     </p>
   </main>
 
@@ -3365,7 +3365,7 @@ body .grid27 button{background:var(--fill);color:var(--tx);font:inherit;font-siz
         <div class="about-label">仓库地址</div>
         <a class="about-link" href="https://github.com/zllsyyds/ksu-adb-control" target="_blank" rel="noopener noreferrer">https://github.com/zllsyyds/ksu-adb-control</a>
       </div>
-      <div class="about-foot">ADB 智能控制 v3.0.0 正式版 · MIT License<br>KernelSU / Magisk / APatch</div>
+      <div class="about-foot">ADB 智能控制 <span translate="no" data-module-version></span> · MIT License<br>KernelSU / Magisk / APatch</div>
     </div>
   </div>
 
@@ -3397,6 +3397,11 @@ body .grid27 button{background:var(--fill);color:var(--tx);font:inherit;font-siz
 
   <div id="toast" role="status" aria-live="polite"></div>
 
+<script>
+// 由打包器从 module.prop 同步，所有面板和备份共用这个版本。
+var CURRENT_VERSION = 'v3.0.0';
+Object.defineProperty(window,'ADB_MODULE_VERSION',{value:CURRENT_VERSION});
+</script>
 <script src="locales.js"></script>
 <script src="controls-l10n.js"></script>
 <script src="locales13.js"></script>
@@ -3528,7 +3533,18 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   var CFGPATH = DATA_DIR + '/config.prop';
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
-  var CURRENT_VERSION = 'v3.0.0';
+  var CURRENT_VERSION = window.ADB_MODULE_VERSION;
+  function renderModuleVersion(lang) {
+    const kinds = {
+      'zh-CN':['正式版','预发布版','测试版'], 'zh-TW':['正式版','預發布版','測試版'],
+      en:['Stable','Pre-release','Test'], ja:['正式版','プレリリース','テスト版'],
+      ko:['정식 버전','사전 출시','테스트'], ru:['Стабильная версия','Предварительная версия','Тестовая версия']
+    };
+    const kind = /^v0\./.test(CURRENT_VERSION) ? 2 : CURRENT_VERSION.includes('-') ? 1 : 0;
+    document.querySelectorAll('[data-module-version]').forEach(el => {
+      el.textContent = CURRENT_VERSION + ' ' + (kinds[lang] || kinds.en)[kind];
+    });
+  }
   var controls = null;
   var RELEASES_API = 'https://api.github.com/repos/zllsyyds/ksu-adb-control/releases?per_page=30';
 
@@ -3837,6 +3853,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     try { Store11.setItem('adb_control_language', pref); } catch (e) {}
     _resolvedLang = resolveLanguage(pref);loadLang11();
     document.documentElement.lang = _resolvedLang;
+    renderModuleVersion(_resolvedLang);
     var sel = $('languageSelect');
     if (sel) {
       sel.value = pref;
@@ -7863,12 +7880,17 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
         var filename = /^[A-Za-z0-9._-]+$/.test(latestVer)
           ? 'disable_adb_inte-' + latestVer + '.zip'
           : 'disable_adb_inte.zip';
-        _latestUpdate = { version: latestVer, filename: filename };
+        // 以发布附件的摘要和大小为准。旧版 API 缺少摘要时仍可跳转到发布页。
+        var asset = (latest.assets || []).find(a => a.name === filename && a.state === 'uploaded');
+        var verified = asset && /^sha256:[a-f0-9]{64}$/.test(asset.digest) &&
+          Number.isSafeInteger(asset.size) && asset.size > 0 && asset.size <= 64*1024*1024;
+        if (verified) _latestUpdate = {version:latestVer, filename:filename, size:asset.size, digest:asset.digest.slice(7)};
+        var releasePage = 'https://github.com/zllsyyds/ksu-adb-control/releases/tag/' + latestVer;
         html = '<strong>发现新版本 ' + esc(latestVer) + '</strong><br>' +
           esc(latest.name || '') + '<br>' +
           '<div class="update-actions">' +
-          '<button class="mini-btn primary" type="button" id="btnBuiltinDownload">内置下载</button>' +
-          '<a class="mini-btn" href="' + esc(latest.html_url || '') + '" target="_blank" rel="noopener noreferrer">前往仓库下载</a>' +
+          (verified ? '<button class="mini-btn primary" type="button" id="btnBuiltinDownload">内置下载</button>' : '缺少可验证的附件，请前往发布页。') +
+          '<a class="mini-btn" href="' + esc(releasePage) + '" target="_blank" rel="noopener noreferrer">前往仓库下载</a>' +
           '</div><div id="downloadStatus" class="update-download-status"></div>';
       } else if (cmp === 0) {
         html = '<strong>已是 GitHub 最新' + channelLabel + '</strong><br>当前版本 ' + esc(CURRENT_VERSION);
@@ -7895,14 +7917,15 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   // 内置更新下载：
   // 1) 从仓库 packages/ 目录（raw.githubusercontent.com / jsDelivr 双源）下载 ZIP；
   // 2) 按 base64 分块写入 /data/adb/disable_adb_inte/state/；
-  // 3) 调用 ctl.sh finish-download 合并到用户下载目录并校验文件大小。
+  // 3) 调用 ctl.sh finish-download 验证摘要、模块 ID 与版本后再写入下载目录。
   // 分块写入是为了避免一次传入超大命令导致 WebView 桥接失败。
   // downloadLatestUpdate：从已有来源取得数据。空值可能意味着尚未配置，也可能是来源暂时不可用。
   async function downloadLatestUpdate() {
     var info = _latestUpdate;
     var btn = $('btnBuiltinDownload');
     var statusEl = $('downloadStatus');
-    if (!info) return;
+    if (!info || window.adbDownloadActive) return;
+    window.adbDownloadActive = true;
     if (btn) btn.disabled = true;
     var setStatus = function (text) {
       if (statusEl) statusEl.textContent = text;
@@ -7923,7 +7946,18 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
         try {
           setStatus('正在下载安装包…');
           if(window.isolated14)throw Error('隔离演示不联网');var res = await fetch(urls[i], { cache: 'no-store' });
-          if (res.ok) buf = await res.arrayBuffer();
+          if (res.ok) {
+            var candidate = await res.arrayBuffer();
+            var header = new Uint8Array(candidate, 0, Math.min(4, candidate.byteLength));
+            if (candidate.byteLength !== info.size || header.join(',') !== '80,75,3,4')
+              throw Error('附件长度或 ZIP 文件头不符');
+            if (window.crypto && crypto.subtle) {
+              var hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',candidate)),
+                b => b.toString(16).padStart(2,'0')).join('');
+              if (hash !== info.digest) throw Error('SHA-256 不匹配');
+            }
+            buf = candidate;
+          }
           else lastErr = 'HTTP ' + res.status;
         } catch (e) {
           lastErr = e && e.message ? e.message : String(e);
@@ -7951,7 +7985,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
         if (r.errno !== 0) throw new Error(r.err || ('写入失败 ' + r.errno));
       }
 
-      var fin = await execSafe("sh '" + CTL + "' finish-download '" + name + "' " + bytes.length);
+      var fin = await execSafe("sh '" + CTL + "' finish-download '" + name + "' " + info.size + " " + info.digest + " " + info.version);
       if (fin.errno !== 0) throw new Error(fin.err || ('保存失败 ' + fin.errno));
       var line = String(fin.out || '').trim().split('\n').pop() || '';
       var path = line.indexOf('=') >= 0 ? line.slice(line.indexOf('=') + 1).trim() : line;
@@ -7962,6 +7996,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       setStatus('内置下载失败：' + (e && e.message ? e.message : String(e)) + '；可点击「前往仓库下载」');
       toastMsg('内置下载失败');
     } finally {
+      window.adbDownloadActive = false;
       if (btn) btn.disabled = false;
     }
   }
@@ -8496,7 +8531,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     // report20：为定位问题整理运行信息。记录只代表采样当时，不能替代最新回读。
     function report20(){
       const load=performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd;
-      output.textContent=['ADB 智能控制 3.0.0',navigator.userAgent,innerWidth+' × '+innerHeight,'DOM 就绪 '+(load?Math.round(load)+' ms':'—'),'上次切页至第二帧 '+(tabTime?tabTime+' ms':'—'),'滚动慢帧 (>34 ms) '+slow+' / '+frames,'背景模糊 '+(CSS.supports('backdrop-filter','blur(2px)')||CSS.supports('-webkit-backdrop-filter','blur(2px)')?'支持':'不支持'),'自适应简化 '+(document.documentElement.classList.contains('low20')?'是':'否'),...checked].join('\n')
+      output.textContent=['ADB 智能控制 '+CURRENT_VERSION,navigator.userAgent,innerWidth+' × '+innerHeight,'DOM 就绪 '+(load?Math.round(load)+' ms':'—'),'上次切页至第二帧 '+(tabTime?tabTime+' ms':'—'),'滚动慢帧 (>34 ms) '+slow+' / '+frames,'背景模糊 '+(CSS.supports('backdrop-filter','blur(2px)')||CSS.supports('-webkit-backdrop-filter','blur(2px)')?'支持':'不支持'),'自适应简化 '+(document.documentElement.classList.contains('low20')?'是':'否'),...checked].join('\n')
     }
     audit.ontoggle=()=>{if(audit.open)report20()};
     const check=button(audit,'开启逐页检查',()=>{enabled=!enabled;check.textContent=enabled?'停止逐页检查':'开启逐页检查';scan20();report20()});

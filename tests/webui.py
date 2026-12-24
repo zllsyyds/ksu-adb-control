@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: MIT
+# 在浏览器里模拟管理器回调和发布 API，网络与设备命令均不出测试页面。
+import os
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--disable-gpu','--no-sandbox','--disable-dev-shm-usage'])
+ for width in [360,393,1024]:
+  t=b.new_page(viewport=dict(width=width,height=840),locale='zh-CN')
+  errors=[];t.on('pageerror',lambda e:errors.append(str(e)))
+  t.add_init_script(r"""window.ksu={enableEdgeToEdge(){},toast(s){window.msg=s},moduleInfo(){return {id:'disable_adb_inte'}},exec(cmd,opts,cb){
+ let r='';if(cmd.includes('finish-download')){window.completed=cmd;r='DOWNLOAD=ok'}
+ if(cmd.includes('toggle STOP_ADBD')){window.toggled=true;r='STOP_ADBD=开启'}
+ else if(cmd.includes('watcher-check'))r='WATCHER=1\nWATCHER_NEEDED=1\nUSB=0';
+ else if(cmd.includes(' status'))r='WATCHER=1\nWATCHER_NEEDED=1\nUSB=0\nREASON=unplug\nTARGET=0\nADB='+(window.failed?'1':'0')+'\nVERIFY='+(window.failed?'failed':'ok')+'\nUSBFUNCS=adb\nDEV=1\nWIFI_ADB=0\nADBD_SERVICE=running\nADBD_PID=1234\nADBD_UID=0\nMODULE_UID=0\nWATCH_UID=0\nUSB_CONFIG=mtp,adb\nUSB_STATE=adb\nEVENT_MODE=READY';
+ else if(cmd.includes('global-log'))r='[CHECK] verify=ok';
+ else if(cmd.includes('config.prop'))r='AUTO_SWITCH=开启';
+ else if(cmd.includes('shortcut-get'))r='status';
+ setTimeout(()=>window[cb](0,r,''),5)
+ }}""")
+  t.set_default_timeout(10000)
+  t.goto((Path(__file__).resolve().parents[1]/'webroot/index.html').as_uri())
+  t.wait_for_function("stAdb.innerText.includes('关闭')")
+  for page in ('functions','records','settings','home','settings'):
+   t.locator('[data-page='+page+']').first.click()
+   assert t.evaluate('port31.scrollWidth <= port31.clientWidth + 1')
+  t.locator('[data-settings-tab=appearance]').click()
+  t.locator('[data-look=motion]').first.click()
+  t.locator('#scroll29 + span').click()
+  assert t.evaluate('document.documentElement.classList.contains("scroll29")')
+  t.locator('#scroll29 + span').click()
+  assert not t.evaluate('document.documentElement.classList.contains("scroll29")')
+  t.evaluate("""() => {
+    window.mode='missing';
+    window.fetch=async url=>({
+      ok:true,
+      json:async()=>[
+        {tag_name:'v999.0.0',prerelease:true},
+        {tag_name:'v998.0.0',draft:true,prerelease:false},
+        {tag_name:'v997.0.0',prerelease:false,assets:mode==='missing'?[]:[
+          {name:'disable_adb_inte-v997.0.0.zip',state:'uploaded',size:4,digest:'sha256:8dcc7e601606217f3b754766511182a916b17e9a26a94c9d887104eba92e9bb2'}]}
+      ],
+      arrayBuffer:async()=>new Uint8Array([80,75,3,mode==="bad"?5:4]).buffer
+    });
+    btnCheckUpdate.click();
+  }""")
+  t.wait_for_function("updateResult.textContent.includes('缺少可验证')")
+  assert not t.locator('#btnBuiltinDownload').count()
+  t.evaluate("window.mode='bad'; btnCheckUpdate.click()")
+  t.wait_for_function("!!document.getElementById('btnBuiltinDownload')")
+  t.evaluate("document.getElementById('btnBuiltinDownload').click()")
+  t.wait_for_function("downloadStatus.textContent.includes('失败')")
+  assert not t.evaluate('!!window.completed')
+  t.evaluate("window.mode='ok'; btnCheckUpdate.click()")
+  t.wait_for_function("!!document.getElementById('btnBuiltinDownload')")
+  t.evaluate("document.getElementById('btnBuiltinDownload').click()")
+  t.wait_for_function("!!window.completed")
+  assert 'v997.0.0' in t.evaluate('window.completed')
+  t.evaluate("languageSelect.value='en';languageSelect.dispatchEvent(new Event('change'))")
+  t.wait_for_function("document.documentElement.lang==='en'")
+  assert t.evaluate("Array.from(document.querySelectorAll('[data-module-version]')).every(el=>el.textContent.startsWith(window.ADB_MODULE_VERSION+' ') && !el.textContent.includes('正式版'))")
+  assert not errors,errors
+  print(width,'导航、滚动条和更新检查通过')
+  t.close()

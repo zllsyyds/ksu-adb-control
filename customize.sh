@@ -114,9 +114,20 @@ rm -rf "$MODPATH/state" 2>/dev/null
 # ---------------------------------------------------------
 DATA_DIR=/data/adb/disable_adb_inte
 OLD_MOD=/data/adb/modules/disable_adb_inte
+# 从当前安装包读取版本，避免预发布包显示正式版或错误拦截升级。
+_adb_version=$(sed -n 's/^version=//p' "$MODPATH/module.prop")
+_adb_code=$(sed -n 's/^versionCode=//p' "$MODPATH/module.prop")
+case "$_adb_code" in
+    ""|0*|*[!0-9]*) ui_print "! 版本码无效"; if command -v abort >/dev/null; then abort "版本码无效"; fi; return 1;;
+esac
+case "$_adb_version" in
+    v0.*) _adb_kind=测试版;;
+    *-*) _adb_kind=预发布版;;
+    *) _adb_kind=正式版;;
+esac
 if [ -r "$OLD_MOD/module.prop" ];then
     prev27=$(sed -n "s/^versionCode=//p" "$OLD_MOD/module.prop" | head -n 1)
-    case "$prev27" in ""|*[!0-9]*) ui_print "- 无法确认原版本，请保留外部备份";; *) if [ "$prev27" -gt 101 ];then abort "! 检测到降级，已停止覆盖。请先导出设置并卸载较新版本";exit 1;fi;;esac
+    case "$prev27" in ""|*[!0-9]*) ui_print "- 无法确认原版本，请保留外部备份";; *) if [ "$prev27" -gt "$_adb_code" ];then ui_print "! 检测到降级，已停止覆盖。请先导出设置"; if command -v abort >/dev/null; then abort "检测到降级"; fi; return 1;fi;;esac
 fi
 if mkdir -p "$DATA_DIR/state" 2>/dev/null; then
     # 只保存已存在的本机配置，完整写出后再轮换。
@@ -183,7 +194,7 @@ if [ -n "$_adb_sdk" ] && [ "$_adb_sdk" -lt 33 ] 2>/dev/null; then
     ui_print "- 提示：当前系统低于 Android 13，本版本主要针对 Android 13+ 优化"
 fi
 
-ui_print "- ADB 智能控制 v3.0.0（versionCode 101，正式版）已安装"
+ui_print "- ADB 智能控制 $_adb_version（versionCode $_adb_code，$_adb_kind）已安装"
 ui_print "- 插线自动开启 USB 调试，拔线自动关闭"
 ui_print "- 提供自动开关 USB 调试总开关，关闭后停止监听，仍可编辑规则"
 ui_print "- 提供开发者选项独立开启/关闭按钮"

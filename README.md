@@ -61,10 +61,10 @@ GitHub 和 WebUI 更新检查只提供正式版。预发布版和 CI 版请到 [
 
 ## 从源码打包
 
-在仓库根目录运行以下命令。安装包生成在 `dist/`，正式版副本保存在 `packages/`。
+在仓库根目录运行以下命令。安装包生成在 `dist/`，只有显式指定 `--archive` 才会归档新正式包到 `packages/`。
 
 ```sh
-python3 scripts/build_zip.py
+python3 scripts/build_zip.py --sync
 python3 scripts/check_package.py
 ```
 

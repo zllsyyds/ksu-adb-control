@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /* 高级功能页。按需创建事件、规则和诊断面板。虚拟列表仅绘制屏幕附近的行，滚动时换入新数据，减少页面元素数量。 */
-// v3.0.0 WebUI 功能整合：由 suite.js 在 AdbSuite.init 后动态加载。
+// WebUI 功能整合：由 suite.js 在 AdbSuite.init 后动态加载。
 // 只通过现有 AdbSuite 菜单/详情流程注册面板，不修改 index.html。
 // 命令契约：
 //   runtime13 <sub> ...        （runtime13b 冻结契约，见 tests/webui13-keys.md）
@@ -1541,7 +1541,7 @@
   // 其余面板（规则管理、场景中心）在下方继续注册，全部注册完成后再导出。
   function finalize13() {
     window.__features13 = {
-      version: '3.0.0', panels: PANELS.slice(), commands: CMD,
+      version: window.ADB_MODULE_VERSION.slice(1), panels: PANELS.slice(), commands: CMD,
       call: call, rt: rt, r13: r13, i13: i13, lsGet: lsGet, lsSet: lsSet,
       applyHomeCards13: applyHomeCards13, applyCustomTitle: applyCustomTitle, applyStartPage: applyStartPage,
       homeCards: HOME_CARDS13

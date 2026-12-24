@@ -1,7 +1,7 @@
 # 高级规则
 # 把保存的规则拆成字段，核对格式、判断条件并按顺序执行动作。动作可以引用别的动作，深度限制用于防止循环调用。
 # SPDX-License-Identifier: MIT
-# v3.0.0-beta.13 automation backend: advanced chains, schedules, scene
+# automation backend: advanced chains, schedules, scene
 # center, rule management, share codes, sandbox and migration.
 # Data only. No arbitrary shell is ever evaluated from stored rules.
 # Sourced from bin/common.sh via modes.sh; ctl.sh dispatches `rules13`.

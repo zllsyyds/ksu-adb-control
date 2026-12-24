@@ -2,7 +2,7 @@
 schemaVersion: 1
 id: disable_adb_inte
 name: ADB 智能控制
-summary: 插线开启 USB 调试，拔线后按规则关闭。支持临时调试、应用保护和定时切换，可在 WebUI 查看连接记录、导出日志、备份和恢复设置。
+summary: 面向 Android 13 及以上，插线开启 USB 调试，拔线后按规则关闭。支持临时调试、应用保护和定时切换，可在 WebUI 查看连接记录、导出日志、备份和恢复设置。
 description: docs/description.md
 license: MIT
 homepage: https://github.com/zllsyyds/ksu-adb-control
@@ -15,6 +15,7 @@ authors:
     url: https://github.com/zllsyyds
   - name: deepseekv4.1Flash
 compatibility:
+  # 监听器构建下限为 API 23；主要适配 Android 13+，低版本按能力降级。
   androidMinApi: 23
   architectures: [arm64-v8a, armeabi-v7a, x86, x86_64, riscv64]
 release:

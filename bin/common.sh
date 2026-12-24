@@ -265,7 +265,7 @@ watcher_needed() {
 . "$MODDIR/bin/plus.sh"
 . "$MODDIR/bin/limits.sh"
 . "$MODDIR/bin/modes.sh"
-# v3.0.0-beta.13 feature modules. Kept optional so upgrades from older
+# feature modules. Kept optional so upgrades from older
 # snapshots and partial test copies still load the base helpers.
 for _adb_mod13 in rules13.sh runtime13.sh integrity13.sh; do
     [ -f "$MODDIR/bin/$_adb_mod13" ] && . "$MODDIR/bin/$_adb_mod13"

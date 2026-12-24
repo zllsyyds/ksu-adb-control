@@ -1334,7 +1334,7 @@
           const status=bad?'失败':unsupported?'不支持':missing.length?'受限':'待人工验证';
           return {name,task,missing,initial:status,status,steps:phases.map(()=>states[0])}
         });
-        return {version:'3.0.0',time:new Date().toISOString(),summary,warnings:[...new Set(warnings)],timeline,history:events.map(r=>r.join(' ')),groups}
+        return {version:window.ADB_MODULE_VERSION.slice(1),time:new Date().toISOString(),summary,warnings:[...new Set(warnings)],timeline,history:events.map(r=>r.join(' ')),groups}
       }
       // draw：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
       function draw(){
@@ -1398,7 +1398,7 @@
           const field=$('export31')||node('textarea',body);field.id='export31';field.readOnly=true;field.value=data;field.rows=5;
           msg.textContent='若宿主未下载，请长按下方文本复制。';
           if(typeof URL.createObjectURL!=='function')return;
-          const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='ADB-check-3.0.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+          const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='ADB-check-'+window.ADB_MODULE_VERSION.slice(1)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
         }).id='save31';
         render()
       })
@@ -1455,7 +1455,7 @@
       const summary = diff(data,{config:storedConfig,applist:apps,policy:await readRules(),appearance:api.appearance()});
       return confirm(tr('恢复预览') + '\n' + (summary || tr('没有检测到差异')) + '\n\n' + tr('确认恢复？'));
     }
-    /* ---------- beta.13 设置编辑体验 ---------- */
+    /* ---------- 设置编辑体验 ---------- */
     const edit13 = {undo:[],redo:[],last:JSON.stringify(formRules()),busy:false};
     function pushEdit13(){
       let cur;

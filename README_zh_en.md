@@ -61,10 +61,10 @@ GitHub and the built-in updater carry stable releases only. [Telegram @ksuadb](h
 
 ## Build locally
 
-Run these commands from the repository root. Builds go to `dist/`. Stable builds also have a versioned copy under `packages/`.
+Run these commands from the repository root. Builds go to `dist/`. Use `--archive` only to store a new stable build under `packages/`.
 
 ```sh
-python3 scripts/build_zip.py
+python3 scripts/build_zip.py --sync
 python3 scripts/check_package.py
 ```
 

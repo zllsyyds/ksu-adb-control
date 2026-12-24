@@ -30,7 +30,7 @@ function addFeature13(key,title,hint,fn){
 }
 let api,active='',dirty=false,ready=false,clock=0,seq=0;
 // WebUI 扩展功能的版本标记；主线发布时可统一替换此值。
-const VERSION13='3.0.0';
+const VERSION13=window.ADB_MODULE_VERSION.slice(1);
 const get=(k,d)=>{try{return JSON.parse(Store11.getItem('suite.'+k))??d}catch(_){return d}};
 const save=(k,v)=>Store11.setItem('suite.'+k,JSON.stringify(v));
 function message(v,key=active){const target=$('msg-'+key);if(target)target.textContent=v;else api.toast(v)}
@@ -1834,7 +1834,7 @@ async function history14(){
  return result
 }
 let f13Loading=false;
-// 动态加载 beta.13 界面模块，避免修改由管理器加载的 index.html 脚本列表。
+// 动态加载 界面模块，避免修改由管理器加载的 index.html 脚本列表。
 // loadFeatures13：从已有来源取得数据。空值可能意味着尚未配置，也可能是来源暂时不可用。
 function loadFeatures13(){
  if(window.__features13Loaded||f13Loading)return;f13Loading=true;

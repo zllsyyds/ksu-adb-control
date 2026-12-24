@@ -29,7 +29,7 @@ trap '' HUP
 . "$MODDIR/bin/common.sh"
 . "$MODDIR/bin/policy.sh"
 . "$MODDIR/bin/health.sh"
-# beta.13 运行时后端：事件计数 / 故障现场环 / 辅助事件源 / 复查请求。
+# 运行时后端：事件计数 / 故障现场环 / 辅助事件源 / 复查请求。
 # 文件缺失时全部钩子自动降级，不影响旧监听逻辑。
 r13_on=0
 if [ -r "$MODDIR/bin/runtime13.sh" ]; then
@@ -467,7 +467,7 @@ while true; do
         fi
     fi
     case "$wake_reason" in USB|ADB|CONFIG|DEV|RADIO|CONTEXT) event_total=$((${event_total:-0}+1));;timeout|timer) tick_total=$((${tick_total:-0}+1));;esac
-    # beta.13：唤醒/事件/兜底计数（内存累计，30 秒落盘一次）。
+    # 唤醒/事件/兜底计数（内存累计，30 秒落盘一次）。
     [ "${r13_on:-0}" = 1 ] && r13_watch_wake "$wake_reason" "$now"
     # 响应耗时只在用户开启统计采集时采样，避免默认路径额外 fork。
     [ "${r13_on:-0}" = 1 ] && [ "${stats_on:-0}" = 1 ] && r13_t_wake=$(r13_ms)
@@ -667,7 +667,7 @@ while true; do
         fi
     fi
     limits_decide
-    # beta.13：规则计算耗时（仅统计开启时）。
+    # 规则计算耗时（仅统计开启时）。
     if [ "${r13_on:-0}" = 1 ] && [ "${r13_t_rule0:-0}" -gt 0 ] 2>/dev/null; then
         r13_t_rule1=$(r13_ms)
         if [ "$r13_t_rule1" -ge "$r13_t_rule0" ] 2>/dev/null; then
@@ -892,7 +892,7 @@ while true; do
         fi
         count_change "$before_automatic" "$actual_after"
         record_event "$reason" "$actual_after" "$usb"
-        # beta.13：故障入环 + 响应耗时 + 计数落盘。
+        # 故障入环 + 响应耗时 + 计数落盘。
         [ "${r13_on:-0}" = 1 ] && r13_watch_decision "$reason" "$target" "$verify" "$attempts" "$usb" "$wake_reason" "${observed:-unknown}" "$actual_after"
         # apply_state 内部会重新加载配置，这里使用最新值记录日志
         log "USB=$usb guard=$guard lock=$locked timeout=$timeout_done delay=$delay_pending rule=$reason target=$target readback=${actual_after:-unknown} verify=$verify"
@@ -986,7 +986,7 @@ while true; do
         start_events || event_failed startup "$start_rc"
     fi
     # Retry the merged observer only while idle. Keep the compatibility pipe until READY.
-    # beta.13：消费 compat-recheck 请求，空闲时立即重试合并 observer。
+    # 消费 compat-recheck 请求，空闲时立即重试合并 observer。
     if [ "${r13_on:-0}" = 1 ] && r13_watch_recheck; then probe_at13=0; fi
     if [ "$compat" = 1 ] && [ "$run_mode" != compat ] && [ "$event_running" = 1 ] &&
        [ "$resting" = 1 ] && [ "$verify" = ok ] && [ "$manual_on" = 0 ] &&
@@ -1022,7 +1022,7 @@ while true; do
     if [ "$unified" = 0 ] && { [ "$merged_failures" = 0 ] || [ "$compat" = 1 ] || [ "$event_running" = 1 ] || [ "$event_delay" -ge 16 ]; };then
         monitor_settings
     fi
-    # beta.13 辅助事件源：兼容轮询态下 60 秒一次读取 logcat 线索
+    # 辅助事件源：兼容轮询态下 60 秒一次读取 logcat 线索
     # （用户切换/屏幕/锁屏/网络），一次性有界读取，不新增常驻进程。
     if [ "${r13_on:-0}" = 1 ] && [ "$unified" = 0 ] && [ "$resting" = 0 ] &&
        [ "$now" -ge "${r13_aux_at:-0}" ]; then

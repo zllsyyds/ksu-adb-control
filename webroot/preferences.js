@@ -199,7 +199,7 @@
           visible: { adb: true, dev: true, watcher: true }
         }
       },
-      a13: null          // beta.13 外观扩展层（preferences13.js 白名单合并）
+      a13: null          // 外观扩展层（preferences13.js 白名单合并）
     };
   }
 
@@ -1870,11 +1870,11 @@
       }
     }, true);
 
-    /* beta.13 外观扩展（preferences13.js）：动态加载，文件缺失时跳过，保持原样 */
+    /* 外观扩展（preferences13.js）：动态加载，文件缺失时跳过，保持原样 */
     ensurePref13();
   }
 
-  /* ---------- beta.13 外观扩展接入 ---------- */
+  /* ---------- 外观扩展接入 ---------- */
 
   function pref13Ctx() {
     return {

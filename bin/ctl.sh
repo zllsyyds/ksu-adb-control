@@ -21,7 +21,7 @@
 #   ctl.sh set-apps   (从标准输入读取包名，每行一个)
 #   ctl.sh set-modules "inte [其他模块名]"
 #   ctl.sh save-base64 NAME reset|append   (从标准输入读取 base64 分块)
-#   ctl.sh finish-download NAME [EXPECTED_SIZE]
+#   ctl.sh finish-download NAME SIZE SHA256 TAG
 #   ctl.sh adb-on | adb-off
 #   ctl.sh adb-toggle
 #   ctl.sh dev-on | dev-off
@@ -1331,49 +1331,50 @@ VALUES
         ;;
 
     finish-download)
-        # 合并完成：把 STATE_DIR 下的 .part 复制到用户可见下载目录，
-        # 校验期望字节数，成功后清理临时分块文件。
-        name="${2:-}"
-        expected="${3:-}"
-        case "$name" in
-            ''|*[!A-Za-z0-9._-]*|.*) echo "invalid filename" >&2; exit 2 ;;
-        esac
-        case "$name" in
-            *.zip) ;;
-            *) echo "invalid filename: only .zip" >&2; exit 2 ;;
-        esac
+        # 只接受与发布附件完全匹配的模块。校验成功前不动已有的下载文件。
+        name=${2:-}; expected=${3:-}; digest=${4:-}; tag=${5:-}
+        case "$digest" in *[!0-9a-f]*) exit 2;; esac
+        case "$expected" in ''|*[!0-9]*|?????????*) exit 2;; esac
+        case "$tag" in *[!0-9v.]*) exit 2;; esac
+        [ "${#digest}" = 64 ] && [ "$expected" -gt 0 ] && [ "$expected" -le 67108864 ] &&
+            printf '%s\n' "$tag" | grep -Eq '^v[1-9][0-9]*\.[0-9]+\.[0-9]+$' || exit 2
+        [ "$name" = "disable_adb_inte-$tag.zip" ] || exit 2
         part="$STATE_DIR/download-$name.part"
-        if [ ! -f "$part" ]; then
-            echo "missing download data" >&2
-            exit 1
-        fi
-        dir=$(export_dir)
-        mkdir -p "$dir" 2>/dev/null || true
-        final="$dir/$name"
-        if ! cp "$part" "$final" 2>/dev/null; then
-            if ! cat "$part" > "$final" 2>/dev/null; then
-                dir=/data/local/tmp
-                final="$dir/$name"
-                if ! cat "$part" > "$final" 2>/dev/null; then
-                    echo "write failed" >&2
-                    exit 1
+        [ -f "$part" ] || exit 1
+        command -v sha256sum >/dev/null && command -v unzip >/dev/null || {
+            echo "缺少校验工具，请从发布页下载" >&2; exit 1
+        }
+        # 取走本次完成的临时包，避免另一页面重试时覆盖正在核对的文件。
+        work=$(mktemp -d "$STATE_DIR/verify.XXXXXX") || exit 1
+        stage=''
+        trap 'rm -f "$work/package.zip" "$work/prop"; rmdir "$work" 2>/dev/null; if [ -n "$stage" ];then rm -f "$stage";fi' EXIT
+        file="$work/package.zip"
+        mv "$part" "$file" || exit 1
+        verify_package_bytes() {
+            [ "$(wc -c < "$1" | tr -d ' ')" = "$expected" ] || return 1
+            sum=$(sha256sum "$1") || return 1
+            [ "${sum%% *}" = "$digest" ]
+        }
+        verify_package_bytes "$file" || { echo "附件大小或 SHA-256 不符" >&2; exit 1; }
+        unzip -p "$file" module.prop > "$work/prop" 2>/dev/null &&
+            [ "$(sed -n 's/^id=//p' "$work/prop")" = disable_adb_inte ] &&
+            [ "$(sed -n 's/^version=//p' "$work/prop")" = "$tag" ] || {
+            echo "ZIP、模块 ID 或版本不符" >&2; exit 1
+        }
+        for dir in "$(export_dir)" /data/local/tmp; do
+            mkdir -p "$dir" 2>/dev/null || continue
+            final="$dir/$name"
+            [ ! -d "$final" ] || continue
+            stage=$(mktemp "$dir/.$name.XXXXXX") || continue
+            if cat "$file" > "$stage" && verify_package_bytes "$stage";then
+                chmod 644 "$stage" 2>/dev/null || true
+                if mv -f "$stage" "$final";then
+                    stage=''; echo "DOWNLOAD=$final"; exit 0
                 fi
             fi
-        fi
-        if [ -n "$expected" ]; then
-            case "$expected" in
-                *[!0-9]*) echo "invalid expected size" >&2; rm -f "$final"; exit 2 ;;
-            esac
-            size=$(wc -c < "$final" 2>/dev/null | tr -d ' ')
-            if [ "$size" != "$expected" ]; then
-                rm -f "$final"
-                echo "size mismatch: $size != $expected" >&2
-                exit 1
-            fi
-        fi
-        chmod 644 "$final" 2>/dev/null || true
-        rm -f "$part" 2>/dev/null
-        echo "DOWNLOAD=$final"
+            rm -f "$stage"
+        done
+        echo "保存失败" >&2; exit 1
         ;;
 
     adb-on|adb-off|adb-toggle)

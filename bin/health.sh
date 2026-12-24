@@ -438,7 +438,7 @@ health_report() {
     return 0
 }
 
-# beta.13 预检（只读）：优先委托 runtime13 的完整体检；
+# 预检（只读）：优先委托 runtime13 的完整体检；
 # runtime13.sh 未加载时降级为基础只读检查，仍保证零副作用。
 health_preflight() {
     if command -v r13_preflight >/dev/null 2>&1; then
@@ -450,7 +450,7 @@ health_preflight() {
     return 0
 }
 
-# beta.13 健康分（只读）：runtime13 未加载时输出 unknown。
+# 健康分（只读）：runtime13 未加载时输出 unknown。
 health_score() {
     if command -v r13_health_score >/dev/null 2>&1; then
         r13_health_score

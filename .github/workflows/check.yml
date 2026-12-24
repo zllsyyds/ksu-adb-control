@@ -5,12 +5,48 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - name: 检查脚本及安装包
         run: |
+          set -eu
           for f in *.sh bin/*.sh; do sh -n "$f"; done
-          bash -n scripts/build_events.sh
-          python3 -m py_compile scripts/*.py
-          python3 scripts/build_zip.py
+          for f in scripts/*.sh; do bash -n "$f"; done
+          python3 -m py_compile scripts/*.py tests/*.py tests/linux/*.py
+          python3 scripts/build_zip.py --sync
           python3 scripts/check_package.py
+          git diff --exit-code -- files.sha256 webroot/index.html packages
+          python3 tests/package.py
+      - name: 配置迁移与恢复
+        run: python3 tests/linux/integrity13_migration.py
+      - name: 插拔、监听异常退出与恢复
+        run: python3 tests/linux/test.py
+      - name: 无线保护、强停限次与重新连接
+        run: python3 tests/linux/dualtest.py
+  webui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: 使用预装 Chrome 测试手机和平板布局
+        run: |
+          python3 -m venv "$RUNNER_TEMP/web"
+          "$RUNNER_TEMP/web/bin/pip" install playwright==1.55.0
+          CHROMIUM="$(command -v google-chrome)" "$RUNNER_TEMP/web/bin/python" tests/webui.py
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译无线调试桥接并核对三个入口
+        run: |
+          set -eu
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -f "$ANDROID_HOME/build-tools/35.0.0/lib/d8.jar" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+          bash scripts/build_bridge.sh "$RUNNER_TEMP/bridge.dex"
+          for klass in PairCancel PairQr UnpairHost; do
+            grep -aq "L$klass;" "$RUNNER_TEMP/bridge.dex"
+          done

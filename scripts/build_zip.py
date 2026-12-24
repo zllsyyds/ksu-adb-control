@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""读取 module.prop 和模块清单，在 dist 中生成安装包。仅正式版写入 packages。"""
-import re
+"""读取 module.prop 和模块清单，在 dist 中生成安装包。仅显式归档正式版时写入 packages。"""
+import argparse, hashlib, re
 import stat
 import zipfile
 from pathlib import Path
@@ -67,58 +67,92 @@ ABIS = ("aarch64", "armv7a", "i686", "x86_64", "riscv64")
 DIRS = ("bin/", "webroot/")
 
 
-def read_version(module_prop: Path) -> str:
-    """拒绝版本缺失和不合规范的文件名。"""
-    match = re.search(r"^version=v(\d+\.\d+\.\d+(?:-(?:beta|rc)\.[1-9]\d*)?)$", module_prop.read_text(), re.M)
-    if not match:
-        raise ValueError("module.prop 版本格式有误")
-    return match[1]
+def metadata(raw):
+    # 只解析文本，绝不把配置当作 shell 脚本执行。
+    fields = {}
+    for line in raw.decode().splitlines():
+        key, _, value = line.partition('=')
+        if key in ('id', 'version', 'versionCode'):
+            if key in fields:
+                raise ValueError('重复字段 ' + key)
+            fields[key] = value
+    if fields.get('id') != 'disable_adb_inte':
+        raise ValueError('模块 ID 不匹配')
+    v = fields.get('version', '')
+    if not re.fullmatch(r'v(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-(?:beta|rc)\.[1-9]\d*)?', v, re.ASCII):
+        raise ValueError('版本号不符合规范')
+    code = fields.get('versionCode', '')
+    if not re.fullmatch('[1-9][0-9]{0,9}', code) or int(code) > 2147483647:
+        raise ValueError('versionCode 无效')
+    return v[1:], int(code)
 
 
-def build() -> Path:
-    """在本地打包，保留已发布的正式包。"""
-    # 打包前先做完整性检查，缺文件时尽早失败并指出具体文件名。
-    for name in FILES:
-        path = ROOT / name
-        if not path.is_file():
-            raise FileNotFoundError(f"缺少模块文件: {name}")
+def read_version(module_prop):
+    return metadata(module_prop.read_bytes())[0]
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    version = read_version(ROOT / "module.prop")
-    out = OUT_DIR / f"disable_adb_inte-v{version}.zip"
 
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
-        for d in DIRS:
-            info = zipfile.ZipInfo(d)
+def manifest(data):
+    # 清单无法校验自身。其余所有文件均按最终写入 ZIP 的字节计算。
+    return ''.join(f'{hashlib.sha256(data[n]).hexdigest()}  {n}\n'
+                   for n in sorted(data) if n != 'files.sha256').encode()
+
+
+def sources():
+    data = {n: (ROOT / n).read_bytes() for n in FILES if n != 'files.sha256'}
+    version, _ = metadata(data['module.prop'])
+    page, count = re.subn(rb"var CURRENT_VERSION = '[^']*';",
+                          f"var CURRENT_VERSION = 'v{version}';".encode(), data['webroot/index.html'])
+    if count != 1:
+        raise ValueError('WebUI 版本入口缺失或重复')
+    data['webroot/index.html'] = page
+    data['files.sha256'] = manifest(data)
+    return data
+
+
+def build(sync=False, archive=False):
+    data = sources()
+    version, code = metadata(data['module.prop'])
+    if sync:
+        for n in ('webroot/index.html', 'files.sha256'):
+            (ROOT / n).write_bytes(data[n])
+    OUT_DIR.mkdir(exist_ok=True)
+    out = OUT_DIR / f'disable_adb_inte-v{version}.zip'
+    with zipfile.ZipFile(out, 'w') as z:
+        for n in (*DIRS, *FILES):
+            info = zipfile.ZipInfo(n)
             info.create_system = 3
-            info.compress_type = zipfile.ZIP_STORED
-            info.external_attr = (stat.S_IFDIR | 0o755) << 16
-            zf.writestr(info, b"")
-        for name, mode in FILES.items():
-            info = zipfile.ZipInfo(name)
-            info.create_system = 3
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = (stat.S_IFREG | mode) << 16
-            zf.writestr(info, (ROOT / name).read_bytes())
-
-    with zipfile.ZipFile(out) as archive:
-        if archive.testzip() or set(archive.namelist()) != set(FILES).union(DIRS):
-            raise ValueError("ZIP 校验失败")
-        for name, mode in FILES.items():
-            if stat.S_IMODE(archive.getinfo(name).external_attr >> 16) != mode:
-                raise ValueError(f"权限有误 {name}")
-    print(f"built {out} ({out.stat().st_size} bytes)")
-    if "-" in version or version.startswith("0."):
-        return out
-    PACKAGES_DIR.mkdir(parents=True, exist_ok=True)
-    pkg = PACKAGES_DIR / out.name
-    data = out.read_bytes()
-    if pkg.exists() and pkg.read_bytes() != data:
-        raise ValueError("已有同名正式包，请核对版本号")
-    pkg.write_bytes(data)
-    (OUT_DIR / "disable_adb_inte.zip").write_bytes(data)
+            if n in DIRS:
+                info.external_attr = (stat.S_IFDIR | 0o755) << 16
+            else:
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = (stat.S_IFREG | FILES[n]) << 16
+            z.writestr(info, data.get(n, b''))
+    from check_package import verify
+    verify(out, data)
+    if '-' not in version and not version.startswith('0.'):
+        (OUT_DIR / 'disable_adb_inte.zip').write_bytes(out.read_bytes())
+    elif archive:
+        raise ValueError('不允许归档测试或预发布版本')
+    if archive:
+        PACKAGES_DIR.mkdir(exist_ok=True)
+        dest = PACKAGES_DIR / out.name
+        if dest.exists():
+            if dest.read_bytes() != out.read_bytes():
+                raise ValueError('已存在不同的同版本正式包，拒绝覆盖')
+        else:
+            for previous in PACKAGES_DIR.glob('*.zip'):
+                with zipfile.ZipFile(previous) as z:
+                    old, old_code = metadata(z.read('module.prop'))
+                if code <= old_code or tuple(map(int, version.split('.'))) <= tuple(map(int, old.split('.'))):
+                    raise ValueError('正式版版本号和版本码必须同时递增')
+            with dest.open('xb') as target:
+                target.write(out.read_bytes())
+    print('本地构建完成', out)
     return out
 
 
-if __name__ == "__main__":
-    build()
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--sync', action='store_true', help='同步源码中的版本和校验清单')
+    parser.add_argument('--archive', action='store_true', help='另存新正式包到 packages，不发布')
+    build(**vars(parser.parse_args()))

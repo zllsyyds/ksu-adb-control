@@ -1,6 +1,6 @@
 /* 高级功能样式。控制事件、时间线和高级表单的排列。媒体查询让小窗口自动采用适合的布局。 */
 /* SPDX-License-Identifier: MIT */
-/* v3.0.0-beta.13 WebUI 新功能面板样式：沿用现有卡片/控件风格，不重做视觉。 */
+/* WebUI 新功能面板样式：沿用现有卡片/控件风格，不重做视觉。 */
 .f13{min-width:0;overflow-wrap:anywhere}
 .f13 h3{font-size:15px;margin:18px 0 8px}
 .f13 .sx{flex-wrap:wrap}

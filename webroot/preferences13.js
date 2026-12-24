@@ -1,11 +1,11 @@
 /* 动效与辅助功能。根据设备和用户选择添加或移除样式类。滚动时减少昂贵的视觉效果，停止后恢复，避免重复绘制。 */
 /*
  * SPDX-License-Identifier: MIT
- * ADB 智能控制 · 外观 / 无障碍 / UI 性能增强模块（beta.13）
+ * ADB 智能控制 · 外观 / 无障碍 / UI 性能增强模块
  *
  * 加载方式：由 preferences.js 在 initPreferences 之后动态引入本文件并调用
  * window.initPreferences13(ctx)；文件缺失时跳过，页面保持原样（优雅降级）。
- * 不修改 index.html 与原有 preferences.js 的控件，只在其上增加 beta.13 外观层。
+ * 不修改 index.html 与原有 preferences.js 的控件，只在其上增加 外观层。
  *
  * 覆盖范围：
  *   - 主题变体（Material / Miuix / OLED / 跟随系统 / 动态取色缓存 /
