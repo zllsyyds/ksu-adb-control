@@ -51,8 +51,8 @@ fi
 # 安装包必须包含运行所需文件；缺少关键文件时尽早中止，避免装出一个不能启动的模块。
 for _adb_file in LICENSE THIRD_PARTY_NOTICES.md licenses/Apache-2.0.txt action.sh module.prop config.prop service.sh hotinstall.sh \
     uninstall.sh \
-    bin/plus.sh bin/limits.sh bin/modes.sh bin/suite.sh bin/rules13.sh bin/runtime13.sh bin/integrity13.sh files.sha256 webroot/languages11.js webroot/suite.js webroot/suite.css bin/bridge.dex bin/observer.dex bin/events-aarch64.so bin/events-armv7a.so bin/events-x86_64.so bin/events-i686.so bin/events-riscv64.so bin/common.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/health.sh bin/policy.sh \
-    webroot/index.html webroot/locales.js webroot/locales13.js webroot/controls-l10n.js webroot/controls.css webroot/controls.js \
+    bin/plus.sh bin/limits.sh bin/modes.sh bin/suite.sh bin/rules13.sh bin/runtime13.sh bin/integrity13.sh files.sha256 webroot/suite.js webroot/suite.css bin/bridge.dex bin/observer.dex bin/events-aarch64.so bin/events-armv7a.so bin/events-x86_64.so bin/events-i686.so bin/events-riscv64.so bin/common.sh bin/usb_watch.sh bin/ctl.sh bin/apply.sh bin/health.sh bin/policy.sh \
+    webroot/index.html webroot/locales.js webroot/lang-ar.js webroot/lang-az.js webroot/lang-bn.js webroot/lang-de.js webroot/lang-el.js webroot/lang-en.js webroot/lang-es-ES.js webroot/lang-fa.js webroot/lang-fr.js webroot/lang-id.js webroot/lang-it.js webroot/lang-ja.js webroot/lang-ko.js webroot/lang-pt-BR.js webroot/lang-pl.js webroot/lang-ru.js webroot/lang-th.js webroot/lang-tl.js webroot/lang-tr.js webroot/lang-uk.js webroot/lang-vi.js webroot/lang-zh-TW.js webroot/controls.css webroot/controls.js \
     webroot/preferences.js webroot/preferences.css webroot/preferences13.js webroot/features13.js webroot/features13.css; do
     if [ ! -f "$MODPATH/$_adb_file" ]; then
         ui_print "! 安装包缺少文件：$_adb_file"

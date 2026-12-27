@@ -50,3 +50,19 @@ Linux 测试使用临时目录模拟 USB 插拔、无线调试、进程退出和
 构建器从仓库根目录读取 `LICENSE`、`THIRD_PARTY_NOTICES.md` 和 `licenses/Apache-2.0.txt`。每次构建会生成 WebUI 的离线许可区，并把三份文件及其校验值写入安装包。缺少正文或正文摘要不符时会停止构建。
 
 更新依赖或版权信息时，先核对上游发布包与修改记录，再同步修改声明和 `scripts/build_zip.py` 内的校验基准。Apache-2.0 英文正文取自 [Apache Software Foundation](https://www.apache.org/licenses/LICENSE-2.0.txt)。本次变更不重写已发布的历史 ZIP。
+
+## 更新界面图形和语言
+
+- 用 Inkscape 从矢量稿导出模块图标。修改 WebUI 图标时，同时更新 assets/ui-icons.json 和页面内对应路径。
+- 用简体中文维护 i18n/zh-CN.json，按相同顺序编辑 webroot/lang-*.js。保持数字、命令和参数不变。每种语言单独加载，不需要在手机安装翻译工具。翻译文件以 JSON 数据赋值，禁止加入可执行逻辑。
+- 资源变更先核实来源并更新 docs/provenance.md。通过下列命令更新清单后检查 Git 差异。CI 仅读取清单，不自动批准变化。截图使用模拟数据。仅在确实需要时重新导出图片。
+
+~~~sh
+inkscape assets/icon.svg --export-filename=assets/icon.png --export-width=512 --export-height=512
+python3 tests/locales_web.py --screenshots
+python3 scripts/build_zip.py --sync
+python3 tests/ui_sources.py --record
+python3 tests/ui_sources.py
+node tests/locales.js
+python3 tests/locales_web.py
+~~~

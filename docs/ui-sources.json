@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-27",
+  "license": "MIT",
+  "tools": {
+    "sacremoses": "0.2.0",
+    "subword-nmt": "0.3.8",
+    "opencc-python-reimplemented": "0.1.7",
+    "sentencepiece": "0.2.3",
+    "ctranslate2": "4.9.5"
+  },
+  "models": [
+    {
+      "pair": "en_ar",
+      "url": "https://argos-net.com/v1/translate-en_ar-1_0.argosmodel",
+      "sha256": "e2a6e84337f7ebbb55f9dc61dcba3a861c0d786ae5a46fa198fd8d6473f5c775"
+    },
+    {
+      "pair": "en_az",
+      "url": "https://argos-net.com/v1/translate-en_az-1_5.argosmodel",
+      "sha256": "04599eef1e4beda939a800735203e2b973cfe44d6452564617dfa1dbcde306fd"
+    },
+    {
+      "pair": "en_bn",
+      "url": "https://argos-net.com/v1/translate-en_bn-1_9.argosmodel",
+      "sha256": "2b70f590df0170315323442816391552519b6f0d3aa6c2d1184b562a682465a7"
+    },
+    {
+      "pair": "en_de",
+      "url": "https://argos-net.com/v1/translate-en_de-1_3.argosmodel",
+      "sha256": "6cd847f0c06c9c66013e6b0932e07fd54a6d90894659c02bf6c5247b72fb25b1"
+    },
+    {
+      "pair": "en_el",
+      "url": "https://argos-net.com/v1/translate-en_el-1_9.argosmodel",
+      "sha256": "ac5a359363b14490a2c6614e6c5ae4a58a8bbbc739b17a4cb3616fe46f2c329b"
+    },
+    {
+      "pair": "en_es",
+      "url": "https://argos-net.com/v1/translate-en_es-1_0.argosmodel",
+      "sha256": "d698d0ef87ad70d5d184b7fa6965905bf4368f09a2bb9ffb165a79bac96af0c4"
+    },
+    {
+      "pair": "en_fa",
+      "url": "https://argos-net.com/v1/translate-en_fa-1_5.argosmodel",
+      "sha256": "9960466e7c3ea1732ef8a2260e8f25581498e9b4c3319b442ee1ea8ba0264466"
+    },
+    {
+      "pair": "en_fr",
+      "url": "https://argos-net.com/v1/translate-en_fr-1_9.argosmodel",
+      "sha256": "3a65ed83364f4e7b06e30f9dd823db1934899ed3ce839e63f46dc7b09dc797b4"
+    },
+    {
+      "pair": "en_id",
+      "url": "https://argos-net.com/v1/translate-en_id-1_9.argosmodel",
+      "sha256": "fe5773201222806cfc802a094c5758ada6c25e10dbdd306d0c46bf200aac25fd"
+    },
+    {
+      "pair": "en_it",
+      "url": "https://argos-net.com/v1/translate-en_it-1_0.argosmodel",
+      "sha256": "dde2180001a47904ecbbd688a41e35db8a040e4fd5b52e4f29b4bb499516ab32"
+    },
+    {
+      "pair": "en_ja",
+      "url": "https://argos-net.com/v1/translate-en_ja-1_1.argosmodel",
+      "sha256": "16300cc4eaa85320520cabcf433b63d01be40ef6966251de72043a083408f716"
+    },
+    {
+      "pair": "en_ko",
+      "url": "https://argos-net.com/v1/translate-en_ko-1_1.argosmodel",
+      "sha256": "e03d8e65e6d44525ec5808c3409fcf8728c76c2c76925372b6d3dc3278de17fc"
+    },
+    {
+      "pair": "en_pb",
+      "url": "https://argos-net.com/v1/translate-en_pb-1_9.argosmodel",
+      "sha256": "1d1cd5e9540c6b38c258bed002a42d3b311b8a189acb74feaa311ef30d175c5b"
+    },
+    {
+      "pair": "en_pl",
+      "url": "https://argos-net.com/v1/translate-en_pl-1_9.argosmodel",
+      "sha256": "85d865369326b6d8220876fbd7bc552fa5ec8b99e81161fab4a26f78187cedbc"
+    },
+    {
+      "pair": "en_ru",
+      "url": "https://argos-net.com/v1/translate-en_ru-1_9.argosmodel",
+      "sha256": "591d743ae103752b88ffc38785c50421320f4eff93c8967e0d3d2e14d4e27811"
+    },
+    {
+      "pair": "en_th",
+      "url": "https://argos-net.com/v1/translate-en_th-1_9.argosmodel",
+      "sha256": "b0fd94eceb04b967b91c2c7d8d1f7b5493c25362e43027a52649242385d0b2a3"
+    },
+    {
+      "pair": "en_tl",
+      "url": "https://argos-net.com/v1/translate-en_tl-1_9.argosmodel",
+      "sha256": "0915f9e7ae617b085c88bc3ac9213e4915008fd2dbb423fcfcd3724f77c5d86b"
+    },
+    {
+      "pair": "en_tr",
+      "url": "https://argos-net.com/v1/translate-en_tr-1_5.argosmodel",
+      "sha256": "2d553a00880a0c21dea5b1c375535659e6bf18c9bf2ce9847c2a2fd2ff50316a"
+    },
+    {
+      "pair": "en_uk",
+      "url": "https://argos-net.com/v1/translate-en_uk-1_4.argosmodel",
+      "sha256": "037ebc690c0f7287bff01b09006f76707d7089134205a91ef3d823a3c73811e3"
+    },
+    {
+      "pair": "en_vi",
+      "url": "https://argos-net.com/v1/translate-en_vi-1_9.argosmodel",
+      "sha256": "86957101aa4099aa9a1a7492e41987d938d3cf0fdaf4fb684c0797a9d567dd16"
+    },
+    {
+      "pair": "zh_en",
+      "url": "https://argos-net.com/v1/translate-zh_en-1_9.argosmodel",
+      "sha256": "62e7af5a3a48b530e47b7b3e5c78c2de79073ecd815750d2bf3ab35b4a67da2d"
+    },
+    {
+      "pair": "M2M-100",
+      "url": "https://huggingface.co/jncraton/m2m100_418M-ct2-int8/tree/7c1b2620a4e58dacecbd8bf89cfd6da7eb9eb7b0",
+      "sha256": "d6703dd9f920ff896e45c3d97b490761bed5944937b90bbe6a7245f5652542d4"
+    }
+  ],
+  "retired_sha256": {
+    "assets/icon.png": "134e6d5c70409fee93f29f4a630affdeff5e4dc3ca6d6ba76c664a03bb1a65e0",
+    "webroot/locales.js": "22d9cd1007fbb795ad330f916d00e4cd7cac9bed2c834d932ef3cc08ab7e8b1e",
+    "webroot/languages11.js": "96791c1d2add5a80a5557a4001bc7168c2e1e48b7b9b77d882653da2f7066bb4",
+    "webroot/locales13.js": "18ef9421fd5c9b64298d215c85d21eb08f5252d555841c8684998de72629470d",
+    "webroot/controls-l10n.js": "7eeb04df2b1ebed9b48f8eccde2db88ee2f76ae6cc09e3eec366ed9d5a10523d"
+  },
+  "sha256": {
+    "assets/appearance.png": "b09f1d95de7bb5538dd8778edcaeb765fa292d541950d1190a61ce79ffb805d9",
+    "assets/functions.png": "40b238527a5d3fdf450f048f1cf1a83026c4d8e6321e6845a9a515d7bc0d7cf6",
+    "assets/general.png": "02c72ff69846d1047e23fa667a0ba28991d38a76ba7ba584e8de78806dc080b7",
+    "assets/home.png": "0fd27e5354ec05ef15b80011ce803587a85b4ef87a1a113549aeeefbf6f3ff1f",
+    "assets/icon.png": "bf797138db5100925b03aacdb7723102d878acc6b7261f91da522a9ee756038c",
+    "assets/icon.svg": "6a7c7c838a7f12b9489288c19bbe36a21cace84b55953a4bcdc6dede7b1980c0",
+    "assets/plug.png": "6320a75e48204b6ed05e2a8aea0e219afc6ddfa0e3e600477ad71f1c59b2f410",
+    "assets/records.png": "d6ddc0dce87a40985603fbac2fa475141c221ec331d6dc1200f562b8a3abc648",
+    "assets/ui-icons.json": "95c24164d5a33368aa31e760abb3dc12fc0df5da901409d4b3535581cae8047b",
+    "i18n/zh-CN.json": "656c683f07d685b6bbafa15ff9ca26188c03b229d5dab9404126976e30b4159b",
+    "webroot/lang-ar.js": "3320ff44947d202396db3263934b5e67f1900e3e87f4ad4c8791b1957eee1c77",
+    "webroot/lang-az.js": "9445c5058fe3fb4454e99003ddb477a5e071157838c32970c4210e0249f308d3",
+    "webroot/lang-bn.js": "7d8a1388c8c6cfa13776a38737c8407a7779304a191e1faa0e8cfe9f4ed3f437",
+    "webroot/lang-de.js": "4ca204ae79bb567fef32d86b3b54d8ee1df56b59a33c79ced42317c317858125",
+    "webroot/lang-el.js": "b8a9e54129f2854e65e5e2722e3554af06c23aa8ce7c69ae786985a2becdaab5",
+    "webroot/lang-en.js": "57935f337229191d3aed594e6c38fb9e18d61cce8b1b24ad33ecb435bf3c7ca1",
+    "webroot/lang-es-ES.js": "fb7c516b6fe1a1d3378745a9dca8085de59ab88a00293548433a35f1d65b41b9",
+    "webroot/lang-fa.js": "ca14ec10fca41ba1bf290401aee8577f7691da2aee3508318f353ccd17a86077",
+    "webroot/lang-fr.js": "6e4ddc60b9f69b5048288a6cc1330a642a0a07634f1bc9d8450d7db409049a30",
+    "webroot/lang-id.js": "cbe00c50b4e7c394883ffbc520ac61cf3bef9e51c581627ef779273d63cf9af9",
+    "webroot/lang-it.js": "a0c509092d216d98b2ced86e175a6c394da2f871fff80762c59dfd3f39fc0cc4",
+    "webroot/lang-ja.js": "ef338f3e14b08a8044399aeaf958a47fe2ed9495b215cd63b87918572a04f276",
+    "webroot/lang-ko.js": "8c4d5513185eb29799f0e72a2620f7ba77e927c528fa8e1e1961ea7d281f1e7b",
+    "webroot/lang-pl.js": "5b68c9366ba5d0b8e4613c30f92cf2deeadbe6034cd00d8326921de5e6ec35ed",
+    "webroot/lang-pt-BR.js": "88d0941ae2258126e5bb86eb86edde2fcde38c77cb6cb8d5e0bc4dcc06dc1a37",
+    "webroot/lang-ru.js": "936b128ef9ec643df68b30583beb30d6ca2b6b0e1771414473760bfc472a147f",
+    "webroot/lang-th.js": "49d54644c98bbc778bb1a682314ddceca5f3c720520717c2a6fac8a25aadbe3e",
+    "webroot/lang-tl.js": "33929592b9b4e2a0a9fcd346e6505f077142122cc11e281276216107740252d5",
+    "webroot/lang-tr.js": "92b75c63ab96c282418664180e3689cfce986ffea6246e9bdb0c0262b9c5e103",
+    "webroot/lang-uk.js": "dd0743225f148af5dea0f9aba766d83a829ad24945e5fc7332ca81f6ebc66bb7",
+    "webroot/lang-vi.js": "f87cbf01dd77bb18d8e96fb01b6f2f4993205c2cfc44981287f11f567312b807",
+    "webroot/lang-zh-TW.js": "76dfcbc18133e229e66542749c580478d79955ec0445147d20aa2f1100760de0",
+    "webroot/locales.js": "14ef433c901508db12e12cdfac19fc4f18c02ed12ae73ed5cc25ef0125098022"
+  }
+}

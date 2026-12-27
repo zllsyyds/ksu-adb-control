@@ -27,7 +27,7 @@
   <img src="assets/appearance.png" width="31%" alt="深色外观">
 </p>
 
-<p align="center"><sub>3.0.0 WebUI 实际页面，连接状态和使用统计采用示例数据。</sub></p>
+<p align="center"><sub>主分支 WebUI，使用模拟连接数据。已发布的 3.0.2 安装包不含本次图标和语言更新。</sub></p>
 
 ## 常用场景
 
@@ -86,6 +86,6 @@ python3 scripts/check_package.py
 
 项目自有代码采用 [MIT 许可证](LICENSE)，版权归 zllsyyds 所有。WebUI 内联了 weishu 的 [kernelsu 3.3.0](https://www.npmjs.com/package/kernelsu/v/3.3.0)，该部分采用 [Apache-2.0](licenses/Apache-2.0.txt)。来源和改动见[第三方开源声明](THIRD_PARTY_NOTICES.md)。
 
-从 3.0.1 起可在「设置 → 通用 → 关于模块 → 关于 ADB 智能控制」离线查看协议。已发布的 1.0.0、1.0.1、2.0.0 和 3.0.0 安装包没有附带这些文件，转发旧包时请一并提供上面三份文件。
+从 3.0.1 起可在「设置 → 通用 → 关于模块 → 关于 ADB 智能控制」离线查看协议。已发布的 1.0.0、1.0.1、2.0.0 和 3.0.0 安装包没有附带这些文件，转发前请另核旧素材和译文授权，并随包提供上面三份文件。
 
-[历史来源与旧版校验值](docs/provenance.md)
+[图标源文件](assets/icon.svg) · [中文词条](i18n/zh-CN.json) · [历史来源与旧版校验值](docs/provenance.md)

@@ -188,31 +188,9 @@
   var getAppearance = null, applyAppearanceFn = null, saveAppearanceFn = null;
   var rootEl = null, bodyEl = null;
 
-  /* ---------- 翻译（复用 locales.js 词典，缺词条回退英文，再回退中文原文） ---------- */
-
-  var DICT = null, LANG = 'zh-CN';
-  function resolveLang() {
-    try {
-      var pref = store && typeof store.getItem === 'function' ? store.getItem('adb_control_language') : null;
-      if (pref && pref !== 'system') return pref;
-    } catch (e) {}
-    try {
-      var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-      if (/^zh/i.test(n)) return 'zh-CN';
-      return n.split('-')[0].toLowerCase();
-    } catch (e) { return 'en'; }
-  }
-  function t13(zh, en) {
-    // zh-CN 即原文；其它语言查词典，缺失用英文，最后用中文原文。
-    if (LANG === 'zh-CN' || !DICT) return zh;
-    var dict = DICT[LANG] || DICT.en;
-    if (dict && has(dict, zh)) return dict[zh];
-    return en != null ? en : zh;
-  }
-  // refreshLang：让已有状态与最新数据保持一致，注意判断新旧结果到达的顺序。
-  function refreshLang() {
-    LANG = resolveLang();
-    if (store && window.__ADB_LOCALES) DICT = window.__ADB_LOCALES.translations;
+  // 弹窗直接查当前词典。DOM 始终使用中文原文，便于切换时恢复及再次翻译。
+  function t13(zh) {
+    return typeof window.translate12 === 'function' ? window.translate12(zh) : zh;
   }
 
   /* ---------- CSS 变量与类名应用（rAF 合并，避免重复昂贵工作） ---------- */
@@ -437,43 +415,43 @@
     });
   }
   function groupHtml(zhTitle, zhDesc, inner) {
-    return '<div class="pref13-group" data-pref-search="1" data-pref-title="' + esc(t13(zhTitle, zhTitle)) +
-      '" data-pref-desc="' + esc(t13(zhDesc, zhDesc)) + '"><div class="pref13-head">' +
-      '<div class="row-title">' + esc(t13(zhTitle, zhTitle)) + '</div>' +
-      '<div class="row-desc">' + esc(t13(zhDesc, zhDesc)) + '</div></div>' + inner + '</div>';
+    return '<div class="pref13-group" data-pref-search="1" data-pref-title="' + esc(zhTitle) +
+      '" data-pref-desc="' + esc(zhDesc) + '"><div class="pref13-head">' +
+      '<div class="row-title">' + esc(zhTitle) + '</div>' +
+      '<div class="row-desc">' + esc(zhDesc) + '</div></div>' + inner + '</div>';
   }
   function swHtml(key, zhTitle, zhDesc, on, zhAria) {
-    return '<div class="row pref-row ap13-row"><div><div class="row-title">' + esc(t13(zhTitle, zhTitle)) +
-      '</div><div class="row-desc">' + esc(t13(zhDesc, zhDesc)) + '</div></div>' +
+    return '<div class="row pref-row ap13-row"><div><div class="row-title">' + esc(zhTitle) +
+      '</div><div class="row-desc">' + esc(zhDesc) + '</div></div>' +
       '<label class="switch ap13-switch ap13-sw-' + key + '"><input type="checkbox" data-k="' + key + '"' +
-      (on ? ' checked' : '') + ' aria-label="' + esc(t13(zhAria, zhAria)) + '"><span></span></label></div>';
+      (on ? ' checked' : '') + ' aria-label="' + esc(zhAria) + '"><span></span></label></div>';
   }
   function rangeHtml(key, zhTitle, zhDesc, min, max, val, unit) {
-    return '<div class="row pref-row ap13-row"><div><div class="row-title">' + esc(t13(zhTitle, zhTitle)) +
-      '</div><div class="row-desc">' + esc(t13(zhDesc, zhDesc)) + '</div></div>' +
+    return '<div class="row pref-row ap13-row"><div><div class="row-title">' + esc(zhTitle) +
+      '</div><div class="row-desc">' + esc(zhDesc) + '</div></div>' +
       '<span class="pref13-scale" id="pref13-' + key + 'Val">' + val + (unit || '') + '</span></div>' +
       '<div class="pref13-range ap13-range"><input type="range" min="' + min + '" max="' + max + '" step="1" value="' + val +
-      '" id="pref13-' + key + '" data-k="' + key + '" data-unit="' + (unit || '') + '" aria-label="' + esc(t13(zhTitle, zhTitle)) + '"></div>';
+      '" id="pref13-' + key + '" data-k="' + key + '" data-unit="' + (unit || '') + '" aria-label="' + esc(zhTitle) + '"></div>';
   }
   function selHtml(key, zhTitle, zhDesc, options, current) {
-    var h = '<div class="row pref-row ap13-row"><div><div class="row-title">' + esc(t13(zhTitle, zhTitle)) +
-      '</div><div class="row-desc">' + esc(t13(zhDesc, zhDesc)) + '</div></div>' +
+    var h = '<div class="row pref-row ap13-row"><div><div class="row-title">' + esc(zhTitle) +
+      '</div><div class="row-desc">' + esc(zhDesc) + '</div></div>' +
       '<span class="pref13-sel-wrap"><select id="pref13-' + key + '" data-k="' + key + '" class="select-input" aria-label="' +
-      esc(t13(zhTitle, zhTitle)) + '">';
+      esc(zhTitle) + '">';
     for (var i = 0; i < options.length; i++) {
       var o = options[i];
-      h += '<option value="' + o[0] + '"' + (String(o[0]) === String(current) ? ' selected' : '') + '>' + esc(t13(o[1], o[1])) + '</option>';
+      h += '<option value="' + o[0] + '"' + (String(o[0]) === String(current) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
     }
     return h + '</select></span></div>';
   }
   function textHtml(key, zhTitle, zhDesc, val, placeholder) {
-    return '<div class="row pref-row ap13-row"><div><div class="row-title">' + esc(t13(zhTitle, zhTitle)) +
-      '</div><div class="row-desc">' + esc(t13(zhDesc, zhDesc)) + '</div></div>' +
+    return '<div class="row pref-row ap13-row"><div><div class="row-title">' + esc(zhTitle) +
+      '</div><div class="row-desc">' + esc(zhDesc) + '</div></div>' +
       '<input type="text" id="pref13-' + key + '" data-k="' + key + '" maxlength="64" value="' + esc(val || '') +
-      '" aria-label="' + esc(t13(zhTitle, zhTitle)) + '" placeholder="' + esc(placeholder || '') + '"></div>';
+      '" aria-label="' + esc(zhTitle) + '" placeholder="' + esc(placeholder || '') + '"></div>';
   }
   function btnHtml(id, zhLabel, zhAria) {
-    return '<button class="mini-btn ap13-btn" type="button" id="' + id + '" aria-label="' + esc(t13(zhAria, zhAria)) + '">' + esc(t13(zhLabel, zhLabel)) + '</button>';
+    return '<button class="mini-btn ap13-btn" type="button" id="' + id + '" aria-label="' + esc(zhAria) + '">' + esc(zhLabel) + '</button>';
   }
 
   function buildHtml() {
@@ -616,7 +594,7 @@
   // commit：把新值交给保存流程。写入有可能失败，调用位置还需要判断结果。
   function commit() {
     save(function () { renderMeta(); });
-    if (toastFn) toastFn(t13('已保存外观层', 'appearance layer saved'));
+    if (toastFn) toastFn(t13('已保存外观层'));
   }
 
   // bind：准备运行所需的状态或连接。重复初始化时要留意是否产生了重复监听。
@@ -709,22 +687,22 @@
     var meta = document.getElementById('pref13Meta');
     if (meta) meta.dataset.preview = '1';
     renderMeta();
-    if (toastFn) toastFn(t13('已预览外观层，可收藏或导入保存', 'previewing appearance layer'));
+    if (toastFn) toastFn(t13('已预览外观层，可收藏或导入保存'));
   }
 
   function favorite() {
-    var name = t13('快照 ' + (_s.fav.length + 1), 'snapshot ' + (_s.fav.length + 1));
+    var name = t13('快照 ' + (_s.fav.length + 1));
     var snap = JSON.parse(JSON.stringify(_s));
     delete snap.fav;
     _s.fav.push({ name: name, at: Date.now(), data: snap });
     commit();
-    if (toastFn) toastFn(name + t13('已收藏', ' saved'));
+    if (toastFn) toastFn(name + t13('已收藏'));
   }
 
   function share() {
     var text = JSON.stringify(_s, null, 1);
-    function done() { if (toastFn) toastFn(t13('已复制分享文本', 'share text copied')); }
-    function fail() { if (toastFn) toastFn(t13('分享不可用', 'share unavailable')); }
+    function done() { if (toastFn) toastFn(t13('已复制分享文本')); }
+    function fail() { if (toastFn) toastFn(t13('分享不可用')); }
     try {
       if (navigator.share) {
         navigator.share({ title: 'ADB 智能控制 · 外观', text: text }).then(done, fail);
@@ -743,26 +721,26 @@
   function imp() {
     var raw = null;
     try {
-      raw = window.prompt ? window.prompt(t13('粘贴外观层 JSON：', 'paste appearance layer JSON:')) : null;
+      raw = window.prompt ? window.prompt(t13('粘贴外观层 JSON：')) : null;
     } catch (e) { raw = null; }
     if (!raw) return;
     try {
       var parsed = JSON.parse(raw);
       _s = mergeA13(parsed);
       apply(); save(); bind(); renderMeta();
-      if (toastFn) toastFn(t13('已导入外观层', 'appearance layer imported'));
+      if (toastFn) toastFn(t13('已导入外观层'));
     } catch (e) {
-      if (toastFn) toastFn(t13('导入失败：格式错误', 'import failed: invalid format'));
+      if (toastFn) toastFn(t13('导入失败：格式错误'));
     }
   }
 
   // resetMe：结束当前工作或清理旧状态。检查操作针对的是页面、临时数据还是持久配置。
   function resetMe() {
-    var ok = window.confirm ? window.confirm(t13('恢复外观层默认值？收藏也会一并清空。', 'Reset appearance layer to defaults? Favorites will be cleared.')) : true;
+    var ok = window.confirm ? window.confirm(t13('恢复外观层默认值？收藏也会一并清空。')) : true;
     if (!ok) return;
     _s = defaultState();
     apply(); save(); bind(); renderMeta();
-    if (toastFn) toastFn(t13('已恢复默认', 'restored to defaults'));
+    if (toastFn) toastFn(t13('已恢复默认'));
   }
 
   // renderMeta：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
@@ -770,12 +748,12 @@
     var meta = document.getElementById('pref13Meta');
     if (!meta) return;
     var parts = [];
-    if (lowEnd) parts.push(t13('低端设备', 'low-end device'));
-    if (reduceMotion) parts.push(t13('系统减少动画', 'system reduced motion'));
-    if (!_s.ui.scrollPause) parts.push(t13('滚动暂停已关闭', 'scroll pause off'));
-    if (!_s.ui.contain) parts.push(t13('包含已关闭', 'containment off'));
+    if (lowEnd) parts.push(t13('低端设备'));
+    if (reduceMotion) parts.push(t13('系统减少动画'));
+    if (!_s.ui.scrollPause) parts.push(t13('滚动暂停已关闭'));
+    if (!_s.ui.contain) parts.push(t13('包含已关闭'));
     meta.textContent =
-      (parts.length ? parts.join(' · ') : t13('运行流畅', 'running smoothly'));
+      (parts.length ? parts.join(' · ') : t13('运行流畅'));
   }
 
   // renderCard：把当前数据转换成屏幕能显示的元素。重新绘制不代表设置已经写入系统。
@@ -822,7 +800,7 @@
       saveAppearanceFn = ctx && ctx.saveAppearance || null;
       rootEl = (typeof document !== 'undefined' && document.documentElement) || null;
       bodyEl = (typeof document !== 'undefined' && document.body) || null;
-      refreshLang();
+
       _s = load();
       installScrollManager();
       ensureVeil();

@@ -800,7 +800,7 @@
     btn.className = 'pref-search-trigger';
     btn.setAttribute('aria-label', '搜索设置');
     btn.title = '搜索设置';
-    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    btn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17.6 10.4a7.2 7.2 0 1 1-14.4 0 7.2 7.2 0 1 1 14.4 0Zm-2 5.2 5 5M7.2 10.4q0-2.2 2.2-3"/></svg>';
     var master = byId('stMaster');
     if (master && master.parentNode === topbar) topbar.insertBefore(btn, master);
     else topbar.appendChild(btn);
@@ -826,7 +826,7 @@
         '<div class="pref-search-panel" role="dialog" aria-modal="true" aria-label="设置搜索">' +
           '<div class="pref-search-head">' +
             '<div class="pref-search-input-wrap">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+              '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17.6 10.4a7.2 7.2 0 1 1-14.4 0 7.2 7.2 0 1 1 14.4 0Zm-2 5.2 5 5M7.2 10.4q0-2.2 2.2-3"/></svg>' +
               '<input id="prefSearchInput" type="search" placeholder="搜索设置与功能…" aria-label="搜索设置与功能" autocomplete="off" spellcheck="false">' +
             '</div>' +
             '<button class="pref-icon-btn" id="prefSearchClose" type="button" aria-label="关闭搜索">×</button>' +

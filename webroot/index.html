@@ -33,7 +33,7 @@
   依赖：webroot/locales.js（语言词典）、KernelSU 官方 WebUI 桥接（ksu 对象）、
         bin/ctl.sh 提供的 status/toggle/set-apps/set-modules 等命令。
   修改注意：
-    - 新增界面文案时同步更新 webroot/locales.js 的 translations.en；
+    - 新增文案时，在 i18n/zh-CN.json 和各 lang-*.js 中同步补齐；
     - 新增配置开关时同步 config.prop、bin/common.sh、bin/ctl.sh 与本文件；
     - 不要引入外部 CDN 字体/脚本，WebUI 需在离线环境可用；
     - 版本号由 scripts/build_zip.py --sync 从 module.prop 同步。
@@ -1494,7 +1494,7 @@ body::before {
 /* 仅应用搜索框带放大镜；模块名输入框复用 .app-search，但不需要图标 */
 #appSearch {
   padding-left: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M17.6 10.4a7.2 7.2 0 1 1-14.4 0 7.2 7.2 0 1 1 14.4 0Zm-2 5.2 5 5M7.2 10.4q0-2.2 2.2-3'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: 12px 50%;
   background-size: 16px 16px;
@@ -2488,14 +2488,7 @@ body .grid27 button{background:var(--fill);color:var(--tx);font:inherit;font-siz
   <header class="topbar">
     <div class="brand-wrap">
       <span class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 21V5"/>
-          <path d="M12 9 8.5 6.5V4"/>
-          <path d="M12 13l3.5-2.5V8"/>
-          <path d="M12 17l-3.5-2.5V12"/>
-          <rect x="10.2" y="19.2" width="3.6" height="2.8" rx=".8" fill="currentColor" stroke="none"/>
-          <circle cx="12" cy="4" r="1.3" fill="currentColor" stroke="none"/>
-        </svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4q0-1.5 1.5-1.5h7Q17 2.5 17 4v4M5 8h14v3q0 6-6 6h-2q-6 0-6-6ZM12 17v1.6q0 3 3 3h1.5M9 11l2 1.5L9 14m4 0h2"/></svg>
       </span>
       <div>
         <h1><span class="grad" id="appTitle">ADB 智能控制</span></h1>
@@ -2508,9 +2501,9 @@ body .grid27 button{background:var(--fill);color:var(--tx);font:inherit;font-siz
   <main id="pageHome" class="page active">
     <section class="card status-card" aria-label="当前状态">
       <div class="usb-link" id="usbLink" data-state="pending" aria-label="USB 链路状态">
-        <span class="usb-node"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>手机</span>
+        <span class="usb-node"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.4h6Q19 2.4 19 6v12q0 3.6-4 3.6H9q-4 0-4-3.6V6q0-3.6 4-3.6ZM10 5h4m-3.4 13.5h2.8"/></svg>手机</span>
         <span class="usb-track"><span class="usb-track-fill"></span></span>
-        <span class="usb-node">电脑<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg></span>
+        <span class="usb-node">电脑<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2.5 0 2.5 2.5v7Q21.5 16 19 16H5q-2.5 0-2.5-2.5v-7Q2.5 4 5 4ZM10 16l-1 4m5-4 1 4m-8.5 0h11M7 12h3"/></svg></span>
         <span class="usb-link-state" id="usbLinkState">检测中…</span>
         <span id="statusSource" hidden>上次状态</span>
       </div>
@@ -3624,11 +3617,19 @@ We minified and embedded the JavaScript library in the WebUI. We adapted command
 分发模块时，请保留适用的版权和许可声明，并随包提供 LICENSE、本文件及 licenses/Apache-2.0.txt。
 When redistributing the module, retain applicable copyright and attribution notices and include LICENSE, this file and licenses/Apache-2.0.txt.
 
+## 图标与语言 / Artwork and localization
+
+本次源码更新重新绘制模块图标及 WebUI 矢量图形，按简体中文文案重新制作语言包。图标源文件、翻译方法与工具清单见 https://github.com/zllsyyds/ksu-adb-control/blob/main/docs/provenance.md
+
+离线制作译文使用 OpenCC、Argos Translate 模型包（含 Jörg Tiedemann 与 Santhosh Thottingal 的 OPUS-MT 系列）、M2M-100 和 CTranslate2。安装包不含模型、翻译引擎或外部图标库。模型生成的初稿经过术语调整和结构检查，未逐条完成母语审校。
+
+The module icon and WebUI paths were drawn anew. The new dictionaries start from Simplified Chinese UI text. OpenCC, Argos model packages including OPUS-MT, M2M-100 and CTranslate2 were used offline. No translation engines or model weights are distributed. See the source inventory above for credits and revisions.
+
 ## 历史翻译 / Historical translations
 
-v0.7.0 的更新记录提到复用了 CustomMyKeymint 的设置译文。原始版本、具体词条和适用许可缺少记录。本次重新编写了 22 份词典中的 31 个通用设置词条，常用词可能相同。历史记录见 https://github.com/zllsyyds/ksu-adb-control/blob/main/docs/provenance.md
+v0.7.0 曾注明复用 CustomMyKeymint 设置译文，具体版本、适用条款与范围未能确认。此前已重写 22 份词典的 31 个设置词条。本次将旧词典整体替换，保留这段来源记录。旧版本的权利状态未改变。
 
-The v0.7.0 changelog credited CustomMyKeymint for settings translations. The revision, exact scope and license were not recorded. We rewrote 31 settings entries across 22 dictionaries. Common terms may coincide.
+The v0.7.0 notes credited CustomMyKeymint. The revision and scope are unknown. Earlier work replaced 31 settings entries. The current source replaces the dictionaries in full and does not change the rights in earlier builds.
 
 ## 自有代码与构建来源 / Source and build information
 
@@ -3654,22 +3655,22 @@ The Android interface stubs are compile-time only. The SDK, NDK and root manager
     <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
     <button class="nav-btn active" type="button" aria-label="主页" data-page="home" aria-current="page">
       <span class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.1q0-1.5 1.2-2.5L10 4q2-1.7 4 0l5.3 4.6q1.2 1 1.2 2.5V18q0 3-3 3h-11q-3 0-3-3ZM9.2 16.9h5.6"/></svg>
         <span class="nav-badge" id="badgeHome" hidden></span>
       </span>
       <span>主页</span>
     </button>
     <button class="nav-btn" type="button" aria-label="功能" data-page="functions">
       <span class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="18" r="2"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h2q2.4 0 2.4 2.5v2Q10.4 10.4 8 10.4H6q-2.5 0-2.5-2.4V6q0-2.5 2.5-2.5ZM17.2 3.9v6m-3-3h6M6 13.6h2q2.4 0 2.4 2.4v2q0 2.5-2.4 2.5H6q-2.5 0-2.5-2.5v-2q0-2.4 2.5-2.4ZM16 13.6h2q2.5 0 2.5 2.4v2q0 2.5-2.5 2.5h-2q-2.4 0-2.4-2.5v-2q0-2.4 2.4-2.4Z"/></svg>
         <span class="nav-badge" id="badgeFunctions" hidden></span>
       </span>
       <span>功能</span>
     </button>
-    <button class="nav-btn" type="button" data-page="records"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2"/></svg></span><span>记录</span></button>
+    <button class="nav-btn" type="button" data-page="records"><span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.2h9q4 0 4 4v10q0 3.6-4 3.6H7q-3 0-3-3V6.2q0-3 3-3ZM8.2 8h7.6m-7.6 4h7.6m-7.6 4h4"/></svg></span><span>记录</span></button>
     <button class="nav-btn" type="button" aria-label="设置" data-page="settings">
       <span class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3q2-1.1 4 0l5 3q2 1.1 2 3.5v5q0 2.4-2 3.5l-5 3q-2 1.1-4 0l-5-3q-2-1.1-2-3.5v-5Q3 7.1 5 6ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z"/></svg>
       </span>
       <span>设置</span>
     </button>
@@ -3683,8 +3684,6 @@ var CURRENT_VERSION = 'v3.0.2';
 Object.defineProperty(window,'ADB_MODULE_VERSION',{value:CURRENT_VERSION});
 </script>
 <script src="locales.js"></script>
-<script src="controls-l10n.js"></script>
-<script src="locales13.js"></script>
 <link rel="stylesheet" href="suite.css"><script src="suite.js"></script>
 <script src="controls.js"></script>
 <script src="preferences.js"></script>
@@ -3817,15 +3816,10 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   var APP_LIST_FILE = DATA_DIR + '/applist.txt';
   var CTL = BASE + '/bin/ctl.sh';
   var CURRENT_VERSION = window.ADB_MODULE_VERSION;
-  function renderModuleVersion(lang) {
-    const kinds = {
-      'zh-CN':['正式版','预发布版','测试版'], 'zh-TW':['正式版','預發布版','測試版'],
-      en:['Stable','Pre-release','Test'], ja:['正式版','プレリリース','テスト版'],
-      ko:['정식 버전','사전 출시','테스트'], ru:['Стабильная версия','Предварительная версия','Тестовая версия']
-    };
-    const kind = /^v0\./.test(CURRENT_VERSION) ? 2 : CURRENT_VERSION.includes('-') ? 1 : 0;
+  function renderModuleVersion() {
+    const kind = /^v0\./.test(CURRENT_VERSION) ? '测试版' : CURRENT_VERSION.includes('-') ? '预发布版' : '正式版';
     document.querySelectorAll('[data-module-version]').forEach(el => {
-      el.textContent = CURRENT_VERSION + ' ' + (kinds[lang] || kinds.en)[kind];
+      el.textContent = CURRENT_VERSION + ' ' + translateString(kind);
     });
   }
   var controls = null;
@@ -3934,47 +3928,21 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     { code: 'system', name: '跟随系统' },
     { code: 'zh-CN', name: '简体中文' }
   ];
-  if(LOCALES?.translations?.en)Object.assign(LOCALES.translations.en,{'全部功能':'All features','连接与调试':'USB & debugging','无线连接':'Wireless','自动化管理':'Automation','安全与保护':'Security','服务与监听':'Services','通知与提醒':'Notifications','数据与维护':'Data & maintenance','高级功能':'Advanced','临时调试':'Temporary debugging','选择时长':'Choose duration','立即校准':'Refresh now','配对与管理':'Manage devices','运行记录':'Activity','更多操作与快捷场景':'More actions & scenes','编辑':'Edit','移除':'Remove','外观与个性化':'Appearance','通用设置':'General','动画与交互':'Motion & gestures','性能与玻璃':'Performance & glass','无障碍与布局':'Accessibility','日志与导出':'Logs & export','诊断与维护':'Diagnostics','版本更新':'Updates','今日概览':'Today','调试时长':'Debug time','连接次数':'Connections','自动开关':'Auto switches','近七天调试时长':'Last seven days','最近操作':'Recent activity','我的主题与玻璃效果':'My theme & glass','保存主题':'Save theme','恢复主题':'Load theme','玻璃不透明度':'Opacity','饱和度':'Saturation','模糊半径':'Blur radius','暂无操作记录':'No recent events'});
-  var _languagePref = 'system';
-  var _resolvedLang = 'zh-CN';
-  var _i18nDicts = {};
-  var lex11={},loading11=false;
-  // loadLang11：从已有来源取得数据。空值可能意味着尚未配置，也可能是来源暂时不可用。
-  function loadLang11(){
-    if(loading11||window.adbWords11||_resolvedLang==='zh-CN')return;
-    loading11=true;
-    const bundle=document.createElement('script');
-    bundle.src='languages11.js';
-    bundle.onload=()=>{
-      for(const [k,v] of Object.entries(window.adbWords11||{})){
-        LOCALES.translations[k]=Object.assign({},v,LOCALES.translations[k]||{},window.uiRc32?.[k]||{})
-      }
-      _i18nDicts={};lex11={};
-      if(_resolvedLang!=='zh-CN')setLanguage(_languagePref)
-    };
-    bundle.onerror=()=>{loading11=false};
-    document.head.append(bundle)
-  }
+  var _languagePref = 'system', _resolvedLang = 'zh-CN', languageRequest = 0;
+  var lex11 = {}, _i18nDicts = {};
   var _i18nTextSources = typeof WeakMap === 'function' ? new WeakMap() : null;
   var _i18nAttrSources = typeof WeakMap === 'function' ? new WeakMap() : null;
   var _i18nObserver = null;
   var _i18nApplied = false;
 
-  // 取得某种语言的翻译词典：
-  // 先把英文（en）词典复制一份作为兜底，再覆盖该语言自己的词条。
-  // 这样某个词条缺翻译时会自动显示英文，而不是空白。
-  // 同时缓存按“键长度倒序排列”的键列表，用于长句优先替换。
+  // 仅为当前语言建立索引。完整匹配优先，含动态数值的消息按最长短语匹配。
   function i18nDict(lang) {
     if (_i18nDicts[lang]) return _i18nDicts[lang];
-    var out = {};
-    if (LOCALES && LOCALES.translations) {
-      if (LOCALES.translations.en) Object.assign(out, LOCALES.translations.en);
-      if (lang && lang !== 'en' && LOCALES.translations[lang]) Object.assign(out, LOCALES.translations[lang]);
+    const out = _i18nDicts[lang] = LOCALES?.translations[lang] || Object.create(null);
+    const index = lex11[lang] = Object.create(null);
+    for (const k of Object.keys(out).filter(k=>k.length>1).sort((a,b)=>b.length-a.length)) {
+      (index[k[0]] || (index[k[0]]=[])).push(k);
     }
-    _i18nDicts[lang] = out;
-    const sorted=Object.keys(out).filter(k=>k.length>1).sort((a,b)=>b.length-a.length);
-    const index=lex11[lang]=Object.create(null);
-    for(const k of sorted)(index[k[0]]||(index[k[0]]=[])).push(k);
     return out;
   }
 
@@ -3991,6 +3959,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
     } catch (e) {}
     nav = String(nav || '').replace('_', '-');
+    if (/^fil(?:-|$)/i.test(nav)) return 'tl';
     if (/^zh/i.test(nav)) return /hant|tw|hk|mo/i.test(nav) ? 'zh-TW' : 'zh-CN';
     if (nav) {
       var low = nav.toLowerCase();
@@ -4023,14 +3992,14 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     // 纯英文/数字/符号内容不可能命中中文词典键，直接返回，避免首屏遍历大量节点时反复扫描词典
     if (!/[\u3400-\u9fff]/.test(str)) return str;
     const index=lex11[_resolvedLang];let out='';
-    const localized32=window.uiRc32?.[_resolvedLang]||window.uiRc32?.en;
+    const localized32=dict;
     if(localized32&&/^(插线 [开关] · 拔线 [开关]|锁屏 [开关]|[开关] · [0-9]+ 个)$/.test(str))return str.split(' ').map(x=>localized32[x]||x).join(' ');
-    if(localized32&&/^时间表 [0-9]+ 与场景 [0-9]+ /.test(str))str=str.replace(' 与',localized32[' 与 ']);
+    if(localized32[' 与场景 ']&&/^时间表 [0-9]+ 与场景 [0-9]+ /.test(str))str=str.replace(' 与场景 ',dict[' 与场景 ']);
     for(let i=0;i<str.length;){
       const list=index[str[i]],hit=list&&list.find(k=>str.startsWith(k,i));
       if(hit){
         const value=dict[hit];
-        if(/^(en|ru|ko)/.test(_resolvedLang)&&/[a-zA-Zа-яА-Я가-힣0-9]$/.test(out)&&/^[a-zA-Zа-яА-Я가-힣]/.test(value))out+=' ';
+        if(!/^(zh|ja|th)/.test(_resolvedLang)&&/[\p{L}\d]$/u.test(out)&&/^[\p{L}\d]/u.test(value))out+=' ';
         out+=value;i+=hit.length
       }else out+=str[i++]
     }
@@ -4134,10 +4103,24 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     if (!pref) pref = 'system';
     _languagePref = pref;
     try { Store11.setItem('adb_control_language', pref); } catch (e) {}
-    _resolvedLang = resolveLanguage(pref);loadLang11();
-    document.documentElement.lang = _resolvedLang;
-    renderModuleVersion(_resolvedLang);
-    $('licenseHeading').textContent = ({'zh-CN':'开源许可','zh-TW':'開源授權',ja:'ライセンス',ko:'오픈 소스 라이선스',ru:'Лицензии'})[_resolvedLang] || 'Open source licenses';
+    const request = ++languageRequest;
+    const target = resolveLanguage(pref);
+    // 只有最后一次选择可以更改页面。切回中文时也会作废未完成的读取。
+    if (target === 'zh-CN' || !LOCALES) return applyLanguage('zh-CN', pref);
+    LOCALES.load(target).then(code => {
+      if (request === languageRequest) applyLanguage(code, pref);
+    });
+  }
+
+  function applyLanguage(code, pref) {
+    if (_i18nObserver) { _i18nObserver.disconnect(); _i18nObserver = null; }
+    _resolvedLang = code;
+    _i18nDicts = {};
+    lex11 = {};
+    if (LOCALES) LOCALES.keep(code);
+    document.documentElement.lang = code;
+    renderModuleVersion();
+    $('licenseHeading').textContent = translateString('开源许可');
     var sel = $('languageSelect');
     if (sel) {
       sel.value = pref;
@@ -4145,11 +4128,11 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     }
     // 默认中文 UI 本身就是中文源文本，首次加载无需遍历整棵 DOM 树；
     // 从其它语言切回中文时必须重新遍历，以便从缓存的源文本恢复。
-    if (_i18nObserver) { _i18nObserver.disconnect(); _i18nObserver = null; }
     if (_resolvedLang === 'zh-CN' && !_i18nApplied) return;
     translateTree(document.body);
     if (_resolvedLang !== 'zh-CN') observeI18n();
     _i18nApplied = _resolvedLang !== 'zh-CN';
+    document.dispatchEvent(new Event('adb-language-changed'));
     scheduleNavIndicator();
   }
 
@@ -5874,7 +5857,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       check.setAttribute('viewBox', '0 0 24 24');
       check.setAttribute('class', 'select-check');
       check.setAttribute('aria-hidden', 'true');
-      check.innerHTML = '<path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+      check.innerHTML = '<path d="M4 12.4l4.4 4.4q1.2 1.2 2.3-.2L20 6.4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
       btn.appendChild(check);
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -6014,7 +5997,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     chev.setAttribute('viewBox', '0 0 24 24');
     chev.setAttribute('class', 'select-chevron');
     chev.setAttribute('aria-hidden', 'true');
-    chev.innerHTML = '<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    chev.innerHTML = '<path d="M5.8 9.6l4.7 4.5q1.5 1.4 3 0l4.7-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
     trigger.appendChild(chev);
     var wrap = document.createElement('div');
     wrap.className = 'select-wrap';
@@ -8392,7 +8375,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     const get=(k,f)=>{try{return JSON.parse(Store11.getItem('suite13.'+k+'19')||'null')??f}catch{return f}};
     const save=(k,v)=>{try{Store11.setItem('suite13.'+k+'19',JSON.stringify(v));return true}catch{toastMsg('本机偏好保存失败');return false}};
     const home=$('quickCard'),tiles=make('div','tiles19'),grid=make('div','grid19',tiles);
-    const paths=['M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v3','M8 7l-5 5 5 5m8-10 5 5-5 5M14 4l-4 16','M12 7v5l4 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0','M3 11a9 9 0 1 1 2 7M3 5v6h6','M4 5h16v14H4zM8 10l3 2-3 2m6 0h3','M3 8q9-9 18 0M6 12q6-6 12 0M9 16q3-3 6 0M12 20h.1','M4 19V9m8 10V4m8 15v-7'];
+    const paths=["M7 8V4q0-1.5 1.5-1.5h7Q17 2.5 17 4v4M5 8h14v3q0 6-6 6h-2q-6 0-6-6ZM12 17v1.6q0 3 3 3h1.5M9 11l2 1.5L9 14m4 0h2", "M7.1 7.3l-4 4q-.7.7 0 1.4l4 4M16.9 7.3l4 4q.7.7 0 1.4l-4 4M14.2 4.1 9.8 19.9", "M20 13.6a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM10 2.4h4m-2 0v3.2m0 8 3.2-3.2m3-2 2-2", "M7.8 4.5a8.7 8.7 0 1 0 11 2.1L16.6 4M16 9V3.9h5M8.2 12h2l1.3-2.3 1.6 4.6 1.3-2.3H16", "M4 10q1.4-6 8-6 5 0 7.7 4.8M15 9h5V4M20 14q-1.4 6-8 6-5 0-7.7-4.8M9 15H4v5", "M2 8.6q10-8 20 0M5 12q7-5.6 14 0m-11.1 3.4q4.1-3.3 8.2 0M13 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z", "M3.5 4.5v13q0 3 3 3h14M8 16.2v-5m5 5V4.8m5 11.4V8.5"];
     const names=['USB 调试','开发者选项','临时调试','重启监听','刷新状态','无线调试','运行记录'];
     let order=get('tiles',[0,1,2,3]);
     if(!Array.isArray(order)||!order.length||order.some(k=>!Number.isInteger(k)||!names[k])||new Set(order).size!==order.length)order=[0,1,2,3];
@@ -8912,14 +8895,14 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
 
   function design18(){
     const groups=[
-      ['连接','Connection','plug usb ports','M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v3'],
-      ['无线','Wireless','radio','M2 8Q12 0 22 8M5 12q7-6 14 0m-11 4q4-3 8 0m-4 4h.1'],
-      ['自动化','Automation','rules context calendar lock boot studio11 flows nested scenarios groups plan chains13 sched13 rules13 scenes13','M14 2 4 14h7l-1 8 10-12h-7z'],
-      ['安全','Security','apps security people10 limits','M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8 11l3 3 5-5'],
-      ['服务','Services','runtime modes13 performance9 operation inspector caps13 diag13 guides11','M2 12h5l3-9 4 18 3-9h5'],
-      ['提醒','Alerts','signals notices feeds11 events13','M5 11a7 7 0 0 1 14 0v4l2 2H3l2-2zM10 21h4'],
-      ['数据','Data','history9 journal logs13 backup13 migration','M4 5h16v5H4zM4 14h16v5H4zM7 7h1m-1 9h1'],
-      ['高级','Advanced','','M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11M9 4v4m7 2v4m-8 2v4']
+      ['连接',null,'plug usb ports','M7 8V4q0-1.5 1.5-1.5h7Q17 2.5 17 4v4M5 8h14v3q0 6-6 6h-2q-6 0-6-6ZM12 17v1.6q0 3 3 3h1.5M9 11l2 1.5L9 14m4 0h2'],
+      ['无线',null,'radio','M2 8.6q10-8 20 0M5 12q7-5.6 14 0m-11.1 3.4q4.1-3.3 8.2 0M13 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z'],
+      ['自动化',null,'rules context calendar lock boot studio11 flows nested scenarios groups plan chains13 sched13 rules13 scenes13','M8 6h8q4.8 0 4.8 4.8V13M16 18H8q-4.8 0-4.8-4.8V11M13 2.6 16.4 6 13 9.4M11 14.6 7.6 18l3.4 3.4'],
+      ['安全',null,'apps security people10 limits','M12 2.5Q8 5 3.7 5.6v4.5q0 7 8.3 11.4 8.3-4.4 8.3-11.4V5.6Q16 5 12 2.5ZM8.8 11.5l2.2 2.3 4.4-4.6'],
+      ['服务',null,'runtime modes13 performance9 operation inspector caps13 diag13 guides11','M2 12h4l2.5-6.7 4.7 13.4 3.3-9.4 2.1 2.7H22'],
+      ['提醒',null,'signals notices feeds11 events13','M5.5 10Q5.5 4 12 4t6.5 6v2q0 2 1.7 4.1.8 1.4-1.1 1.4H4.9q-1.9 0-1.1-1.4Q5.5 14 5.5 12ZM12 2v2m-2.2 16.3q2.2 2.3 4.4 0'],
+      ['数据',null,'history9 journal logs13 backup13 migration','M3.8 6.6C3.8 2 20.2 2 20.2 6.6S3.8 11.2 3.8 6.6Zm0 0v10.8c0 4.6 16.4 4.6 16.4 0V6.6M3.8 12c0 4.6 16.4 4.6 16.4 0'],
+      ['高级',null,'','M3 7h4m5 0h9M3 17h9m5 0h4M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z']
     ];
     const menu=$('featureMenu'),bar=document.createElement('div'),find=$('featureFind');
     bar.className='strip18';menu.before(bar);
@@ -8937,8 +8920,8 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       }
       Array.from(bar.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i-1===(all?-1:category))));
     }
-    [['全部','All'],...groups].forEach((g,i)=>{
-      const b=document.createElement('button');b.type='button';b.textContent=g[_resolvedLang.startsWith('zh')?0:1];
+    [['全部',null],...groups].forEach((g,i)=>{
+      const b=document.createElement('button');b.type='button';b.textContent=g[0];
       b.onclick=()=>{category=i-1;if(find.value){find.value='';find.dispatchEvent(new Event('input',{bubbles:true}))}filter()};
       bar.append(b)
     });
@@ -8952,10 +8935,10 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     master.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();master.click()}};
     const themes=document.createElement('div');themes.className='styles18';
     lookPanels.styles23.append(themes);
-    const presets=[['原生简约','Native','default','off'],['Material You','Material You','material','light'],['液态玻璃','Glass','default','full'],['极简性能','Lite','minimal','off']];
-    presets.push(['纯黑','OLED','default','off'],['自定义','Custom','default','auto']);
+    const presets=[['原生简约',null,'default','off'],['Material You',null,'material','light'],['液态玻璃',null,'default','full'],['极简性能',null,'minimal','off']];
+    presets.push(['纯黑',null,'default','off'],['自定义',null,'default','auto']);
     presets.forEach(([zh,en,style,grade],i)=>{
-      const b=document.createElement('button');b.textContent=_resolvedLang.startsWith('zh')?zh:en;
+      const b=document.createElement('button');b.textContent=zh;
       b.onclick=()=>{
         if(i===5){focus23(0);return}
         if(i===4)_appearance.mode='amoled';else if(_appearance.mode==='amoled')_appearance.mode='auto';
@@ -8969,18 +8952,16 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     }
     markStyle();$('settingsAppearance').addEventListener('change',()=>queueMicrotask(markStyle));
     ui19=build19(groups,scope,themes,markStyle);
-    const zh=()=>_resolvedLang.startsWith('zh');
     const trans18=()=>{
-      const names=['All','Connection','Wireless','Automation','Security','Services','Alerts','Data','Advanced'];
-      [...bar.children].forEach((b,i)=>{b.textContent=zh()?(i?groups[i-1][0]:'全部'):names[i]});
-      [...themes.children].forEach((b,i)=>b.textContent=presets[i][zh()?0:1]);
+      [...bar.children].forEach((b,i)=>{b.textContent=translateString(i?groups[i-1][0]:'全部')});
+      [...themes.children].forEach((b,i)=>{b.textContent=translateString(presets[i][0])});
       const title=translateString('记录');
       PAGE_TITLES.records=title;
       document.querySelector('[data-page=records] span:last-child').textContent=title;
       document.querySelector('.extra18 summary').textContent=translateString('连接详情');
 
     };
-    trans18();$('languageSelect').addEventListener('change',()=>requestAnimationFrame(trans18));
+    trans18();document.addEventListener('adb-language-changed',trans18);
     function align23(){
       if(!scope||!scope._customTrigger||find.closest('.search23'))return;
       const box=document.createElement('div');box.className='search23';scope.before(box);

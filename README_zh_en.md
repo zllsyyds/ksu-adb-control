@@ -27,7 +27,7 @@ Install the ZIP on a rooted Android device with KernelSU, Magisk or APatch. Conf
   <img src="assets/appearance.png" width="31%" alt="Appearance in dark mode">
 </p>
 
-<p align="center"><sub>v3.0.0 WebUI in Chinese. Connection status and usage statistics are sample data.</sub></p>
+<p align="center"><sub>Current main branch, with simulated connection data. The published 3.0.2 package predates the icon and language changes.</sub></p>
 
 ## Common setups
 
@@ -86,6 +86,6 @@ python3 scripts/check_package.py
 
 The project's own code is copyright zllsyyds and licensed under [MIT](LICENSE). The WebUI embeds a modified copy of [kernelsu 3.3.0](https://www.npmjs.com/package/kernelsu/v/3.3.0) by weishu under [Apache-2.0](licenses/Apache-2.0.txt). See [third-party notices](THIRD_PARTY_NOTICES.md) for the source and modifications.
 
-Starting with 3.0.1, builds include offline license texts in Settings → General → About. The original 1.0.0, 1.0.1, 2.0.0 and 3.0.0 ZIPs did not include these files. Please supply all three documents when redistributing those builds.
+Starting with 3.0.1, builds include offline license texts in Settings → General → About. The original 1.0.0, 1.0.1, 2.0.0 and 3.0.0 ZIPs did not include these files. Check the historical permissions for artwork and translations before redistribution and include all three documents.
 
-[Source history and archive checksums (Chinese)](docs/provenance.md)
+[Module icon](assets/icon.svg) · [Chinese text catalog](i18n/zh-CN.json) · [Source history and archive checksums (Chinese)](docs/provenance.md)

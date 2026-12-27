@@ -46,10 +46,9 @@ FILES: dict[str, int] = {
     "bin/ctl.sh": 0o755,
     "bin/apply.sh": 0o755,
     "webroot/index.html": 0o644,
-    "webroot/languages11.js": 0o644,
     "webroot/locales.js": 0o644,
-    "webroot/locales13.js": 0o644,
-    "webroot/controls-l10n.js": 0o644,
+    **{f"webroot/lang-{code}.js": 0o644 for code in
+       "ar az bn de el en es-ES fa fr id it ja ko pt-BR pl ru th tl tr uk vi zh-TW".split()},
     "webroot/preferences.js": 0o644,
     "webroot/preferences.css": 0o644,
     "webroot/controls.js": 0o644,

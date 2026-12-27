@@ -26,6 +26,7 @@ jobs:
       - name: 核对版权、素材来源、SPDX、历史安装包和 WebUI 离线许可
         run: |
           python3 tests/licenses.py
+          python3 tests/ui_sources.py
           node tests/locales.js
           python3 tests/release.py
       - name: 会话重启、无线时段、常亮恢复、延迟拔线和 USB 回读
@@ -48,6 +49,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/web"
           "$RUNNER_TEMP/web/bin/pip" install playwright==1.55.0
           CHROMIUM="$(command -v google-chrome)" "$RUNNER_TEMP/web/bin/python" tests/webui.py
+          CHROMIUM="$(command -v google-chrome)" "$RUNNER_TEMP/web/bin/python" tests/locales_web.py
   bridge:
     runs-on: ubuntu-latest
     timeout-minutes: 8

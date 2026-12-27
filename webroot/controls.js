@@ -788,7 +788,7 @@
         let full='';
         if(q){
          const el=$('feature-'+key);
-         const lang=window.searchWords12?.()||'zh-CN',id12=key+'/'+lang+'/'+!!window.adbWords11;
+         const lang=window.searchWords12?.()||'zh-CN',id12=key+'/'+lang;
          if(!cached12.has(id12)){
           const initials=Array.from(b.querySelector('b')?.textContent||'',c=>map21().get(c)||c).join('').replace(/[^a-z0-9]/gi,'');
           const source=initials+' '+key+' '+index+' '+(window.detailIndex11?.[key]||'')+' '+extra;
@@ -1408,9 +1408,9 @@
     reviewTools27();
     const actions26 = {upgradeLast26:'upgrade-restore last',upgradePrev26:'upgrade-restore prev',resetCable26:'reset-section cable',resetUsb26:'reset-section usb',resetApps26:'reset-section apps',resetBoot26:'reset-section boot'};
     for(const [id,command] of Object.entries(actions26))bind(id,async()=>{
-      const english=document.documentElement.lang.startsWith('en');
-      if(!confirm($(id).textContent+'\n'+(english?'Overwrite these settings and reload?':'确认覆盖对应配置并重新加载？')))return;
-      if(await run(command)!=='OK')throw Error(english?'Restore failed. Check the snapshot and configuration.':'恢复失败，请检查配置和快照校验。');
+      const localize = window.translate12 || (value => value);
+      if(!confirm($(id).textContent+'\n'+localize('确认覆盖对应配置并重新加载？')))return;
+      if(await run(command)!=='OK')throw Error(localize('恢复失败，请检查配置和快照校验。'));
       location.reload();
     });
     bind('backupLast',()=>loadUpgrade('last'));

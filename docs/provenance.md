@@ -36,16 +36,36 @@
 | disable_adb_inte-v3.0.1.zip | dc1276067a92d5b0dcf8ec3eb134d07029663378460a1e3ff52c6404c07a98a5 |
 | disable_adb_inte-v3.0.2.zip | 790f61725b8cf09d7f0da249672b774b339c5b8dd73ee943eb4d8eabe905f784 |
 
-## 图片来源
+## 本次替换范围（2026-12-27，主分支）
 
-assets/icon.png 由 module.yaml 引用，9d11bb4 首次收录，缺少原始设计文件或授权凭据，暂不对其单独授予 MIT 许可。其余 PNG 为模块界面截图。表中的提交指向可查到的同内容快照，不代表素材最早创作时间。截图所示第三方标识归各自权利人。这些文件不进入模块安装包。
+这次修改基于 60e2549，采用项目现有的 MIT 授权。没有重新发布 3.0.2。原包与历史提交的权利状态不因当前替换而改变。历史图标和翻译缺少可核实的授权材料，旧版再分发前须另核。未改写 Git 历史，也未将新声明追溯到旧文件。
 
-| assets 文件 | SHA-256 | 内容来源 |
+### 图形
+
+- [模块图标设计稿](../assets/icon.svg) 用插头、终端提示符和线缆状态点组合绘制，无字体、外链、嵌入图片或图标库。通过 Inkscape 导出 512 × 512 的 [icon.png](../assets/icon.png)，供 module.yaml 使用。仓库原图标首次出现在 9d11bb4，旧 SHA-256 为 134e6d5c70409fee93f29f4a630affdeff5e4dc3ca6d6ba76c664a03bb1a65e0。
+- [界面图标路径](../assets/ui-icons.json) 使用 24 × 24 坐标，覆盖连接示意、底部导航、搜索、选择器、快捷操作和功能分类。在 index.html 和 preferences.js 内联同一组路径，以免 WebView 读取外部 SVG。系统应用图标由管理器按已安装包名返回，用户壁纸来自本机，均未随包分发。玻璃噪点为 CSS 内的程序纹理。
+- 说明文档的六张图从本分支页面重新截取。使用离线模拟桥接，不涉及真实设备或账号。复拍命令见 [构建说明](build.md)。
+
+### 界面语言
+
+[简体中文清单](../i18n/zh-CN.json) 来自页面文本、属性、脚本提示和旧词典的中文键。保留动态消息分段所需的空格和换行。去除旧词典里的整段 HTML 和误收录的程序片段。旧外语值未作为新译文输入。早期致谢仍见 [第三方声明](../THIRD_PARTY_NOTICES.md)。
+
+新词典按当前中文文本制作。繁体使用 OpenCC 转换并调整用词。其余语言重新制作了常用操作、状态、主题和配色术语。长尾文案经本次从中文生成的英文中间稿离线转译，部分结果用 M2M-100 复译。数字、技术名称与参数单独核对。产品名和少量不可靠结果使用英文。尚未完成全部语种的母语审校；CI 检查结构和运行行为，不判定翻译语义。原始日志、命令、应用名称和许可证正文不自动翻译。
+
+可在 [来源清单](ui-sources.json) 查看工具版本、模型下载地址和文件摘要。制作工具均不进入模块。模型包的 README 和许可证以各自版本为准。
+
+- [OpenCC](https://github.com/BYVoid/OpenCC) 和 [opencc-python-reimplemented](https://pypi.org/project/opencc-python-reimplemented/) 用于简繁转换。
+- [Argos 模型索引](https://github.com/argosopentech/argospm-index) 中多组模型源自 [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT)，Jörg Tiedemann 和 Santhosh Thottingal，2020。标明 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 的上游模型仅用于本地推理。未修改或分发模型权重。
+- [Meta M2M-100](https://huggingface.co/facebook/m2m100_418M) 采用 [jncraton 的量化转换](https://huggingface.co/jncraton/m2m100_418M-ct2-int8)。本地处理还用到 [CTranslate2](https://github.com/OpenNMT/CTranslate2)、[SentencePiece](https://github.com/google/sentencepiece)、[subword-nmt](https://github.com/rsennrich/subword-nmt) 和 [sacremoses](https://github.com/hplt-project/sacremoses)。
+
+### 当前图片校验值
+
+| assets 文件 | SHA-256 | 来源 |
 | --- | --- | --- |
-| appearance.png | 7d9c2398c88627d0175a24bf5227f5f0997eec3ef68b4c4eb3a8b6b611f5bcd3 | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/appearance.png) |
-| functions.png | 56ef7f96b1e45f85b296370b41224ff247634f1eecfaf9705fd516a7d7cff0c0 | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/functions.png) |
-| general.png | c3783bc8b0e9871337b9eac0333e5b2ab14db81e7d4b52f5bd75d655ee5f8c9d | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/general.png) |
-| home.png | ca7d75e06c54c7881aa8bd56429fcc7a1d79b4f9ce8fc0e13f883fcc3c1577dd | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/home.png) |
-| icon.png | 134e6d5c70409fee93f29f4a630affdeff5e4dc3ca6d6ba76c664a03bb1a65e0 | [9d11bb4](https://github.com/zllsyyds/ksu-adb-control/blob/9d11bb413a4e5210e3b6c7fe709f442d76dde511/assets/icon.png) |
-| plug.png | 476323054386f7c4c0eb4578b28c312a1851331891bb59d835516e85d125d987 | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/plug.png) |
-| records.png | 1b2e6e57defa40fc5ed1ca0306a41505c06636a2c09fc1c4b98a1649fbd591f3 | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/records.png) |
+| appearance.png | b09f1d95de7bb5538dd8778edcaeb765fa292d541950d1190a61ce79ffb805d9 | tests/locales_web.py |
+| functions.png | 40b238527a5d3fdf450f048f1cf1a83026c4d8e6321e6845a9a515d7bc0d7cf6 | tests/locales_web.py |
+| general.png | 02c72ff69846d1047e23fa667a0ba28991d38a76ba7ba584e8de78806dc080b7 | tests/locales_web.py |
+| home.png | 0fd27e5354ec05ef15b80011ce803587a85b4ef87a1a113549aeeefbf6f3ff1f | tests/locales_web.py |
+| icon.png | bf797138db5100925b03aacdb7723102d878acc6b7261f91da522a9ee756038c | icon.svg |
+| plug.png | 6320a75e48204b6ed05e2a8aea0e219afc6ddfa0e3e600477ad71f1c59b2f410 | tests/locales_web.py |
+| records.png | d6ddc0dce87a40985603fbac2fa475141c221ec331d6dc1200f562b8a3abc648 | tests/locales_web.py |
