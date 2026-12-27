@@ -1,0 +1,27 @@
+name: 问题反馈 / Bug report
+description: 报告可以复现的问题，安全问题请先读 SECURITY.md
+body:
+  - type: markdown
+    attributes:
+      value: 请勿粘贴序列号、无线配对码、IP、应用清单和未经清理的日志。
+  - type: input
+    id: environment
+    attributes:
+      label: 版本与环境
+      description: 模块版本、Android / ROM、管理器和 WebView 版本、屏幕尺寸
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从初始状态开始，说明操作顺序和复现频率。
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 预期结果与实际表现
+      description: 可附脱敏后的截图或最小日志片段。
+    validations:
+      required: true

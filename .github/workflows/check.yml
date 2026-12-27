@@ -7,7 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: 检查脚本及安装包
         run: |
           set -eu
@@ -15,6 +17,7 @@ jobs:
           for f in scripts/*.sh; do bash -n "$f"; done
           python3 -m py_compile scripts/*.py tests/*.py tests/linux/*.py
           python3 scripts/build_zip.py --sync
+          (cd dist && sha256sum -c *.zip.sha256)
           python3 scripts/check_package.py
           git diff --exit-code -- files.sha256 webroot/index.html packages
           python3 tests/package.py
@@ -35,8 +38,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - name: 使用预装 Chrome 测试手机和平板布局
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 使用预装 Chrome 测试窄屏、横屏、大字和平板折叠屏布局
         run: |
           python3 -m venv "$RUNNER_TEMP/web"
           "$RUNNER_TEMP/web/bin/pip" install playwright==1.55.0
@@ -45,7 +50,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: 编译无线调试桥接并核对三个入口
         run: |
           set -eu
@@ -57,3 +64,21 @@ jobs:
           for klass in PairCancel PairQr UnpairHost; do
             grep -aq "L$klass;" "$RUNNER_TEMP/bridge.dex"
           done
+  events:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 用 JDK 17、SDK 35 和 NDK r27c 重建监听器
+        run: |
+          set -eu
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018'
+          bash scripts/build_events.sh "$RUNNER_TEMP/listeners"
+      - name: 核对 DEX、五种架构的 JNI 库和辅助程序
+        run: python3 scripts/check_events.py "$RUNNER_TEMP/listeners"

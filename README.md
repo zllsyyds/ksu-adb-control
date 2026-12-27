@@ -1,5 +1,9 @@
 # ADB 智能控制
 
+[![CI](https://github.com/zllsyyds/ksu-adb-control/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/zllsyyds/ksu-adb-control/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/release/zllsyyds/ksu-adb-control)](https://github.com/zllsyyds/ksu-adb-control/releases/latest) [![Downloads](https://img.shields.io/github/downloads/zllsyyds/ksu-adb-control/total)](https://github.com/zllsyyds/ksu-adb-control/releases) [![License](https://img.shields.io/github/license/zllsyyds/ksu-adb-control)](https://github.com/zllsyyds/ksu-adb-control/blob/main/LICENSE)
+
+[兼容性与测试范围](docs/compatibility.md)
+
 [下载 v3.0.2 正式版](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.2/disable_adb_inte-v3.0.2.zip) · [本次更新](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.2) · [使用说明与排查](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
 
 插上电脑时打开 USB 调试，拔掉线就关。换线时想让调试开关保持开启，可以留几秒宽限时间。只想临时用一次，在主页选「10 分钟」或「直到拔线」就行。

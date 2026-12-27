@@ -191,6 +191,9 @@ def build(sync=False, archive=False):
                     raise ValueError('正式版版本号和版本码必须同时递增')
             with dest.open('xb') as target:
                 target.write(out.read_bytes())
+    # 对整个 ZIP 另生成下载校验文件，包内 files.sha256 只检查安装后的文件。
+    digest = hashlib.sha256(out.read_bytes()).hexdigest()
+    out.with_suffix(".zip.sha256").write_text(f"{digest}  {out.name}\n", encoding="ascii")
     print('本地构建完成', out)
     return out
 

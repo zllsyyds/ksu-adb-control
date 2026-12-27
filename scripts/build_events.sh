@@ -17,6 +17,9 @@ for pair in aarch64:aarch64-linux-android23 armv7a:armv7a-linux-androideabi23 i6
     "$clang" "${flags[@]}" -DUNIFIED -shared -fPIC -Wl,--no-undefined -o "$tmp/events-$arch.so"
     "$clang" "${flags[@]}" -fPIE -pie -o "$tmp/cable-event-$arch"
 done
-install -m644 "$tmp/classes.dex" bin/observer.dex
-install -m644 "$tmp"/events-*.so bin/
-install -m755 "$tmp"/cable-event-* bin/
+# CI 传入独立目录，避免重编译覆盖原有包里的文件。
+out=${1:-bin}
+mkdir -p "$out"
+install -m644 "$tmp/classes.dex" "$out/observer.dex"
+install -m644 "$tmp"/events-*.so "$out/"
+install -m755 "$tmp"/cable-event-* "$out/"
