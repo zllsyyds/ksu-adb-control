@@ -123,8 +123,8 @@ suite_clock() {
     host_guard11
     if [ "${live11:-0}" = 1 ] && command -v rules13_tick >/dev/null 2>&1;then rules13_tick;fi
 }
-suite_restrict() {
-    limit_reason=
+# 调度结果同时用于 USB 和无线，不能等 USB 规则执行后才读。
+suite_block_flags() {
     r13_block_usb=0 r13_block_wifi=0
     if [ "${r13_block_enable:-1}" = 1 ] && [ -s "$STATE_DIR/rules13.block" ];then
         read -r r13_bu r13_bw r13_until < "$STATE_DIR/rules13.block" 2>/dev/null || :
@@ -142,6 +142,11 @@ suite_restrict() {
     [ "${sim_block_wifi:-0}" = 1 ] && r13_block_wifi=1
     [ "$r13_block_usb" = 1 ] && stop_usb=1
     [ "$r13_block_wifi" = 1 ] && stop_wifi=1
+    return 0
+}
+suite_restrict() {
+    limit_reason=
+    suite_block_flags
     if [ "$suite_bad" = 1 ];then limit_reason=invalid_rules
     elif [ "$host_block11" = 1 ];then limit_reason=unknown_key
     elif [ "$r13_block_usb" = 1 ];then limit_reason=schedule

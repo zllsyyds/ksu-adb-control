@@ -23,6 +23,8 @@ jobs:
           python3 tests/licenses.py
           node tests/locales.js
           python3 tests/release.py
+      - name: 会话重启、无线时段、常亮恢复、延迟拔线和 USB 回读
+        run: python3 tests/linux/regression302.py
       - name: 配置迁移与恢复
         run: python3 tests/linux/integrity13_migration.py
       - name: 插拔、监听异常退出与恢复

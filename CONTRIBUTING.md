@@ -48,6 +48,7 @@ python3 -m py_compile scripts/build_zip.py
 python3 scripts/build_zip.py --sync
 python3 scripts/check_package.py
 python3 tests/package.py
+python3 tests/linux/regression302.py
 ```
 
 WebUI 修改还需检查 `webroot/index.html` 中脚本语法与 `webroot/locales.js` 语法，并至少验证：页面切换、设置保存、状态刷新、自定义选择器、底栏滑动、连续返回退出。
@@ -59,7 +60,7 @@ WebUI 修改还需检查 `webroot/index.html` 中脚本语法与 `webroot/locale
 - main 可以包含尚未发布的维护改动。历史版本以对应标签和 Release 附件为准。
 - GitHub 只发布正式版。预发布版与 CI 版由维护者手动发到 [@ksuadb](https://t.me/ksuadb)，不创建 GitHub 标签、Release 或公开构建附件。正式版需维护者明确确认后再发布。详见[构建说明](docs/build.md)。
 - 每个 Release 必须附带 `dist/disable_adb_inte-vX.Y.Z.zip` 与 `dist/disable_adb_inte.zip`。
-- Release 发布后由 `.github/workflows/telegram-release.yml` 自动调用 `scripts/tg_release.py`，把版本化安装包和精简更新说明发送到 Telegram 频道 `@ksuadb`；v2.0.0 跳过自动同步。
+- Release 发布后由 `.github/workflows/telegram-release.yml` 自动调用 `scripts/tg_release.py`，把版本化安装包和精简更新说明发送到 Telegram 频道 `@ksuadb`；v2.0.0、v3.0.1 和 v3.0.2 跳过自动同步。
 - 仓库 Secrets 需要配置 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID`，不得把 Token 写入仓库、工作流或日志。
 - 需要补发时，可在 GitHub Actions 手动运行 **Telegram Release Publisher** 并填写 Release tag。
 

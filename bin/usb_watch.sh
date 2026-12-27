@@ -443,6 +443,7 @@ while true; do
     # 自动开关总开关关闭且没有其它自动项目时，停止监听（之后仅保留状态查看）
     if [ -f "$MODDIR/disable" ] || [ -f "$MODDIR/remove" ] || ! watcher_needed loaded25; then
         rm -f "$STATE_DIR/wifi.until"
+        stay_awake_restore
         log "watcher stopped: no automatic features enabled"
         cleanup
     fi
@@ -509,6 +510,11 @@ while true; do
     monitor10
     live11=1
     suite_clock
+    # 无线独立裁决，无论是否插线。没有调度文件时不启动额外进程。
+    case "$run_mode" in
+        manual|maintenance|readonly|demo) ;;
+        *) suite_block_flags;;
+    esac
     if [ -s "$DATA_DIR/chains.v1" ];then
         for scene10 in $active10;do
             case " ${prev10:-} " in *" $scene10 "*)continue;;esac

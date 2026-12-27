@@ -143,7 +143,18 @@ limits_finish(){
             fi
         fi
     else report_start=;fi
-    if [ "$dev_unplug" = 1 ] && [ "$prev_usb" = 1 ] && [ "$usb" = 0 ] && [ "$actual_after" = 0 ];then
+    # 本次拔线若选择了延迟关闭，等实际回读为关闭后再处理一次。
+    # 重新插线、取消规则或延迟结束后均不保留旧请求。
+    if [ "$dev_unplug" != 1 ] || [ "$usb" != 0 ];then
+        dev_pending=0
+    elif [ "$prev_usb" = 1 ];then
+        dev_pending=1
+    fi
+    if [ "${dev_pending:-0}" = 1 ] && [ "${delay_pending:-0}" != 1 ];then
+        # 只跟随本次关闭已有的有限重试，不额外轮询。
+        if [ "$actual_after" != 0 ] && [ "$target" = 0 ] && [ "${verify:-}" = retry ];then return 0;fi
+        dev_pending=0
+        [ "$actual_after" = 0 ] || return 0
         if wireless_clear && [ "$(usb_state)" = 0 ] && [ "$(dev_get)" = 1 ];then
             set_dev 0
             global_log DEVICE "unplug dev=$(dev_get)"

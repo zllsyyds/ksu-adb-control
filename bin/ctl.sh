@@ -415,7 +415,22 @@ case "$cmd" in
         done
         echo UNCONFIRMED;;
     wifi-on)
+        now=$(ticks)
         suite_load; suite_clock
+        suite_block_flags
+        # 首次保存到监听刷新之间也要遵守当前时段。用只读计算，不触发动作链。
+        if [ -s "$DATA_DIR/sched13.v1" ] || [ -s "$DATA_DIR/presets13.v1" ]; then
+            set -- $(date '+%u %H %M %Y%m%d')
+            [ "$#" = 4 ] || exit 1
+            minute=$(( (1$2-100)*60+1$3-100 ))
+            battery=-
+            if [ -r "$USB_SYSFS_ROOT/battery/capacity" ]; then
+                read -r battery < "$USB_SYSFS_ROOT/battery/capacity" || battery=-
+            fi
+            for result in "$(r13_sched_compute test "$1" "$minute" "$4" 0)" "$(r13_scene_compute test "$1" "$minute" "$4" "$battery")"; do
+                case "${result#*|}" in wifi\|*|both\|*) exit 1;; esac
+            done
+        fi
         [ "$suite_bad$block_wifi$stop_wifi" = 000 ] || exit 1
         if [ "$wifi_lock" = 1 ] && screen_locked;then exit 1;fi
         if [ "$trusted" != - ] && ! trusted_now;then exit 1;fi
@@ -1090,7 +1105,7 @@ VALUES
         else
             echo "RESTORED=0"
         fi
-        echo "USBFUNCS=$(usb_functions_get)"
+        echo "USBFUNCS=$(usb_functions_get live)"
         ;;
 
     logs)
@@ -1222,7 +1237,7 @@ VALUES
             rm -f "$CONFIG" 2>/dev/null || true
         fi
         : > "$APP_LIST_FILE" 2>/dev/null || true
-        rm -f "$USB_METHOD_FILE" "$USB_PREV_FILE" "$STAY_ON_PREV_FILE" 2>/dev/null || true
+        rm -f "$USB_METHOD_FILE" 2>/dev/null || true
         sync_watcher
         echo "RESET=1"
         ;;

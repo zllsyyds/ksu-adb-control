@@ -1,6 +1,6 @@
 # ADB Control
 
-[Download v3.0.1](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.1/disable_adb_inte-v3.0.1.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.1) · [User guide](docs/guide-en.md) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
+[Download v3.0.2](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.2/disable_adb_inte-v3.0.2.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.2) · [User guide](docs/guide-en.md) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
 
 Turn USB debugging on when you connect a cable and off when you unplug it. Set a short delay if you often swap cables. For a one-off session, choose 10 minutes or keep debugging on until you unplug.
 
@@ -38,6 +38,10 @@ Install the ZIP on a rooted Android device with KernelSU, Magisk or APatch. Conf
 | Make the interface easier to read | Open Settings → Appearance to preview themes, change text size, adjust blur or rearrange home shortcuts. |
 
 If a setting is missing, switch the feature filter to show all features and search again. Pin frequently used settings for faster access.
+
+## 3.0.2 fixes
+
+Restarting the listener now respects a stopped session. This update also fixes scheduled wireless debugging restrictions, restores the previous stay-awake setting, handles delayed disconnects and verifies USB mode changes against the actual state. Existing settings are preserved.
 
 ## 3.0.1 maintenance update
 

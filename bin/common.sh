@@ -839,7 +839,7 @@ usb_restore_mode() {
     case "$prev" in
         ''|*[!a-z_,]*) rm -f "$USB_PREV_FILE" 2>/dev/null; return 0 ;;
     esac
-    current=$(usb_functions_get)
+    current=$(usb_functions_get live)
     # 即使系统尚未完成关闭也不能从旧快照重新打开调试。
     if [ "${block_adb:-0}" = 1 ] || force_active || [ "$(adb_get)" != 1 ]; then
         saved_funcs=$prev
@@ -853,23 +853,26 @@ usb_restore_mode() {
         return 0
     fi
     usb_run_svc "$prev" || true
-    current=$(usb_functions_get)
+    current=$(usb_functions_get live)
     if [ "$current" != "$prev" ]; then
         sleep 1 2>/dev/null || true
-        current=$(usb_functions_get)
+        current=$(usb_functions_get live)
     fi
     if [ "$current" != "$prev" ]; then
         usb_run_cmd "$prev" || true
-        if [ "$prev" != none ] && [ "$(usb_functions_get)" != "$prev" ]; then
+        if [ "$prev" != none ] && [ "$(usb_functions_get live)" != "$prev" ]; then
             usb_run_unlocked "$prev" || true
             usb_run_setprop "$prev" || true
         fi
     fi
-    current=$(usb_functions_get)
+    current=$(usb_functions_get live)
     if [ "$current" = "$prev" ]; then
         rm -f "$USB_PREV_FILE" 2>/dev/null
         usb_method_record restore
         usb_functions_cache_write "$current"
+    else
+        # 请求已提交也可能还没生效。保留原始快照供下次恢复。
+        usb_method_record failed
     fi
     return 0
 }
@@ -891,14 +894,14 @@ usb_apply_named_mode() {
 
     # 第一次自动切换前保存原始 USB 功能，后续切换保留最早的原值。
     if [ "$RESTORE_USB_MODE" = "开启" ] && [ ! -f "$USB_PREV_FILE" ]; then
-        prev_now=$(usb_functions_get)
+        prev_now=$(usb_functions_get live)
         case "$prev_now" in
             ''|*[!a-z_,]*) ;;
             *) printf '%s' "$prev_now" > "$USB_PREV_FILE" 2>/dev/null || true ;;
         esac
     fi
 
-    current=$(usb_functions_get)
+    current=$(usb_functions_get live)
     if usb_functions_match "$current" "$mode" "$adb_want"; then
         usb_method_record already
         usb_functions_cache_write "$current"
@@ -907,21 +910,21 @@ usb_apply_named_mode() {
 
     # 方案 1：标准 svc，等待 1 秒兼容异步生效。
     usb_run_svc "$target" || true
-    current=$(usb_functions_get)
+    current=$(usb_functions_get live)
     if usb_functions_match "$current" "$mode" "$adb_want"; then usb_method_record svc; usb_functions_cache_write "$current"; return 0; fi
     sleep 1 2>/dev/null || true
-    current=$(usb_functions_get)
+    current=$(usb_functions_get live)
     if usb_functions_match "$current" "$mode" "$adb_want"; then usb_method_record svc; usb_functions_cache_write "$current"; return 0; fi
 
     # 方案 2：cmd usb。
     usb_run_cmd "$target" || true
-    current=$(usb_functions_get)
+    current=$(usb_functions_get live)
     if usb_functions_match "$current" "$mode" "$adb_want"; then usb_method_record cmd; usb_functions_cache_write "$current"; return 0; fi
 
     # 方案 3：锁屏解锁后应用；方案 4：旧版 sys.usb.config 属性。
     usb_run_unlocked "$target" || true
     usb_run_setprop "$target" || true
-    current=$(usb_functions_get)
+    current=$(usb_functions_get live)
     if usb_functions_match "$current" "$mode" "$adb_want"; then usb_method_record setprop; usb_functions_cache_write "$current"; return 0; fi
 
     # 方案 5：RNDIS / NCM 互为备选。
@@ -933,12 +936,12 @@ usb_apply_named_mode() {
     if [ -n "$alt" ]; then
         if [ "$adb_want" = "1" ]; then alt_target="$alt,adb"; else alt_target="$alt"; fi
         usb_run_svc "$alt_target" || true
-        current=$(usb_functions_get)
+        current=$(usb_functions_get live)
         if usb_functions_match "$current" "$alt" "$adb_want"; then usb_method_record "alt-$alt"; usb_functions_cache_write "$current"; return 0; fi
         usb_run_cmd "$alt_target" || true
         usb_run_unlocked "$alt_target" || true
         usb_run_setprop "$alt_target" || true
-        current=$(usb_functions_get)
+        current=$(usb_functions_get live)
         if usb_functions_match "$current" "$alt" "$adb_want"; then usb_method_record "alt-$alt"; usb_functions_cache_write "$current"; return 0; fi
     fi
     usb_method_record failed; usb_functions_cache_write "$current"
@@ -976,7 +979,8 @@ stay_awake_enable() {
     prev=$(settings_cmd get global stay_on_while_plugged_in 2>/dev/null | tr -d '\r\n ')
     # 读取失败时不修改系统设置，避免无法恢复原值。
     [ -n "$prev" ] || return 0
-    printf '%s' "$prev" > "$STAY_ON_PREV_FILE" 2>/dev/null || true
+    case "$prev" in null) ;; *[!0-9]*) return 0;; esac
+    printf '%s' "$prev" > "$STAY_ON_PREV_FILE" 2>/dev/null || return 0
     case "$prev" in ''|null|*[!0-9]*) prev=0 ;; esac
     new=$((prev | 2))
     settings_cmd put global stay_on_while_plugged_in "$new" 2>/dev/null || true
@@ -988,12 +992,13 @@ stay_awake_enable() {
 stay_awake_restore() {
     [ -f "$STAY_ON_PREV_FILE" ] || return 0
     prev=$(tr -d '\r\n ' < "$STAY_ON_PREV_FILE" 2>/dev/null)
-    rm -f "$STAY_ON_PREV_FILE" 2>/dev/null
+    # 写回失败时保留快照，避免原值丢失。
     if [ -z "$prev" ] || [ "$prev" = "null" ]; then
-        settings_cmd delete global stay_on_while_plugged_in 2>/dev/null || true
+        settings_cmd delete global stay_on_while_plugged_in 2>/dev/null || return 1
     else
-        settings_cmd put global stay_on_while_plugged_in "$prev" 2>/dev/null || true
+        settings_cmd put global stay_on_while_plugged_in "$prev" 2>/dev/null || return 1
     fi
+    rm -f "$STAY_ON_PREV_FILE" 2>/dev/null
     return 0
 }
 
@@ -1607,12 +1612,14 @@ stop_watcher() {
         # stop_watcher 可能强制结束监听，不能只依赖退出信号清理临时授权。
         if [ -r "$STATE_DIR/connection.v1" ] && read -r owner session_kind rest < "$STATE_DIR/connection.v1" && [ "$owner" = "$p" ]; then
             case "$session_kind" in timer|plug) set_adb 0;; esac
-            rm -f "$STATE_DIR/connection.v1"
+            # 重启时交由新监听读取旧会话并转为 stop，拔线后再清除。
+            if [ "${1:-}" != restart ]; then rm -f "$STATE_DIR/connection.v1"; fi
         fi
         watcher_matches "$p" && kill "$p" 2>/dev/null || true
         watcher_matches "$p" && kill -9 "$p" 2>/dev/null || true
     fi
     rm -f "$WATCHER_PID_FILE" 2>/dev/null
+    if [ "${1:-}" != restart ]; then stay_awake_restore; fi
     return 0
 }
 
@@ -1693,7 +1700,7 @@ start_watcher() {
         stop_watcher
         return 0
     fi
-    stop_watcher
+    stop_watcher restart
 
     # 启动日志：stderr 也写入日志，便于诊断启动失败（例如 shell 语法/环境问题）。
     echo "$(date '+%Y-%m-%d %H:%M:%S') starting watcher" >> "$WATCHER_LOG" 2>/dev/null || true
