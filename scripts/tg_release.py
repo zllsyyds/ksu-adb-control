@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
-"""把 GitHub Release 自动同步到 Telegram 频道 @ksuadb。
+"""按维护者选择将 GitHub 正式版同步到 Telegram 频道 @ksuadb。
 
 【文件作用】
-GitHub Actions 在正式版发布后执行本脚本：
+工作流只在手动运行时调用本脚本，默认预览。勾选发送时才会上传：
 1. 读取 Release 信息与安装包；
 2. 从 ZIP 内 module.prop 读取 versionCode；
 3. 计算安装包 SHA256；
@@ -13,7 +13,7 @@ GitHub Actions 在正式版发布后执行本脚本：
 
 【调用关系】
 由 .github/workflows/telegram-release.yml 调用，也可维护者手动执行。
-输入：GITHUB_EVENT_PATH 或 RELEASE_TAG、GITHUB_REPOSITORY、GITHUB_TOKEN、
+输入：RELEASE_TAG、GITHUB_REPOSITORY、GITHUB_TOKEN、
       TELEGRAM_BOT_TOKEN、TELEGRAM_CHAT_ID。
 输出：Telegram 频道消息；标准输出只打印结果，不打印密钥。
 
@@ -21,7 +21,7 @@ GitHub Actions 在正式版发布后执行本脚本：
 Python 3 标准库与 requests。
 
 【修改注意】
-1. 只发送版本化安装包（disable_adb_inte-v*.zip），不重复发送固定名 ZIP；
+1. 优先选择版本化安装包，旧版缺少时才检查同一 Release 的固定名 ZIP；
 2. 消息需要控制在 Telegram caption 的 1024 字符限制内；
 3. 不要把 Bot Token、频道 ID 等敏感信息写入日志或仓库。
 """
@@ -29,10 +29,9 @@ Python 3 标准库与 requests。
 from __future__ import annotations
 
 import hashlib
-import json
+import argparse
 import os
 import re
-import sys
 import tempfile
 import time
 import zipfile
@@ -44,14 +43,6 @@ from typing import Any
 MAX_CAPTION = 1024
 # 预留一点余量，避免不同客户端按 UTF-16 计算产生边界问题。
 TARGET_CAPTION = 1000
-
-
-def _event_payload() -> dict[str, Any]:
-    """读取 GitHub Actions 的事件 JSON；本地试跑时可能为空。"""
-    event_path = os.environ.get("GITHUB_EVENT_PATH")
-    if event_path and Path(event_path).is_file():
-        return json.loads(Path(event_path).read_text(encoding="utf-8"))
-    return {}
 
 
 def _github_headers() -> dict[str, str]:
@@ -67,34 +58,23 @@ def _github_headers() -> dict[str, str]:
 
 
 def load_release() -> dict[str, Any]:
-    """获取触发本次发布的 Release。
-
-    Release 事件直接使用事件中的 release 对象；手动 workflow_dispatch
-    或本地用 RELEASE_TAG 试跑时，再通过 GitHub API 按 tag 查询。
-    """
-    event = _event_payload()
-    event_release = event.get("release")
-    tag = os.environ.get("RELEASE_TAG") or (event.get("inputs") or {}).get("tag")
-
-    if isinstance(event_release, dict) and (
-        not tag or event_release.get("tag_name") == tag
-    ):
-        return event_release
-
-    repo = os.environ.get("GITHUB_REPOSITORY")
-    if not repo:
-        raise RuntimeError("缺少 GITHUB_REPOSITORY，无法查询 Release")
-    if not tag:
-        raise RuntimeError("缺少 RELEASE_TAG，无法查询 Release")
-
-    url = f"https://api.github.com/repos/{repo}/releases/tags/{tag}"
+    """显式指定标签，只查询已发布的正式版。拒绝路径、查询串及模糊版本。"""
+    tag = os.environ.get("RELEASE_TAG", "")
+    if not re.fullmatch(r"v[1-9][0-9]*[.](?:0|[1-9][0-9]*)[.](?:0|[1-9][0-9]*)", tag):
+        raise ValueError("请填写正式版标签，例如 v3.0.3")
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise ValueError("缺少有效的 GITHUB_REPOSITORY")
     import requests
+    url = f"https://api.github.com/repos/{repo}/releases/tags/{tag}"
     response = requests.get(url, headers=_github_headers(), timeout=30)
     if response.status_code != 200:
-        raise RuntimeError(
-            f"查询 Release 失败：HTTP {response.status_code} {response.text[:200]}"
-        )
-    return response.json()
+        raise RuntimeError(f"查询 Release 失败，HTTP {response.status_code}")
+    release = response.json()
+    if (release.get("tag_name") != tag or release.get("draft") is not False
+            or release.get("prerelease") is not False or not release.get("published_at")):
+        raise ValueError("只接受与指定标签匹配的已发布正式版")
+    return release
 
 
 def select_asset(release: dict[str, Any]) -> dict[str, Any]:
@@ -253,49 +233,49 @@ def send_to_telegram(
 ) -> int:
     """上传安装包并发送频道消息，返回 message_id。"""
     url = f"https://api.telegram.org/bot{token}/sendDocument"
-    last_error = ""
+    import requests
 
     for attempt in range(1, 4):
         try:
             with asset_path.open("rb") as document:
-                import requests
                 response = requests.post(
                     url,
                     data={"chat_id": chat_id, "caption": caption},
                     files={"document": (asset_name, document, "application/zip")},
-                    timeout=120,
+                    timeout=120, allow_redirects=False,
                 )
             payload = response.json()
-        except Exception as exc:  # 网络错误或非 JSON 响应
-            last_error = f"{type(exc).__name__}: {exc}"
-            if attempt < 3:
-                time.sleep(2 * attempt)
-            continue
+        except (requests.exceptions.RequestException, ValueError):
+            # 请求可能已送达。异常中的 URL 还可能含 Bot Token，不能原样输出。
+            raise RuntimeError("发送结果未知，请先核对频道，避免重复发送") from None
 
         if payload.get("ok"):
             return int(payload["result"]["message_id"])
 
         error_code = payload.get("error_code")
-        description = payload.get("description", "未知错误")
-        last_error = f"{error_code}: {description}"
-        if error_code == 429:
+        if error_code == 429 and attempt < 3:
             retry_after = int((payload.get("parameters") or {}).get("retry_after", 5))
-            if attempt < 3:
+            if 0 <= retry_after <= 60:
                 time.sleep(retry_after + 1)
                 continue
-
-    raise RuntimeError(f"Telegram 发送失败：{last_error}")
+        raise RuntimeError(f"Telegram 拒绝发送，错误码 {error_code}")
+    raise RuntimeError("Telegram 发送次数已达上限")
 
 
 def main() -> int:
-    """执行一次 Release 到 Telegram 的同步。"""
-    dry_run = "--dry-run" in sys.argv or os.environ.get("DRY_RUN") == "1"
+    """未明确选择发送时只预览。重新运行旧任务不能代替新的发送确认。"""
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--send", action="store_true")
+    args = parser.parse_args()
+    dry_run = not args.send or os.environ.get("DRY_RUN") == "1"
+    if not dry_run and os.environ.get("GITHUB_ACTIONS") == "true":
+        if (os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+                or os.environ.get("GITHUB_REF") != "refs/heads/main"
+                or os.environ.get("GITHUB_RUN_ATTEMPT") != "1"):
+            raise RuntimeError("请核对频道后，从 main 新建手动发送任务")
     release = load_release()
-
-    if (release.get("draft") or release.get("prerelease") or
-            not re.fullmatch(r"v[1-9]\d*\.\d+\.\d+", release.get("tag_name") or "")):
-        print("跳过非正式版")
-        return 0
     asset = select_asset(release)
     if asset.get("name") not in ("disable_adb_inte.zip", "disable_adb_inte-" + release["tag_name"] + ".zip"):
         raise ValueError("附件与正式版标签不一致")

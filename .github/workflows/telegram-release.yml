@@ -1,31 +1,32 @@
 # SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
-# 发布 GitHub Release 后，自动把安装包与精简更新说明发送到 Telegram 频道 @ksuadb。
 name: Telegram Release Publisher
+run-name: ${{ inputs.send && '发送' || '预览' }} · ${{ inputs.tag }}
 
 on:
-  release:
-    # 仅同步正式版，预发布包由维护者在频道单独上传。
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: "要补发的 Release tag，例如 v1.2.0"
+        description: '已发布的正式版标签，例如 v3.0.3'
         required: true
         type: string
+      send:
+        description: '确认发送到 Telegram 频道（不勾选只预览）'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: telegram-release-${{ github.event.release.tag_name || inputs.tag }}
+  group: telegram-release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   publish:
-    # v2.0.0、v3.0.1、v3.0.2 和 v3.0.3 仅在 GitHub 发布，其余版本和手动补发保持原样。
-    if: github.event_name != 'release' || (!github.event.release.prerelease && github.event.release.tag_name != 'v2.0.0' && github.event.release.tag_name != 'v3.0.1' && github.event.release.tag_name != 'v3.0.2' && github.event.release.tag_name != 'v3.0.3')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,10 +41,18 @@ jobs:
       - name: Install requests
         run: python -m pip install --quiet requests
 
-      - name: Send release to Telegram
+      - name: 预览频道内容
+        if: ${{ !inputs.send }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 scripts/tg_release.py --dry-run
+
+      - name: 发送已确认的正式版
+        if: inputs.send == true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: python3 scripts/tg_release.py
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 scripts/tg_release.py --send

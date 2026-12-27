@@ -60,8 +60,8 @@ WebUI 修改还需检查 `webroot/index.html` 中脚本语法与 `webroot/locale
 - main 可以包含尚未发布的维护改动。历史版本以对应标签和 Release 附件为准。
 - GitHub 只发布正式版。预发布版与 CI 版由维护者手动发到 [@ksuadb](https://t.me/ksuadb)，不创建 GitHub 标签、Release 或公开构建附件。正式版需维护者明确确认后再发布。详见[构建说明](docs/build.md)。
 - 每个 Release 必须附带 `dist/disable_adb_inte-vX.Y.Z.zip` 与 `dist/disable_adb_inte.zip`。
-- Release 发布后由 `.github/workflows/telegram-release.yml` 自动调用 `scripts/tg_release.py`，把版本化安装包和精简更新说明发送到 Telegram 频道 `@ksuadb`；v2.0.0、v3.0.1 和 v3.0.2 跳过自动同步。
-- 仓库 Secrets 需要配置 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID`，不得把 Token 写入仓库、工作流或日志。
-- 需要补发时，可在 GitHub Actions 手动运行 **Telegram Release Publisher** 并填写 Release tag。
+- GitHub Release 发布后不会自动发往 Telegram。如需同步已发布的正式版，打开 Actions → Telegram Release Publisher → Run workflow，选择 `main`，填写完整标签（如 `v3.0.3`）。默认只预览，先核对文件名、摘要和文案。
+- 确认频道中没有这条公告后，重新点 Run workflow，填写同一标签并勾选「确认发送到 Telegram 频道」。不要使用 Re-run jobs 重发，发送结果不明时先检查频道。
+- 发送使用仓库 Secrets 中的 `TELEGRAM_BOT_TOKEN` 和 `TELEGRAM_CHAT_ID`，后者留空时默认 `@ksuadb`。预览步骤不传频道凭据。不得把令牌写入仓库或日志。
 
 感谢你的贡献！
