@@ -21,6 +21,9 @@ assert.ok(source.length >= 4151);
 for (const key of source) assert.ok(/[\u3400-\u9fff]/u.test(key), key);
 const basics = '保存|外观|设置|跟随系统|语言|模式|浅色|深色|纯黑|启用 Monet 颜色|使用系统壁纸生成动态配色|强调色|默认|红色|粉色|紫色|深紫|靛青|蓝色|青色|青绿|绿色|黄色|琥珀|橙色|棕色|灰蓝|樱花|未知|关闭|没有匹配的应用'.split('|');
 const numbers = text => text.match(/\d+/g) || [];
+// 长句原样退回英文通常表示漏译，只有需原样输入的命令和枚举值可以例外。
+const english = JSON.parse(read('webroot/lang-en.js').split(' = ').slice(1).join(' = ').slice(0,-2));
+const literal = new Set(['DAYS 只能是 all / weekday / weekend','runtime13 ack webui0 <事件ID>']);
 const installer = read('customize.sh');
 const header = '// SPDX-FileCopyrightText: 2026 zllsyyds\n// SPDX-License-Identifier: MIT\n';
 for (const code of expected) {
@@ -37,9 +40,12 @@ for (const code of expected) {
     const hint = file + ' ' + k + ' → ' + v;
     assert.ok(typeof v === 'string' && v.trim(),hint);
     assert.ok(!/<\/?(?!event ID>)[a-z]+[\s>]|%[sdif]|https?:\/\/|[\u0000-\u0008\u202a-\u202e\ufffd]|__proto__|<unk>/i.test(v),hint);
+    if (code !== 'en' && !literal.has(k) && (v.match(/[a-zA-Z]{3,}/g) || []).length >= 4) {
+      assert.notEqual(v, english[k], hint);
+    }
     assert.deepEqual(numbers(v),numbers(k),hint);
     assert.equal(v.split('%').length,k.split('%').length,hint);
-    for (const term of ['USB','ADB','adbd','KernelSU','Monet','Wi-Fi','/data/local/tmp','usb=1,battery<=20','runtime13 ack webui0','svc usb setFunctions','MTP','PTP','NCM','RNDIS','MIDI','UVC','TLS','TCP','DELAY=3','YYYYMMDD','HH:MM','YYYYMMDD:rest','YYYYMMDD:work','DAYS','all / weekday / weekend','LOGIC','any / both','INVALID_BACKUP','RESERVED','MMRL']) {
+    for (const term of ['USB','ADB','adbd','KernelSU','Monet','Wi-Fi','/data/local/tmp','usb=1,battery<=20','runtime13 ack webui0','svc usb setFunctions','MTP','PTP','NCM','RNDIS','MIDI','UVC','TLS','TCP','DELAY=3','YYYYMMDD','HH:MM','YYYYMMDD:rest','YYYYMMDD:work','DAYS','all / weekday / weekend','LOGIC','any / both','INVALID_BACKUP','RESERVED','MMRL','12345:08:00-12:00']) {
       if (k.includes(term)) assert.ok(v.includes(term),hint);
     }
     if (!['ja','zh-TW'].includes(code)) assert.ok(!/[\u3400-\u9fff]/u.test(v),hint);
