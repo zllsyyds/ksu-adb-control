@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """检查监听器的目标架构、入口、DEX 描述符及重编译结果，不执行 Android 文件。"""
+import difflib
 import hashlib
+import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -34,12 +37,43 @@ def check(path):
     return hashlib.sha256(data).hexdigest()
 
 
+def dex_code(path):
+    # javac 会把注释增删造成的行号变化带入 DEX。只忽略调试位置和文件偏移，
+    # 保留类、字段、方法、异常表、操作数、常量及每条指令，不能只比入口名称。
+    tool = Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0/dexdump"
+    dump = subprocess.check_output([tool, "-d", path], text=True)
+    lines = []
+    for line in dump.splitlines():
+        line = line.strip()
+        if line.startswith(("Processing ", "Opened ", "positions", "locals")):
+            continue
+        if re.match(r"^0x[\da-f]+ line=", line):
+            continue
+        line = re.sub(r"^[0-9a-f]+: [^|]*\|", "", line)
+        line = re.sub(r"^\[[0-9a-f]+\] ", "", line)
+        if line:
+            lines.append(line)
+    if not any("invoke-" in line for line in lines):
+        raise ValueError("DEX 反汇编没有方法调用")
+    return lines
+
+
+def compare_dex(original, rebuilt):
+    left, right = dex_code(original), dex_code(rebuilt)
+    if left != right:
+        diff = difflib.unified_diff(left, right, n=1, lineterm="")
+        raise SystemExit("DEX 指令或声明不一致\n" + "\n".join(list(diff)[:100]))
+    print("DEX 摘要不同，反汇编指令和声明相符")
+
+
 if __name__ == "__main__":
     for name in ["observer.dex"] + [pattern.format(arch) for arch in ARCH
                                     for pattern in ("events-{}.so", "cable-event-{}")]:
         digest = check(ROOT/"bin"/name)
         if len(sys.argv) > 1:
             actual = check(Path(sys.argv[1])/name)
-            if digest != actual:
+            if digest != actual and name.endswith(".dex"):
+                compare_dex(ROOT/"bin"/name, Path(sys.argv[1])/name)
+            elif digest != actual:
                 raise SystemExit(f"{name}: 重建文件与随包文件不一致 {actual} != {digest}")
         print(name, digest)
