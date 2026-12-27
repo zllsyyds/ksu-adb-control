@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 控制入口
 # WebUI 把按钮转换为命令。第一个参数选择操作，其余参数提供数据。先核对权限与格式，再执行；退出码和输出一起决定结果。
 # SPDX-License-Identifier: MIT

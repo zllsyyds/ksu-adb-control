@@ -1,22 +1,52 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 """离线核对许可正文、内联组件、源码标识及分发文件。上游版本变化时重新审核。"""
 import hashlib
+import re
 import sys
 import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from build_zip import ROOT, OUT_DIR, LICENSES, read_version, verify_licenses
+from build_zip import ROOT, OUT_DIR, PACKAGES_DIR, LICENSES, read_version, verify_licenses
 
-for path in ROOT.rglob('*'):
-    if path.suffix not in {'.js','.css','.py','.sh','.html','.java','.c'} or not path.is_file():
-        continue
-    rel = path.relative_to(ROOT)
-    if rel.parts[0] not in {'scripts','tests','bin','webroot'} and len(rel.parts)>1:
-        continue
-    spdx = 'MIT AND Apache-2.0' if str(rel) == 'webroot/index.html' else 'MIT'
-    if 'SPDX-License-Identifier: '+spdx not in path.read_text()[:2048]:
-        raise ValueError(f'{rel}: SPDX 声明不符')
+for folder in ('.', 'bin', 'webroot', 'tests', 'scripts', '.github'):
+    for path in (ROOT.glob('*') if folder == '.' else (ROOT/folder).rglob('*')):
+        if path.suffix not in {'.js','.css','.py','.sh','.html','.java','.c','.yml','.yaml'}:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        expected = 'MIT AND Apache-2.0' if rel == 'webroot/index.html' else 'MIT'
+        header = '\n'.join(path.read_text().splitlines()[:10])
+        identifiers = re.findall(r'(?m)^\s*(?:#|//|/\*|\*|<!--) SPDX-License-Identifier: (.*?)(?: \*/| -->)?$', header)
+        if identifiers != [expected] or 'SPDX-FileCopyrightText: 2026 zllsyyds' not in header:
+            raise ValueError(f'{rel}: SPDX 声明不符')
+
+history = (ROOT/'docs/provenance.md').read_text()
+assert 'license: MIT' in (ROOT/'module.yaml').read_text().splitlines()
+for term in ('dcab6fc', 'b90a859', '9d11bb4', 'CustomMyKeymint', 'MIT AND Apache-2.0'):
+    assert term in history, term
+for term in ('2026 zllsyyds', '7bab12df939668a4406cec4c07f4e2b3c555e6b7',
+             'AdbObserver.java', 'Bridge.java', 'cable-event.c', 'CustomMyKeymint'):
+    assert term in (ROOT/'THIRD_PARTY_NOTICES.md').read_text(), term
+
+# 只允许原始的两个旧版缺文件。新归档必须包含正文并与离线页面一致。
+def check_inventory(directory, pattern):
+    paths = {p.name: p for p in directory.glob(pattern)}
+    recorded = dict(re.findall(r'(?m)^\| ([^ |]+) \| ([0-9a-f]{64}) \|', history))
+    assert paths and set(paths) == {k for k in recorded if k.endswith(pattern[1:])}, directory
+    for name, path in paths.items():
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == recorded[name], name
+    return paths.values()
+
+
+check_inventory(ROOT/'assets', '*.png')
+for path in check_inventory(PACKAGES_DIR, '*.zip'):
+    with zipfile.ZipFile(path) as archive:
+        if path.name in {'disable_adb_inte-v2.0.0.zip', 'disable_adb_inte-v3.0.0.zip'}:
+            assert not set(LICENSES).intersection(archive.namelist())
+            assert b'kernelsu@3.3.0' in archive.read('webroot/index.html')
+        else:
+            verify_licenses({n: archive.read(n) for n in [*LICENSES, 'webroot/index.html']})
 
 for doc in ['README.md','README_zh_en.md']:
     for name in LICENSES:
@@ -24,6 +54,7 @@ for doc in ['README.md','README_zh_en.md']:
 
 version = read_version(ROOT/'module.prop')
 with zipfile.ZipFile(OUT_DIR/f'disable_adb_inte-v{version}.zip') as z:
+    assert not any(n.startswith('assets/') for n in z.namelist())
     data = {n:z.read(n) for n in [*LICENSES,'webroot/index.html']}
     verify_licenses(data)
     for name, body in data.items():

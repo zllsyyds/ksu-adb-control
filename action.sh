@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 管理器快捷按钮
 # 先读用户选择的动作，再把动作交给 ctl.sh。界面上的按钮能否出现取决于管理器。执行后还要读状态确认。
 # SPDX-License-Identifier: MIT

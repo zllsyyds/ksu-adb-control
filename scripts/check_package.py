@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 """逐项核对包内内容、安装器校验清单、权限、版本和历史正式包。"""
 from html.parser import HTMLParser

@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 /* 基础语言词典。按语言代码查找对应文字。左侧中文是匹配用的原文，右侧是显示值。不要改动程序使用的字段名。 */
 /*
  * SPDX-License-Identifier: MIT

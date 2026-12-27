@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 /* 外观偏好。读取本地保存的设置，补上缺失的默认值，再把配置应用到控件。这里的本地值不等同于后台的 USB 策略。 */
 /*
  * SPDX-License-Identifier: MIT

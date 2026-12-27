@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 """检查监听器的目标架构、入口、DEX 描述符及重编译结果，不执行 Android 文件。"""
 import difflib

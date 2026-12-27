@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 高级规则
 # 把保存的规则拆成字段，核对格式、判断条件并按顺序执行动作。动作可以引用别的动作，深度限制用于防止循环调用。
 # SPDX-License-Identifier: MIT

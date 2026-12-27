@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 # 用与监听器相同的 SDK 构建无线调试桥接。只转换入口类，以免打包 Android 占位接口。
 set -euo pipefail

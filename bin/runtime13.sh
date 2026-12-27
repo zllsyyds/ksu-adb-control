@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 事件与诊断
 # 将运行事件写入有容量限制的记录。读取位置用游标表示，便于界面只获取新内容。读取硬件信息失败时保留未知状态。
 # SPDX-License-Identifier: MIT

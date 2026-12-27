@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 /* 扩展词典。给基础词典补充高级功能的提示。多个模块共用词典，未匹配的文字可能保留原文。 */
 /* SPDX-License-Identifier: MIT
  * ADB 智能控制 使用的增补翻译。

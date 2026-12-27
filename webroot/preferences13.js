@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 /* 动效与辅助功能。根据设备和用户选择添加或移除样式类。滚动时减少昂贵的视觉效果，停止后恢复，避免重复绘制。 */
 /*
  * SPDX-License-Identifier: MIT

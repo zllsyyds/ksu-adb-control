@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 /* 功能菜单。按功能创建表单。编辑时先改草稿，保存前比较原值，写入后再读一次。切换页面时旧请求的结果应丢弃。 */
 (function(){

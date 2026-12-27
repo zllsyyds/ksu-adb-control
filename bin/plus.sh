@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 场景与迁移
 # 先按日期、时段和设备条件筛选场景。批量恢复时暂存目标配置，避免校验失败后只恢复了一半。
 # SPDX-License-Identifier: MIT

@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 配置完整性
 # 批量修改先写临时目录，校验后才替换现有文件。快照用于回退，摘要用来发现内容改变，不能证明发布者身份。
 # SPDX-License-Identifier: MIT

@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 /* 操作与验收。每个按钮绑定处理函数，run 把请求送到模块。异步返回后需要防止旧结果更新到新页面。验收报告把自动检测与人工填写分开。 */
 // 连接规则由监听器裁决；页面只展示回读状态、更新本地倒计时。

@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 健康检查
 # 查看管理器、进程和运行资源。目录存在仅是识别线索；进程还在也不代表正在正常处理事件。
 # SPDX-License-Identifier: MIT

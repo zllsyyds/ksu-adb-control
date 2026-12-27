@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 运行模式与动作链
 # 模式决定哪些命令允许执行。动作链把一个事件对应到多个操作，冷却时间用于防止同一事件重复触发。
 # SPDX-License-Identifier: MIT

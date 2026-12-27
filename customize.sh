@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 安装入口
 # 管理器解压后运行。先核对文件与版本，再设置权限并保留旧配置。看到 abort 表示安装必须停止，避免新旧文件混用。
 # SPDX-License-Identifier: MIT

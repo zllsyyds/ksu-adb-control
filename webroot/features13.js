@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 /* 高级功能页。按需创建事件、规则和诊断面板。虚拟列表仅绘制屏幕附近的行，滚动时换入新数据，减少页面元素数量。 */
 // WebUI 功能整合：由 suite.js 在 AdbSuite.init 后动态加载。

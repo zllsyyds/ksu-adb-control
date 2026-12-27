@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 /* 控制页词典。把控制按钮和提示文字补进基础词典。翻译只改变显示，不改变传给后台的命令。 */
 Object.assign(window.__ADB_LOCALES.translations.en,{'运行检查与恢复':'Diagnostics and recovery','重置定时主题':'Reset scheduled themes','开启统计后保留最近 2048 次变化。连接时长从本次监听首次检测到插线开始计算。':'Retains 2048 transitions. Duration starts on first detection.'});

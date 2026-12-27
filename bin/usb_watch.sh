@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 自动监听
 # 等待插拔或设置变化，读取最新状态，调用策略，再核对执行结果。事件只是提醒，不能直接当作插线成功。等待超时还能补查漏掉的事件。
 # SPDX-License-Identifier: MIT

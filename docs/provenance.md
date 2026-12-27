@@ -17,3 +17,35 @@
 
 - 早期 README 图标、9d11bb4 引入的 icon.png 和内联图形缺少逐项创作记录。没有据此给第三方素材重新指定许可。
 - aa995d8 引入的二进制随后回退，1be3847 再次包含 DEX 和原生程序。仓库有构建源文件，但缺少每个历史产物的完整工具链、构建记录与可复现证明。文件哈希一致只能说明文件内容相同。
+
+## 许可证与分发记录（2026-12-27）
+
+自有代码 Copyright (c) 2026 zllsyyds。[MIT 正文](../LICENSE) 自 dcab6fc 起有记录。早期提交没有许可文件，不能仅凭后来添加的文件推定当时授权。内联库自 b90a859 可追溯到 kernelsu@3.3.0，适用 [Apache-2.0](../licenses/Apache-2.0.txt)。包含两部分的网页标记为 MIT AND Apache-2.0。此次补录没有变更项目许可证。
+
+| 原始安装包 | 随包声明 |
+| --- | --- |
+| 2.0.0、3.0.0 | 页面可见 kernelsu@3.3.0，ZIP 中缺独立许可文件。查阅上列两份正文和[补充说明](../THIRD_PARTY_NOTICES.md)。 |
+| 3.0.1、3.0.2 | 已包含 MIT、Apache-2.0 和第三方声明，可从 WebUI 离线阅读。 |
+
+原始包没有重打。重新分发请使用含完整声明的构建，并保留对应版本的修改说明。下表记录本次复核的原包字节，新增版本仍须检查三个文件与内联文本。
+
+| packages 文件 | SHA-256 |
+| --- | --- |
+| disable_adb_inte-v2.0.0.zip | 0f4c549f8d37d0d3f16ff0c102e75b6d39718f42bd177f522acd53304e5d9e19 |
+| disable_adb_inte-v3.0.0.zip | 34590da64aa213a0bbe9831a40c72ffff7e8e6ec54dd7b9b6f50a21a5ce40dd7 |
+| disable_adb_inte-v3.0.1.zip | dc1276067a92d5b0dcf8ec3eb134d07029663378460a1e3ff52c6404c07a98a5 |
+| disable_adb_inte-v3.0.2.zip | 790f61725b8cf09d7f0da249672b774b339c5b8dd73ee943eb4d8eabe905f784 |
+
+## 图片来源
+
+assets/icon.png 由 module.yaml 引用，9d11bb4 首次收录，缺少原始设计文件或授权凭据，暂不对其单独授予 MIT 许可。其余 PNG 为模块界面截图。表中的提交指向可查到的同内容快照，不代表素材最早创作时间。截图所示第三方标识归各自权利人。这些文件不进入模块安装包。
+
+| assets 文件 | SHA-256 | 内容来源 |
+| --- | --- | --- |
+| appearance.png | 7d9c2398c88627d0175a24bf5227f5f0997eec3ef68b4c4eb3a8b6b611f5bcd3 | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/appearance.png) |
+| functions.png | 56ef7f96b1e45f85b296370b41224ff247634f1eecfaf9705fd516a7d7cff0c0 | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/functions.png) |
+| general.png | c3783bc8b0e9871337b9eac0333e5b2ab14db81e7d4b52f5bd75d655ee5f8c9d | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/general.png) |
+| home.png | ca7d75e06c54c7881aa8bd56429fcc7a1d79b4f9ce8fc0e13f883fcc3c1577dd | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/home.png) |
+| icon.png | 134e6d5c70409fee93f29f4a630affdeff5e4dc3ca6d6ba76c664a03bb1a65e0 | [9d11bb4](https://github.com/zllsyyds/ksu-adb-control/blob/9d11bb413a4e5210e3b6c7fe709f442d76dde511/assets/icon.png) |
+| plug.png | 476323054386f7c4c0eb4578b28c312a1851331891bb59d835516e85d125d987 | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/plug.png) |
+| records.png | 1b2e6e57defa40fc5ed1ca0306a41505c06636a2c09fc1c4b98a1649fbd591f3 | [07c74c1](https://github.com/zllsyyds/ksu-adb-control/blob/07c74c10456b36c7aad0ed6e4bc8876baada2c81/assets/records.png) |

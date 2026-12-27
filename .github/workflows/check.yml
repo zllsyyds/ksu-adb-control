@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
+# SPDX-License-Identifier: MIT
 name: 检查模块
 on: [push, pull_request]
 permissions:
@@ -21,7 +23,7 @@ jobs:
           python3 scripts/check_package.py
           git diff --exit-code -- files.sha256 webroot/index.html packages
           python3 tests/package.py
-      - name: 校验源码、WebUI 和分发包的开源许可
+      - name: 核对版权、素材来源、SPDX、历史安装包和 WebUI 离线许可
         run: |
           python3 tests/licenses.py
           node tests/locales.js

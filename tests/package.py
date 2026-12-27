@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 """把模块复制到临时目录，模拟改版、管理器解压和下载。不会访问真实设备。"""
 import base64, hashlib, io, os, shutil, subprocess, sys, tempfile, zipfile

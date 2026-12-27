@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 扩展设置
 # 处理组合保护、时间表和无线设置。一天用从零点开始的分钟数表示，跨午夜的时段还要检查前一天。
 # SPDX-License-Identifier: MIT

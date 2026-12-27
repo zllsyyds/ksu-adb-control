@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 限制条件
 # 评估环境和保护阈值。触发与恢复可以使用不同阈值，避免数值在边界附近反复开关。
 # SPDX-License-Identifier: MIT

@@ -23,3 +23,16 @@ When redistributing the module, retain applicable copyright and attribution noti
 v0.7.0 的更新记录提到复用了 CustomMyKeymint 的设置译文。原始版本、具体词条和适用许可缺少记录。本次重新编写了 22 份词典中的 31 个通用设置词条，常用词可能相同。历史记录见 https://github.com/zllsyyds/ksu-adb-control/blob/main/docs/provenance.md
 
 The v0.7.0 changelog credited CustomMyKeymint for settings translations. The revision, exact scope and license were not recorded. We rewrote 31 settings entries across 22 dictionaries. Common terms may coincide.
+
+## 自有代码与构建来源 / Source and build information
+
+Copyright (c) 2026 zllsyyds · SPDX-License-Identifier: MIT（仅限自有代码 / original code only）
+
+- bin/AdbObserver.java → bin/observer.dex
+- scripts/bridge/Bridge.java → bin/bridge.dex
+- bin/cable-event.c → bin/cable-event-*、bin/events-*.so
+
+构建入口为 scripts/build_bridge.sh 与 scripts/build_events.sh。scripts/bridge/android 下的声明只用于编译，未作为系统实现打包。Android 系统、SDK、NDK 和 Root 管理器分别由各自项目提供。此清单对应当前源码，不为历史二进制作可复现性保证。
+The Android interface stubs are compile-time only. The SDK, NDK and root managers are external tools. The source mapping describes current builds.
+
+历史版本和素材来源 / History and assets: https://github.com/zllsyyds/ksu-adb-control/blob/main/docs/provenance.md

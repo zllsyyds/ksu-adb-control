@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 # 在独立临时目录模拟系统状态，不调用真实手机。
 import base64, hashlib, json, os, re, shutil, subprocess, tempfile

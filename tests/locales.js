@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 const assert = require('node:assert/strict');
 global.window = {};

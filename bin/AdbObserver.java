@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 /* 系统事件接收。Android 通知设置或网络变化后，这里向监听器发简短消息。短时间内连续变化会合并，避免每次都启动命令。实际运行的是 observer.dex。 */
 import android.content.Context;

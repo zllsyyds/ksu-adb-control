@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 共享工具
 # 其他脚本用点号加载这里的函数。连接状态、调试开关和 adbd 进程是三种不同信息；无线调试也可能使用同一进程。
 # SPDX-License-Identifier: MIT

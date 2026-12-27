@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 // 仅声明桥接需要的三个系统方法。系统没有对应接口时由 ctl.sh 报告不支持。
 package android.debug;

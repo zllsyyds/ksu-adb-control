@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 应用设置
 # 接收一次设置变更，按当前配置调整服务。写入配置代表用户的意愿，系统是否接受还要看回读结果。
 # SPDX-License-Identifier: MIT

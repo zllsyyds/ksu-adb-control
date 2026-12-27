@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 卸载清理
 # 卸载时结束监听、清理模块产生的文件。删除不会自动进入回收站，不要把它当成普通重置按钮。
 # SPDX-License-Identifier: MIT

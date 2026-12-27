@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 """用独立目录模拟 Android 及 USB 事件。只启动临时模块，不操作真实手机。"""
 import os

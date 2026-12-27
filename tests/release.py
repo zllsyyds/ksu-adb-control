@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 """只用本地归档测试附件选择和发送前校验，无需频道凭据。"""
 import json

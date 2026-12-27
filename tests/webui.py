@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 # 在浏览器里模拟管理器回调和发布 API，网络与设备命令均不出测试页面。
 import os

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 # 在 Linux x86_64 上从仓库源码重建模块监听器。建议使用与 CI 一致的 JDK 21、SDK 35 和 NDK r27c。
 # 先在临时目录完成五种架构的编译，再一起替换 bin 下的运行文件。

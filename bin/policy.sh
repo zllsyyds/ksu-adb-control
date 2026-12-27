@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 规则优先级
 # 把电量、时间、锁定、应用与连接信息合成目标值。target 表示下一步想达到的状态，reason 解释为什么，due 记录延迟截止点。
 # SPDX-License-Identifier: MIT

@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 开机入口
 # 系统启动后由管理器调用。它负责准备配置并判断是否启动监听；开机脚本执行完不等于监听已经退出。
 # SPDX-License-Identifier: MIT

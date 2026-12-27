@@ -1,4 +1,5 @@
 #!/system/bin/sh
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # 热安装
 # 支持热安装的管理器可以不重启手机就替换运行中的模块。旧监听必须先退出，否则两个进程可能抢着改同一开关。
 # SPDX-License-Identifier: MIT

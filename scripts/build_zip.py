@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 """读取 module.prop 和模块清单，在 dist 中生成安装包。仅显式归档正式版时写入 packages。"""
 import argparse, hashlib, html, re

@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 /* 底层连接事件。从内核消息、文件变化和设备节点获取提醒。文件描述符是程序访问这些来源的编号；poll 等待变化期间无需持续读文件。修改源码需要重新编译才会生效。 */
 // WebUI and automatic watcher. Listen for kernel notifications, never write settings.

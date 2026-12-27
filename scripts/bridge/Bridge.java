@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
 // SPDX-License-Identifier: MIT
 // ctl.sh 用 app_process 按类名调用这三个入口。配对口令通过标准输入传入，不写日志。
 import android.debug.IAdbManager;
