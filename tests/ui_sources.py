@@ -45,7 +45,7 @@ def main():
     assert ledger['license'] == 'MIT' and ledger['tools'] and ledger['models']
     for model in ledger['models']:
         assert model['url'].startswith('https://') and re.fullmatch('[a-f0-9]{64}', model['sha256'])
-    files = [*ASSETS.iterdir(), ROOT / 'i18n/zh-CN.json', WEB / 'locales.js', *WEB.glob('lang-*.js')]
+    files = [*ASSETS.iterdir(), ROOT / 'i18n/zh-CN.json', ROOT / 'i18n/reviewed.json', WEB / 'locales.js', *WEB.glob('lang-*.js')]
     current = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                for p in sorted(files)}
     banned = set(ledger['retired_sha256'].values())
@@ -55,15 +55,24 @@ def main():
         LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + '\n')
     expected = ledger['sha256']
     assert expected == current, [k for k in expected.keys() | current.keys() if expected.get(k) != current.get(k)]
-    with zipfile.ZipFile(ROOT / 'dist/disable_adb_inte.zip') as package:
+    version = next(s.split('=',1)[1] for s in (ROOT/'module.prop').read_text().splitlines() if s.startswith('version='))
+    with zipfile.ZipFile(ROOT / 'dist' / f'disable_adb_inte-{version}.zip') as package:
         names = set(package.namelist())
         for name in names:
             assert not name.startswith(('i18n/', 'docs/', 'assets/')), name
             assert name not in ('webroot/languages11.js', 'webroot/locales13.js', 'webroot/controls-l10n.js')
             assert hashlib.sha256(package.read(name)).hexdigest() not in banned, name
-        for name, digest in current.items():
-            if name.startswith('webroot/'):
-                assert hashlib.sha256(package.read(name)).hexdigest() == digest, name
+        # 压缩后的脚本应能恢复每一个词条，浏览器另测真实脚本执行。
+        keys = json.loads((ROOT/'i18n/zh-CN.json').read_text())
+        encoded = json.dumps(keys,ensure_ascii=False,separators=(',', ':')).encode()
+        key_id = hashlib.sha256(encoded).hexdigest()
+        assert encoded in package.read('webroot/locales.js')
+        for src in WEB.glob('lang-*.js'):
+            packed = package.read('webroot/'+src.name).decode()
+            code, identity, values = json.loads('['+packed.split('.register(',1)[1][:-3]+']')
+            original = json.loads(src.read_text().split(' = ',1)[1][:-2])
+            assert identity == key_id and code == src.stem[5:]
+            assert len(values) == len(keys) and dict(zip(keys, values)) == original, code
     print(f'Checked {count} icon paths and {len(current)} UI sources against ledger and ZIP')
 
 

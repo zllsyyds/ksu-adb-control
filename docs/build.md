@@ -21,18 +21,18 @@ python3 tests/package.py
 
 ## 重新编译 Android 组件
 
-在 Linux x86_64 上准备 JDK 17、Android Platform 35、Build Tools 35.0.0、NDK r27c。设置 ANDROID_SDK_ROOT，另装的 NDK 可设置 ANDROID_NDK_HOME。
+在 Linux x86_64 上准备 JDK 21、Android Platform 35、Build Tools 35.0.0、NDK r27c。设置 ANDROID_SDK_ROOT，另装的 NDK 可设置 ANDROID_NDK_HOME。
 
 ```sh
-bash scripts/build_bridge.sh
-bash scripts/build_events.sh
+bash scripts/build_events.sh /tmp/adb-rebuild
+python3 scripts/check_events.py /tmp/adb-rebuild
 python3 scripts/build_zip.py --sync
 python3 scripts/check_package.py
 ```
 
-`build_bridge.sh` 将无线配对、取消配对、解除授权三个入口编译为 bridge.dex。源码按原 DEX 的调用行为重建，系统接口声明只供编译。可传入输出路径单独验证，不覆盖仓库内二进制。不同编译器生成的字节可能不同。厂商系统不提供相关接口时仍需使用系统设置。
+`build_bridge.sh` 将无线配对、取消配对、解除授权三个入口编译为 bridge.dex。源码按原 DEX 的调用行为重建，系统接口声明只供编译。可传入输出路径单独验证，不覆盖仓库内二进制。使用固定版本 JDK 和构建工具，任何字节差异均须复核。厂商系统不提供相关接口时仍需使用系统设置。
 
-`build_events.sh` 编译 AdbObserver.java 和 cable-event.c，生成 observer.dex、五种架构的独立监听助手及 JNI 库。
+`build_events.sh` 调用 build_dex.sh 编译两份 DEX，再从 cable-event.c 生成五种架构的独立监听助手及 JNI 库。
 
 ## 回归检查
 
@@ -66,3 +66,17 @@ python3 tests/ui_sources.py
 node tests/locales.js
 python3 tests/locales_web.py
 ~~~
+
+若仅检查 DEX，在准备好 JDK 21、SDK 35 和 Build Tools 35.0.0 后执行下列命令。
+
+~~~sh
+bash scripts/build_dex.sh /tmp/adb-dex
+cmp bin/observer.dex /tmp/adb-dex/observer.dex
+cmp bin/bridge.dex /tmp/adb-dex/bridge.dex
+~~~
+
+[Android 构建清单](android-build.json) 记录输入和产物。修改源码、脚本或编译器后，先在两个干净目录独立编译并核对产物，再根据实际改动复核并更新 SHA-256。CI 不自动改写清单。
+
+ZIP 中各语言仅包含译文数组和索引摘要。共用中文索引由构建器写入包内的 locales.js。请用打包器输出安装，直接压缩开发目录会导致摘要与安装内容不一致。修改关键术语后同步复核 i18n/reviewed.json。脚本同时核对源码词典和打包后解码的全部词条。
+
+scripts/retired.json 保留旧包的版本、版本码及摘要。正式版归档不得复用这些版本。发布前检查 packages 中的安装包、更新来源说明中的摘要并运行 tests/release.py。GitHub 附件直接取已核对的归档，避免不同 zlib 版本选择不同压缩方式而改变 ZIP 摘要。

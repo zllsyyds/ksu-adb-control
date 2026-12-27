@@ -4,7 +4,7 @@
 
 [Compatibility and test coverage](docs/compatibility.md)
 
-[Download v3.0.2](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.2/disable_adb_inte-v3.0.2.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.2) · [User guide](docs/guide-en.md) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
+[Download v3.0.3](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.3/disable_adb_inte-v3.0.3.zip) · [Release notes](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.3) · [User guide](docs/guide-en.md) · [Report an issue](https://github.com/zllsyyds/ksu-adb-control/issues) · [简体中文](README.md)
 
 Turn USB debugging on when you connect a cable and off when you unplug it. Set a short delay if you often swap cables. For a one-off session, choose 10 minutes or keep debugging on until you unplug.
 
@@ -27,7 +27,7 @@ Install the ZIP on a rooted Android device with KernelSU, Magisk or APatch. Conf
   <img src="assets/appearance.png" width="31%" alt="Appearance in dark mode">
 </p>
 
-<p align="center"><sub>Current main branch, with simulated connection data. The published 3.0.2 package predates the icon and language changes.</sub></p>
+<p align="center"><sub>3.0.3 WebUI with simulated connection data.</sub></p>
 
 ## Common setups
 
@@ -42,6 +42,12 @@ Install the ZIP on a rooted Android device with KernelSU, Magisk or APatch. Conf
 | Make the interface easier to read | Open Settings → Appearance to preview themes, change text size, adjust blur or rearrange home shortcuts. |
 
 If a setting is missing, switch the feature filter to show all features and search again. Pin frequently used settings for faster access.
+
+## 3.0.3 changes
+
+Redrawn icons, 22 revised language packs and a shared string index. This update fixes incorrect cable and monitoring labels, partial preference writes across user spaces, and misleading device checks after the monitor stops.
+
+Export settings before upgrading. Tests used a simulated Android environment and desktop Chromium. No physical Android device was attached for this release. Older packages remain in their original GitHub Releases.
 
 ## 3.0.2 fixes
 

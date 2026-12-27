@@ -99,6 +99,18 @@ done""")
                 self.process.terminate()
             self.process.wait(timeout=5)
 
+    def test_audit_does_not_replay_a_dead_monitor(self):
+        self.write('config.prop','AUTO_SWITCH=关闭')
+        self.write('state/decision.v1','999999 unplug 0 0 none stop 5 0 failed')
+        report = self.ctl('audit31')
+        self.assertIn('END31=1',report)
+        self.assertIn('LIVE31=0',report)
+        self.assertIn('NEEDED31=0',report)
+        self.assertNotIn('CHECK31=',report)
+        self.assertNotIn('TARGET31=',report)
+        self.assertEqual(self.read('adb'),'0')
+        self.assertEqual(self.read('wifi'),'0')
+
     def test_session_stop_until_replug(self):
         self.start()
         self.ctl("session","stop")

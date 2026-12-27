@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 zllsyyds
 # SPDX-License-Identifier: MIT
 """读取 module.prop 和模块清单，在 dist 中生成安装包。仅显式归档正式版时写入 packages。"""
-import argparse, hashlib, html, re
+import argparse, hashlib, html, json, re
 import stat
 import zipfile
 from pathlib import Path
@@ -140,6 +140,33 @@ def verify_licenses(data):
         raise ValueError('内联声明或离线协议缺失')
 
 
+def pack_locales(data):
+    # 保持源码词典可读。打包时只保存一次中文键，并以键的顺序和内容校验不同版本。
+    keys = json.loads((ROOT/'i18n/zh-CN.json').read_text(encoding='utf-8'))
+    if not keys or len(keys) != len(set(keys)):
+        raise ValueError('中文键重复或为空')
+    def encode(obj):
+        return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode()
+    identity = hashlib.sha256(encode(keys)).hexdigest()
+    loader = 'webroot/locales.js'
+    if data[loader].count(b'/*PACKED_KEYS*/null') != 1:
+        raise ValueError('语言索引入口异常')
+    data[loader] = data[loader].replace(b'/*PACKED_KEYS*/null',
+        b'(' + encode(dict(id=identity, keys=keys)) + b')')
+    for name in data:
+        if not name.startswith('webroot/lang-'):
+            continue
+        code = name[len('webroot/lang-'):-3]
+        header, sep, raw = data[name].partition(b'window.__ADB_LOCALES.translations[' + encode(code) + b'] = ')
+        if not sep or not raw.endswith(b';\n') or not all(x.startswith(b'// ') for x in header.splitlines()):
+            raise ValueError('语言包格式异常 ' + name)
+        pairs = json.loads(raw[:-2], object_pairs_hook=list)
+        if [k for k, _ in pairs] != keys or not all(isinstance(v, str) and v.strip() for _, v in pairs):
+            raise ValueError('译文缺失或顺序不一致 ' + name)
+        data[name] = header + b'window.__ADB_LOCALES.register(' + b','.join(
+            [encode(code), encode(identity), encode([v for _, v in pairs])]) + b');\n'
+
+
 def sources():
     data = {n: (ROOT / n).read_bytes() for n in FILES if n != 'files.sha256'}
     version, _ = metadata(data['module.prop'])
@@ -149,6 +176,7 @@ def sources():
         raise ValueError('WebUI 版本入口缺失或重复')
     data['webroot/index.html'] = render_licenses(page, data)
     verify_licenses(data)
+    pack_locales(data)
     data['files.sha256'] = manifest(data)
     return data
 
@@ -178,6 +206,11 @@ def build(sync=False, archive=False):
     elif archive:
         raise ValueError('不允许归档测试或预发布版本')
     if archive:
+        # 老包已从分发目录撤下，仍须拒绝以旧标签或旧版本码重复归档。
+        retired = json.loads((ROOT/'scripts/retired.json').read_text())
+        for item in retired.values():
+            if code <= item['code'] or tuple(map(int,version.split('.'))) <= tuple(map(int,item['version'].split('.'))):
+                raise ValueError('拒绝复用已撤下的版本或版本码')
         PACKAGES_DIR.mkdir(exist_ok=True)
         dest = PACKAGES_DIR / out.name
         if dest.exists():

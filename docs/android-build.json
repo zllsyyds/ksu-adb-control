@@ -1,0 +1,32 @@
+{
+  "toolchain": {
+    "jdk": 21,
+    "platform": 35,
+    "buildTools": "35.0.0",
+    "ndk": "27.2.12479018",
+    "minApi": 23,
+    "riscv64MinApi": 35
+  },
+  "sha256": {
+    "bin/AdbObserver.java": "e16af53d4baf51c490fb3d4f0fba47aab9ed2969ec756a904efe238af267c497",
+    "bin/bridge.dex": "44a0c48ec7824d9625a4abced687c769b1a267762ea3756766db41ef812c6ab4",
+    "bin/cable-event-aarch64": "92a39d93549dcfebc4c7aab1deb0943250a67843e8d2fe6b2cc8d454d1694a2e",
+    "bin/cable-event-armv7a": "13c0fd5b31a3587191ef038d9280f3d1bc2f822088ceeb0f7ffd5f3e662a5d36",
+    "bin/cable-event-i686": "8b54438e31546e931627946fcb97e7d639de80f73f75efdab3d592cc558f0078",
+    "bin/cable-event-riscv64": "f21af6eb9fe4784e7a0dd67657b0c5f932cb99b92a3bebaef31e52126caab0d8",
+    "bin/cable-event-x86_64": "e9bded6c7010384dc20456f5b7f8eb7422ef1b2eaa687cf635e7be6386c7a27d",
+    "bin/cable-event.c": "e4c7fa8bffbfd2bddcabd3b21c9546ecf3f8536b85b1b47ad4b1db41f8038cfa",
+    "bin/events-aarch64.so": "d0694dd1b2141bc91441cb872388e0b2fd3043381861a444c5d7f5697b1d11b4",
+    "bin/events-armv7a.so": "46164224db4fc287cdf3d117d32fe672da96a316dae1abea46d1f6fab634bcd8",
+    "bin/events-i686.so": "c842e92936989481e454ee4ca7a8121eb0edb9294b887da3521d0181dd592cc6",
+    "bin/events-riscv64.so": "3053e8e129f6fe22df23a8a6faa46937c43b93491b668a9a1f9de92431552767",
+    "bin/events-x86_64.so": "b82e5c83de1869fea682158f544800e9f38590a2f994a4230caf52ea3b1c4e4d",
+    "bin/observer.dex": "b12c82f6074ad9d49e6c189174679e69dcb84459cf542d0955ec6f2605da2d35",
+    "scripts/bridge/Bridge.java": "836b45553ed1f5e780db65dcdf09ff4b854e3a432472cc13b7fa5d2f8e4a4f16",
+    "scripts/bridge/android/debug/IAdbManager.java": "6200530e9dd1e756f55063db5bf4908b683a6dfa648b041d80f6b927026b5525",
+    "scripts/bridge/android/os/ServiceManager.java": "2e309582a5d776f9c30767434ea3c39a39c8d2492e4411e7d79cd9ce8ac8b881",
+    "scripts/build_bridge.sh": "7f29dabdc14da7b7c0b5dc331be55f71e8f633a7058c6aef71463a90f00e93ca",
+    "scripts/build_dex.sh": "1ac3f7bf536c8604c489b50f376b7ef9afbcd771431acac44145d377d8beb0d1",
+    "scripts/build_events.sh": "f29668bebb38cd099068f95e0e2a61f48d30d92c6ae0af86c318d8ef995066a2"
+  }
+}

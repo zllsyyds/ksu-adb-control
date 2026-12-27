@@ -4,7 +4,7 @@
 
 [兼容性与测试范围](docs/compatibility.md)
 
-[下载 v3.0.2 正式版](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.2/disable_adb_inte-v3.0.2.zip) · [本次更新](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.2) · [使用说明与排查](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
+[下载 v3.0.3 正式版](https://github.com/zllsyyds/ksu-adb-control/releases/download/v3.0.3/disable_adb_inte-v3.0.3.zip) · [本次更新](https://github.com/zllsyyds/ksu-adb-control/releases/tag/v3.0.3) · [使用说明与排查](docs/description.md) · [反馈问题](https://github.com/zllsyyds/ksu-adb-control/issues) · [English](README_zh_en.md)
 
 插上电脑时打开 USB 调试，拔掉线就关。换线时想让调试开关保持开启，可以留几秒宽限时间。只想临时用一次，在主页选「10 分钟」或「直到拔线」就行。
 
@@ -27,7 +27,7 @@
   <img src="assets/appearance.png" width="31%" alt="深色外观">
 </p>
 
-<p align="center"><sub>主分支 WebUI，使用模拟连接数据。已发布的 3.0.2 安装包不含本次图标和语言更新。</sub></p>
+<p align="center"><sub>3.0.3 界面示例，连接状态使用模拟数据。</sub></p>
 
 ## 常用场景
 
@@ -42,6 +42,12 @@
 | 调整字号、导航和玻璃效果 | 「设置 → 外观」可预览主题、调整布局和动效，也可重新排列主页快捷操作 |
 
 找不到某项时，先把功能页的筛选切到「专家 · 全部功能」，再搜关键词。常用项目可以置顶。
+
+## 3.0.3 更新
+
+重绘模块和界面图标，更新 22 种语言包。修正线缆、监听和磁贴的误译，优化语言包加载。修复跨用户恢复中途失败时偏好可能只写入一部分、验收页误判系统版本和引用旧监听结果的问题。
+
+升级前请导出配置。已做 Linux 模拟和浏览器回归，本版未接入 Android 真机。真机检查见[验收说明](docs/acceptance-303.md)。历史安装包保留在原 Release，主分支的 packages 只保留当前包。
 
 ## 3.0.2 修复
 

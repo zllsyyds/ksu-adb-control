@@ -35,6 +35,13 @@
 | disable_adb_inte-v3.0.0.zip | 34590da64aa213a0bbe9831a40c72ffff7e8e6ec54dd7b9b6f50a21a5ce40dd7 |
 | disable_adb_inte-v3.0.1.zip | dc1276067a92d5b0dcf8ec3eb134d07029663378460a1e3ff52c6404c07a98a5 |
 | disable_adb_inte-v3.0.2.zip | 790f61725b8cf09d7f0da249672b774b339c5b8dd73ee943eb4d8eabe905f784 |
+| disable_adb_inte-v3.0.3.zip | b42ec38fc3868f6aeae91f6eb74db7161991b1299e3d94fb5fe66fde2aeb72fc |
+
+## 3.0.3 归档说明
+
+主分支已撤下 2.0.0、3.0.0、3.0.1、3.0.2 的 ZIP。该操作不会影响历史提交、标签和 Release 附件。旧包仍有历史译文来源未能完全确认的问题，未将新图形或词典的许可追溯至旧包。[历史摘要与旧文件名](../scripts/retired.json) 用于防止版本复用。此前引用 main/packages 的旧版本链接请改用对应 Release 页面。
+
+3.0.3 使用仓库源码重新构建两份 DEX，并按五种架构核对原生程序及 JNI 文件。[构建清单](android-build.json) 记录输入及输出。当前可复核的构建不能证明历史二进制当初使用的工具链。语言质量检查包括全部词条的结构、数值和参数核对，以及[重点术语对照](../i18n/reviewed.json)，不代表母语审校。
 
 ## 本次替换范围（2026-12-27，主分支）
 

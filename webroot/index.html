@@ -134,15 +134,29 @@ window.Store11=(()=>{
    restore(o.data,false);if(o.log)checkHistory(o.log)
   }
   if(!apply)return;
+  // 多个空间共用存储配额。先记录受影响的键，全部落盘后才替换当前用户的撤销栈。
+  const store=native(),changes=new Map(),before=new Map();
   for(const [id,o] of Object.entries(obj)){
    const pre=id==='0'?'':'space11.'+id+'.';
-   for(const k of Object.keys(pack([id],false)[id].data))if(!Object.hasOwnProperty.call(o.data,k))native().removeItem(pre+k);
-   for(const [k,v] of Object.entries(o.data))native().setItem(pre+k,v);
-   if(o.log){
-    native().setItem(pre+'history12',JSON.stringify(o.log));
-    if(id===user){history.splice(0,history.length,...o.log[0]);future.splice(0,future.length,...o.log[1])}
-   }
+   for(const k of Object.keys(pack([id],false)[id].data))if(!Object.prototype.hasOwnProperty.call(o.data,k))changes.set(pre+k,null);
+   for(const [k,v] of Object.entries(o.data))changes.set(pre+k,v);
+   if(o.log)changes.set(pre+'history12',JSON.stringify(o.log));
   }
+  for(const [k,v] of changes){
+   const previous=store.getItem(k);
+   if(previous!==v)before.set(k,previous);
+  }
+  try{
+   for(const k of before.keys())if(changes.get(k)===null)store.removeItem(k);
+   for(const k of before.keys())if(changes.get(k)!==null)store.setItem(k,changes.get(k));
+  }catch(err){
+   // 先释放本轮写入占用的空间，再恢复原值，避免回滚时再次超出容量。
+   for(const k of before.keys())if(store.getItem(k)!==before.get(k))store.removeItem(k);
+   for(const [k,v] of before)if(v!==null&&store.getItem(k)!==v)store.setItem(k,v);
+   throw err
+  }
+  const log=obj[user]?.log;
+  if(log){history.splice(0,history.length,...log[0]);future.splice(0,future.length,...log[1])}
  }
  return {user,getItem,pack,unpack,setItem:(k,v)=>change(k,String(v)),removeItem:k=>change(k,null),snapshot,restore,step,
  switchUser(n){if(!/^(0|[1-9]\d{0,5})$/.test(n))throw Error('编号无效');sessionStorage.setItem(window.isolated14?'demoSpace14':'adb11.space',n);location.reload()}}
@@ -3643,6 +3657,12 @@ Copyright (c) 2026 zllsyyds · SPDX-License-Identifier: MIT（仅限自有代码
 The Android interface stubs are compile-time only. The SDK, NDK and root managers are external tools. The source mapping describes current builds.
 
 历史版本和素材来源 / History and assets: https://github.com/zllsyyds/ksu-adb-control/blob/main/docs/provenance.md
+
+## 3.0.3 分发范围 / Distribution scope
+
+3.0.3 从当前源码重建 bridge.dex 和 observer.dex，五种架构的原生文件由 CI 重建核对。源码与构建摘要见 docs/android-build.json。旧安装包已从主分支撤下，原标签和 Release 保留。当前声明不追溯变更历史文件授权。
+
+Version 3.0.3 rebuilds both DEX files from the current sources. CI compares native files for five architectures against fresh builds. See docs/android-build.json. Historical releases and tags are unchanged.
 </span></pre></details>
 <!-- LICENSES:END -->
       </div>
@@ -3680,7 +3700,7 @@ The Android interface stubs are compile-time only. The SDK, NDK and root manager
 
 <script>
 // 由打包器从 module.prop 同步，所有面板和备份共用这个版本。
-var CURRENT_VERSION = 'v3.0.2';
+var CURRENT_VERSION = 'v3.0.3';
 Object.defineProperty(window,'ADB_MODULE_VERSION',{value:CURRENT_VERSION});
 </script>
 <script src="locales.js"></script>
@@ -3928,7 +3948,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     { code: 'system', name: '跟随系统' },
     { code: 'zh-CN', name: '简体中文' }
   ];
-  var _languagePref = 'system', _resolvedLang = 'zh-CN', languageRequest = 0;
+  var _resolvedLang = 'zh-CN', languageRequest = 0;
   var lex11 = {}, _i18nDicts = {};
   var _i18nTextSources = typeof WeakMap === 'function' ? new WeakMap() : null;
   var _i18nAttrSources = typeof WeakMap === 'function' ? new WeakMap() : null;
@@ -3939,11 +3959,16 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   function i18nDict(lang) {
     if (_i18nDicts[lang]) return _i18nDicts[lang];
     const out = _i18nDicts[lang] = LOCALES?.translations[lang] || Object.create(null);
+    return out;
+  }
+
+  function phraseIndex(lang, out) {
+    if(lex11[lang]) return lex11[lang];
     const index = lex11[lang] = Object.create(null);
     for (const k of Object.keys(out).filter(k=>k.length>1).sort((a,b)=>b.length-a.length)) {
       (index[k[0]] || (index[k[0]]=[])).push(k);
     }
-    return out;
+    return index;
   }
 
   // 把用户选择的语言偏好（system / zh-CN / en / ...）解析成实际语言代码。
@@ -3991,7 +4016,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
     if (core && Object.prototype.hasOwnProperty.call(dict, core)) return lead + dict[core] + trail;
     // 纯英文/数字/符号内容不可能命中中文词典键，直接返回，避免首屏遍历大量节点时反复扫描词典
     if (!/[\u3400-\u9fff]/.test(str)) return str;
-    const index=lex11[_resolvedLang];let out='';
+    const index=phraseIndex(_resolvedLang,dict);let out='';
     const localized32=dict;
     if(localized32&&/^(插线 [开关] · 拔线 [开关]|锁屏 [开关]|[开关] · [0-9]+ 个)$/.test(str))return str.split(' ').map(x=>localized32[x]||x).join(' ');
     if(localized32[' 与场景 ']&&/^时间表 [0-9]+ 与场景 [0-9]+ /.test(str))str=str.replace(' 与场景 ',dict[' 与场景 ']);
@@ -4100,8 +4125,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
   // 切换语言：保存偏好、解析实际语言、更新 <html lang>、同步语言选择器，
   // 然后翻译整页。首次加载中文时会跳过整页遍历以加快首屏。
   function setLanguage(pref) {
-    if (!pref) pref = 'system';
-    _languagePref = pref;
+    if (!LANG_LIST.some(l => l.code === pref)) pref = 'system';
     try { Store11.setItem('adb_control_language', pref); } catch (e) {}
     const request = ++languageRequest;
     const target = resolveLanguage(pref);
@@ -5080,11 +5104,12 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
       if (br) { br.hidden = false; br.textContent = msg; }
       toastMsg(partial ? '请检查恢复结果' : '备份已恢复');
     } catch (e) {
+      let reason=String(e?.message || e);
       if(rollback12){
-       try{await AdbSuite.load12('import');e=Error(e.message+' · 已回滚，请重新加载')}
-       catch(_){e=Error(e.message+' · 回滚未确认，请从配置恢复中重试')}
+       try{await AdbSuite.load12('import');reason+=' · 已回滚，请重新加载'}
+       catch(_){reason+=' · 回滚未确认，请从配置恢复中重试'}
       }
-      if (res) { res.hidden = false; res.textContent = '恢复失败：' + String(e); }
+      if (res) { res.hidden = false; res.textContent = translateString('恢复失败：' + reason); }
       toastMsg('恢复备份失败');
     }
   }
@@ -6749,7 +6774,7 @@ const { exec, toast, moduleInfo, pm, enableEdgeToEdge } = __ksuLib;
           toastMsg('请输入至少一个内核模块名');
           return;
         }
-        if (!/^[A-Za-z0-9_ ,\-]+$/.test(val)) {
+        if (!/^[A-Za-z0-9_ ,-]+$/.test(val)) {
           toastMsg('模块名只能包含字母、数字、下划线、连字符');
           return;
         }

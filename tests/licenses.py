@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """离线核对许可正文、内联组件、源码标识及分发文件。上游版本变化时重新审核。"""
 import hashlib
+import json
 import re
 import sys
 import zipfile
@@ -33,6 +34,11 @@ for term in ('2026 zllsyyds', '7bab12df939668a4406cec4c07f4e2b3c555e6b7',
 def check_inventory(directory, pattern):
     paths = {p.name: p for p in directory.glob(pattern)}
     recorded = dict(re.findall(r'(?m)^\| ([^ |]+) \| ([0-9a-f]{64}) \|', history))
+    if directory == PACKAGES_DIR:
+        retired = json.loads((ROOT/'scripts/retired.json').read_text())
+        assert len(retired) == 4 and not paths.keys() & retired.keys()
+        for name, info in retired.items():
+            assert info['legacy'] and recorded.pop(name) == info['sha256']
     assert paths and set(paths) == {k for k in recorded if k.endswith(pattern[1:])}, directory
     for name, path in paths.items():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == recorded[name], name
@@ -42,11 +48,8 @@ def check_inventory(directory, pattern):
 check_inventory(ROOT/'assets', '*.png')
 for path in check_inventory(PACKAGES_DIR, '*.zip'):
     with zipfile.ZipFile(path) as archive:
-        if path.name in {'disable_adb_inte-v2.0.0.zip', 'disable_adb_inte-v3.0.0.zip'}:
-            assert not set(LICENSES).intersection(archive.namelist())
-            assert b'kernelsu@3.3.0' in archive.read('webroot/index.html')
-        else:
-            verify_licenses({n: archive.read(n) for n in [*LICENSES, 'webroot/index.html']})
+        assert not {'webroot/controls-l10n.js','webroot/languages11.js','webroot/locales13.js'}.intersection(archive.namelist())
+        verify_licenses({n: archive.read(n) for n in [*LICENSES, 'webroot/index.html']})
 
 for doc in ['README.md','README_zh_en.md']:
     for name in LICENSES:

@@ -20,14 +20,22 @@ for name in ['disable_adb_inte.zip', 'disable_adb_inte-v3.0.1.zip']:
     release['assets'].append(dict(name=name))
     assert select_asset(release)['name'] == name
 
-history = json.loads((root/'docs/history.json').read_text())
-for archive in history['archives']:
-    path = root / archive['path']
-    if path.name in ('disable_adb_inte-v2.0.0.zip', 'disable_adb_inte-v3.0.0.zip'):
-        verify_download(dict(digest='sha256:'+archive['sha256']), path)
+from hashlib import sha256
+from build_zip import metadata
+v, code = metadata((root/'module.prop').read_bytes())
+path = root/'dist'/f'disable_adb_inte-v{v}.zip'
+verify_download(dict(digest='sha256:'+sha256(path.read_bytes()).hexdigest(),size=path.stat().st_size),path)
 for bad in [dict(size=0), dict(digest='sha256:bad')]:
     try:
-        verify_download(bad, root/'packages/disable_adb_inte-v3.0.0.zip')
+        verify_download(bad, path)
     except ValueError:
         continue
     raise AssertionError('未拒绝损坏的下载')
+if v == '3.0.3':
+    assert code == 104
+    # 不同 zlib 构建可能选择不同的压缩块。校验每个解压条目、权限和发布文件摘要。
+    from check_package import verify
+    from build_zip import sources
+    verify(root/'packages'/path.name, sources())
+    flow = (root/'.github/workflows/telegram-release.yml').read_text()
+    assert "github.event.release.tag_name != 'v3.0.3'" in flow

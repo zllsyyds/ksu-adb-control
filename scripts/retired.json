@@ -1,0 +1,44 @@
+{
+  "disable_adb_inte-v2.0.0.zip": {
+    "version": "2.0.0",
+    "code": 62,
+    "sha256": "0f4c549f8d37d0d3f16ff0c102e75b6d39718f42bd177f522acd53304e5d9e19",
+    "legacy": [
+      "webroot/locales.js",
+      "webroot/controls-l10n.js"
+    ]
+  },
+  "disable_adb_inte-v3.0.0.zip": {
+    "version": "3.0.0",
+    "code": 101,
+    "sha256": "34590da64aa213a0bbe9831a40c72ffff7e8e6ec54dd7b9b6f50a21a5ce40dd7",
+    "legacy": [
+      "webroot/languages11.js",
+      "webroot/locales.js",
+      "webroot/locales13.js",
+      "webroot/controls-l10n.js"
+    ]
+  },
+  "disable_adb_inte-v3.0.1.zip": {
+    "version": "3.0.1",
+    "code": 102,
+    "sha256": "dc1276067a92d5b0dcf8ec3eb134d07029663378460a1e3ff52c6404c07a98a5",
+    "legacy": [
+      "webroot/languages11.js",
+      "webroot/locales.js",
+      "webroot/locales13.js",
+      "webroot/controls-l10n.js"
+    ]
+  },
+  "disable_adb_inte-v3.0.2.zip": {
+    "version": "3.0.2",
+    "code": 103,
+    "sha256": "790f61725b8cf09d7f0da249672b774b339c5b8dd73ee943eb4d8eabe905f784",
+    "legacy": [
+      "webroot/languages11.js",
+      "webroot/locales.js",
+      "webroot/locales13.js",
+      "webroot/controls-l10n.js"
+    ]
+  }
+}

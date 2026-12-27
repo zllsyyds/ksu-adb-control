@@ -503,7 +503,13 @@ case "$cmd" in
         r13_install_check
         pg300=$(getconf PAGESIZE 2>/dev/null) || pg300=$(getconf PAGE_SIZE 2>/dev/null)
         case "$pg300" in 4096|16384|65536)echo "PAGE300=$pg300";;*)echo PAGE300=unknown;;esac
-        if watcher_alive 0;then echo LIVE31=1;else echo LIVE31=0;fi
+        if [ ! -f "$MODDIR/disable" ] && [ ! -f "$MODDIR/remove" ] && watcher_needed;then
+            echo NEEDED31=1
+        else
+            echo NEEDED31=0
+        fi
+        auditpid31=
+        if watcher_alive 0;then auditpid31="$p";echo LIVE31=1;else echo LIVE31=0;fi
         if [ ! -r "$CONFIG" ];then echo CFG31=unknown
         elif _i13_validate_config "$CONFIG" >/dev/null 2>&1;then echo CFG31=1;else echo CFG31=0;fi
         if command -v sha256sum >/dev/null && [ -r "$MODDIR/files.sha256" ];then
@@ -517,8 +523,10 @@ case "$cmd" in
         if [ -r /proc/uptime ];then echo CLOCK31=1;fi
         if [ -r "$MODDIR/bin/observer.dex" ] && command -v app_process >/dev/null;then echo OBS31=1;fi
         if [ -w "$DATA_DIR" ];then echo WRITE31=1;fi
-        if [ -r "$DECISION" ];then
-            read -r pid31 why31 goal31 t31 l31 s31 epoch31 cable31 verified31 < "$DECISION"
+        # 监听退出后可能留有旧快照。只报告仍属于当前进程的完整决策。
+        if [ -n "$auditpid31" ] && [ -r "$DECISION" ] &&
+           read -r pid31 why31 goal31 t31 l31 s31 epoch31 cable31 verified31 < "$DECISION" &&
+           [ "$pid31" = "$auditpid31" ] && [ -n "$verified31" ];then
             printf 'TARGET31=%s\nCHECK31=%s\n' "$goal31" "$verified31"
         fi
         read_priority

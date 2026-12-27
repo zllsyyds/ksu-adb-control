@@ -195,7 +195,7 @@
 
   /* ---------- CSS 变量与类名应用（rAF 合并，避免重复昂贵工作） ---------- */
 
-  var _raf = 0, _lastApplied = '';
+  var _lastApplied = '';
 
   function setVar(el, name, value) {
     try { el.style.setProperty('--' + name, value); } catch (e) {}

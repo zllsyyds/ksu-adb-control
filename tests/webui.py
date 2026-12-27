@@ -4,6 +4,7 @@
 import os
 from web_fixture import BRIDGE
 from playwright.sync_api import sync_playwright
+import json
 from pathlib import Path
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--disable-gpu','--no-sandbox','--disable-dev-shm-usage'])
@@ -20,6 +21,23 @@ with sync_playwright() as pw:
    t.locator('[data-page='+page+']').first.click()
    assert t.evaluate('port31.scrollWidth <= port31.clientWidth + 1'),(width,page)
    assert t.locator('.bottom-nav').evaluate('el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}'),(width,page)
+   if page=='records' and width==360:
+    t.locator('#audit31 > summary').click()
+    for api,usb,integrity in [('35','0','1'),('unknown','error','0')]:
+     lines=['SDK31='+api,'ADB31=1','USB31='+usb,'NEEDED31=0','LIVE31=0','HASH31='+integrity,'UID31=0','END31=1']
+     t.evaluate('data=>window.auditData=data','\n'.join(lines))
+     t.locator('#scan31').click()
+     t.wait_for_function("!scan31.disabled && document.querySelector('#auditRows31 details')")
+     t.locator('#save31').click()
+     t.wait_for_selector('#export31')
+     report=json.loads(t.locator('#export31').input_value())
+     groups={g['name'][:5]:g for g in report['groups']}
+     assert len(groups)==93 and all(len(g['steps'])==6 for g in groups.values())
+     assert not any('监听未运行' in v for v in report['warnings'])
+     assert ('SDK31' in groups['16.03']['missing']) == (api=='unknown')
+     assert ('USB31' in groups['01.01']['missing']) == (usb=='error')
+     assert (groups['16.04']['status']=='失败') == (integrity=='0')
+    t.locator('#audit31 > summary').click()
    if page=='functions':
     t.wait_for_selector('.search23 .select-trigger')
     assert t.evaluate('''() => {

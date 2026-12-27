@@ -11,6 +11,18 @@ window.__ADB_LOCALES = (() => {
   };
   const languages = Object.entries(names).map(([code,name]) => ({code,name}));
   const translations = Object.create(null);
+  // 源码版直接使用词典，ZIP 由构建器注入一份共用词条表。简体中文无需生成索引。
+  const packed = () => /*PACKED_KEYS*/null;
+  let source;
+  function register(code, id, values) {
+    if (!pending.has(code) || (document.currentScript && document.currentScript !== pending.get(code).script)) return;
+    if (!source) source = packed();
+    if (!source || source.id !== id || !Array.isArray(values) || values.length !== source.keys.length ||
+        !Object.prototype.hasOwnProperty.call(names, code) || !values.every(x => typeof x === 'string' && x.trim())) return;
+    const dict = Object.create(null);
+    source.keys.forEach((key, i) => { dict[key] = values[i]; });
+    translations[code] = dict;
+  }
   const pending = new Map();
   let active = 'zh-CN';
   function keep(code) {
@@ -22,26 +34,32 @@ window.__ADB_LOCALES = (() => {
   function read(code) {
     if (pending.has(code)) return pending.get(code);
     if (translations[code]) return Promise.resolve(true);
-    const job = new Promise(resolve => {
-      const script = document.createElement('script');
-      script.src = 'lang-' + code + '.js';
-      script.onload = script.onerror = () => {
-        script.remove();
-        pending.delete(code);
-        resolve(!!translations[code]);
-        // 晚到的旧请求不能长期占用内存。等 load 的调用方选定语言后再释放。
-        setTimeout(() => keep(active), 0);
-      };
-      document.head.append(script);
-    });
+    let finish;
+    const job = new Promise(resolve => { finish = resolve; });
     pending.set(code, job);
+    const script = document.createElement('script');
+    job.script = script;
+    script.src = 'lang-' + code + '.js';
+    // 缺失、读取失败或管理器未回调时都回退。迟到的请求不能覆盖新选择。
+    const done = () => {
+      if (pending.get(code) !== job) return;
+      clearTimeout(timer);
+      script.onload = script.onerror = null;
+      script.remove();
+      pending.delete(code);
+      finish(!!translations[code]);
+      setTimeout(() => keep(active), 0);
+    };
+    const timer = setTimeout(done, 5000);
+    script.onload = script.onerror = done;
+    try { document.head.append(script); } catch (_) { done(); }
     return job;
   }
   async function load(code) {
-    if (!Object.hasOwnProperty.call(names, code) || code === 'system' || code === 'zh-CN') return 'zh-CN';
+    if (!Object.prototype.hasOwnProperty.call(names, code) || code === 'system' || code === 'zh-CN') return 'zh-CN';
     if (await read(code)) return code;
     if (code !== 'en' && await read('en')) return 'en';
     return 'zh-CN';
   }
-  return { languages, translations, keep, load };
+  return { languages, translations, keep, load, register };
 })();

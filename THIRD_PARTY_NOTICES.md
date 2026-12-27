@@ -44,3 +44,9 @@ Copyright (c) 2026 zllsyyds · SPDX-License-Identifier: MIT（仅限自有代码
 The Android interface stubs are compile-time only. The SDK, NDK and root managers are external tools. The source mapping describes current builds.
 
 历史版本和素材来源 / History and assets: https://github.com/zllsyyds/ksu-adb-control/blob/main/docs/provenance.md
+
+## 3.0.3 分发范围 / Distribution scope
+
+3.0.3 从当前源码重建 bridge.dex 和 observer.dex，五种架构的原生文件由 CI 重建核对。源码与构建摘要见 docs/android-build.json。旧安装包已从主分支撤下，原标签和 Release 保留。当前声明不追溯变更历史文件授权。
+
+Version 3.0.3 rebuilds both DEX files from the current sources. CI compares native files for five architectures against fresh builds. See docs/android-build.json. Historical releases and tags are unchanged.

@@ -61,6 +61,23 @@ def check(browser):
       node.id='languageProbe';node.setAttribute('title','保存');node.textContent='USB 调试';
       document.body.append(node)
     }""")
+    # 模拟第二个空间写入时容量不足，先写的空间也应回到原状态。
+    assert page.evaluate("""() => {
+      const key='adb_control_theme', other='space11.42.'+key;
+      const original=Storage.prototype.setItem, before=Store11.pack(['0','42'],true);
+      const next=JSON.parse(JSON.stringify(before));
+      next['0'].data[key]='light'; next['42'].data[key]='dark';
+      let rejected=false;
+      Storage.prototype.setItem=function(k,v){
+        if(k===other && v==='dark')throw new DOMException('full','QuotaExceededError');
+        return original.call(this,k,v);
+      };
+      try{ Store11.unpack(next,true) }catch(e){ rejected=e.name==='QuotaExceededError' }
+      finally{Storage.prototype.setItem=original}
+      const after=Store11.pack(['0','42'],true);
+      return rejected && after['0'].data[key]===before['0'].data[key] &&
+             after['42'].data[key]===before['42'].data[key];
+    }""")
     for code in codes:
         select(page, code)
         result = page.evaluate("""code=>{
@@ -101,6 +118,17 @@ def check(browser):
     select(page,'fr','zh-CN')
     page.wait_for_function("!document.querySelector('script[src^=\"lang-\"]')")
     assert page.evaluate("languageProbe.title==='保存' && languageSelect.value==='fr'")
+    page.evaluate("""() => {
+      missing.length=0;
+      const append=document.head.append.bind(document.head);
+      document.head.append=node=>{
+        if(node.src?.endsWith('/lang-fr.js')) throw new Error('blocked');
+        return append(node);
+      };
+      window.__ADB_LOCALES.register('fr','outdated',['wrong']);
+    }""")
+    select(page,'fr','en')
+    assert page.evaluate("languageSelect.value==='fr' && Object.keys(__ADB_LOCALES.translations).join()==='en'")
     assert not errors,errors
     print('22 languages, live updates, rapid switching and offline fallback passed')
 
@@ -111,3 +139,12 @@ with sync_playwright() as pw:
         pictures(b)
     else:
         check(b)
+        import tempfile
+        import zipfile
+        version = next(s.split('=',1)[1] for s in (ROOT/'module.prop').read_text().splitlines() if s.startswith('version='))
+        with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(ROOT/'dist'/f'disable_adb_inte-{version}.zip') as package:
+            for name in package.namelist():
+                if name.startswith('webroot/'):
+                    package.extract(name, tmp)
+            URL = (Path(tmp)/'webroot/index.html').as_uri()
+            check(b)

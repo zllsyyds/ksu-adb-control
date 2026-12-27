@@ -62,6 +62,7 @@ with tempfile.TemporaryDirectory() as directory:
         (root/name).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT/name,root/name)
     shutil.copytree(ROOT/'scripts',root/'scripts')
+    shutil.copytree(ROOT/'i18n',root/'i18n')
     props = root/'module.prop'
     props.write_text('id=disable_adb_inte\nversion=v9.8.7-rc.1\nversionCode=9999\n')
     (root/'files.sha256').write_text('stale')
@@ -74,7 +75,10 @@ with tempfile.TemporaryDirectory() as directory:
     run(build+['--archive'],cwd=root,ok=False)
     for code in [101,10000,1]:
         install(root,root/'old',code,code==101)
-    props.write_text(props.read_text().replace('-rc.1',''))
+    # 移除老包以后，不能因此允许用老标签和低版本码创建新归档。
+    props.write_text('id=disable_adb_inte\nversion=v3.0.2\nversionCode=103\n')
+    run(build+['--archive'],cwd=root,ok=False)
+    props.write_text('id=disable_adb_inte\nversion=v9.8.7\nversionCode=9999\n')
     run(build+['--archive'],cwd=root)
     archived = root/'packages/disable_adb_inte-v9.8.7.zip'
     original = archived.read_bytes()
